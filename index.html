@@ -4561,7 +4561,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.5";
+var APP_VERSION = "2026-11-29.6";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5432,7 +5432,7 @@ try{ coarsePtr = window.matchMedia("(pointer: coarse)").matches; }catch(e){}
 function setKbMode(on){
   var cl = document.documentElement.classList;
   if(on){
-    document.documentElement.style.setProperty("--kbh", Math.round(window.innerHeight * 0.60) + "px");
+    document.documentElement.style.setProperty("--kbh", Math.round(window.innerHeight * 0.61) + "px");
     if(!cl.contains("kb-open")){ cl.add("kb-open"); }
     setTimeout(keepFocusedVisible, 60);
     setTimeout(keepFocusedVisible, 300);
@@ -5441,6 +5441,7 @@ function setKbMode(on){
   }
 }
 // ВРЕМЕННАЯ ДИАГНОСТИКА высоты клавиатуры (будет убрана)
+try{ if(navigator.virtualKeyboard) navigator.virtualKeyboard.overlaysContent = true; }catch(e){}
 function kbDebug(){
   var d = document.getElementById("kbDbg");
   if(!d){
