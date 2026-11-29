@@ -130,6 +130,11 @@
   .home-set-row label{flex:1; margin:0; display:flex; align-items:center; gap:10px; font-size:calc(14px * var(--fs,1)); color:var(--ink);}
   .home-set-row input[type=checkbox]{width:20px; height:20px;}
 
+  .cat-pick{display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 10px; padding:12px 14px; border:1.5px solid var(--accent-ink); border-radius:12px; background:var(--surface); color:var(--accent-ink); font-size:calc(14px * var(--fs,1)); font-weight:500; cursor:pointer; user-select:none;}
+  .cat-pick b{color:var(--ink);}
+  .cat-pick .chev{color:var(--accent-ink); font-size:calc(14px * var(--fs,1));}
+  .cat-pick.nocat b{color:var(--ink-faint); font-weight:400;}
+  .cat-pick:active{background:var(--bg);}
   .m-toggle{display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 0 2px; border-top:1px solid var(--border); font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); cursor:pointer; user-select:none;}
   .log-edit{margin-top:7px; margin-right:6px; background:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft);}
   .dep-toggle{cursor:pointer; user-select:none;}
@@ -677,7 +682,7 @@
       <button type="button" id="opTypeInc" onclick="setOpType('inc')">Доход</button>
     </div>
     <input type="number" id="opAmount" inputmode="decimal" step="0.01" placeholder="Сумма, грн" onkeydown="if(event.key==='Enter'){event.preventDefault();submitOp();}">
-    <div class="m-toggle" style="margin-top:0; border-top:none; padding:6px 0 10px;" onclick="toggleSection('opcat')"><span>Категория: <b id="opCatLabel">не выбрана</b></span><span class="chev" id="opcatChev">▾</span></div>
+    <div class="cat-pick nocat" id="opCatPick" role="button" tabindex="0" onclick="toggleSection('opcat')"><span>🏷 Категория: <b id="opCatLabel">не выбрана</b></span><span class="chev" id="opcatChev">▾</span></div>
     <div class="cat-tiles" id="opCats" hidden></div>
     <div class="btn-row" style="margin-bottom:10px;">
       <input type="date" id="opDate" style="flex:1.3; min-width:0; padding-left:8px; padding-right:6px;">
@@ -3512,6 +3517,7 @@ function renderOpForm(){
     return '<button type="button" class="cat-tile' + (c === opCat ? ' on' : '') + '" data-i="' + i + '">' + esc(c) + '</button>';
   }).join("");
   var lbl = document.getElementById("opCatLabel"); if(lbl) lbl.textContent = opCat || "не выбрана";
+  var pick = document.getElementById("opCatPick"); if(pick) pick.classList.toggle("nocat", !opCat);
   document.querySelectorAll("#opCats .cat-tile").forEach(function(b){
     b.onclick = function(){ opCat = cats[+b.dataset.i]; lastOpCat[opType] = opCat; renderOpForm(); if(uiPrefs.opcat){ uiPrefs.opcat = false; saveUiPrefs(); applySections(); } };
   });
@@ -4561,7 +4567,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.7";
+var APP_VERSION = "2026-11-29.8";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5404,27 +5410,29 @@ function isTextField(el){
 // Высота клавиатуры над нижним краем нашего окна. Работает и когда приложение открыто само,
 // и внутри лаунчера «Мои приложения» (там приложение — iframe, а клавиатуру «видит» только внешняя страница).
 function measureKb(){
-  var info = { kb: 0, src: "-", fr: 0, vv: 0 };
+  // top/h — видимая область в координатах нашего окна; shr — на сколько клавиатура сжала экран
+  var info = { top: 0, h: window.innerHeight, shr: 0 };
   try{
     var topW = window.top, vvT = topW.visualViewport, off = 0, w = window;
-    while(w !== topW){ off += w.frameElement.getBoundingClientRect().top; w = w.parent; info.fr++; }
+    while(w !== topW){ off += w.frameElement.getBoundingClientRect().top; w = w.parent; }
     if(vvT){
-      info.kb = Math.max(0, Math.round(off + window.innerHeight - (vvT.offsetTop + vvT.height)));
-      info.src = "top"; info.vv = Math.round(vvT.height);
+      var t = Math.max(0, vvT.offsetTop - off);
+      var bt = Math.min(window.innerHeight, vvT.offsetTop + vvT.height - off);
+      info.top = Math.round(t); info.h = Math.max(100, Math.round(bt - t));
+      info.shr = Math.max(0, Math.round(topW.innerHeight - vvT.height));
     }
   }catch(e){
-    info.fr = 1; info.src = "own";
     var vv = window.visualViewport;
-    if(vv){ info.kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); info.vv = Math.round(vv.height); }
+    if(vv){ info.top = Math.round(vv.offsetTop); info.h = Math.round(vv.height); info.shr = Math.max(0, Math.round(window.innerHeight - vv.height)); }
   }
   return info;
 }
 function syncViewport(){
   var m = measureKb();
   var root = document.documentElement.style;
-  root.setProperty("--vvh", Math.max(200, window.innerHeight - m.kb) + "px");
-  root.setProperty("--vvtop", "0px");
-  if(m.kb > 40) document.documentElement.classList.remove("kb-open");
+  root.setProperty("--vvh", m.h + "px");
+  root.setProperty("--vvtop", m.top + "px");
+  if(m.shr > 40) document.documentElement.classList.remove("kb-open");
   return m;
 }
 
@@ -5467,28 +5475,14 @@ function sheetTextFocused(){
   var a = document.activeElement;
   return !!(isTextField(a) && a.closest && a.closest(".sheet-panel"));
 }
-// ВРЕМЕННАЯ ДИАГНОСТИКА (будет убрана)
-function kbDebug(m){
-  var d = document.getElementById("kbDbg");
-  if(!d){
-    d = document.createElement("div"); d.id = "kbDbg";
-    d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#ffe36e;color:#000;font:11px/1.3 monospace;padding:2px 4px;white-space:pre-wrap;pointer-events:none;";
-    document.body.appendChild(d);
-  }
-  var ov = document.querySelector(".overlay:not([hidden]) .sheet-panel");
-  var pr = ov ? ov.getBoundingClientRect() : null;
-  d.textContent = "fr=" + m.fr + " src=" + m.src + " kb=" + m.kb + " ih=" + window.innerHeight + " vvTop=" + m.vv +
-    "\nрежим=" + (document.documentElement.classList.contains("kb-open") ? "процент" : "по клавиатуре") + " panel=" + (pr ? Math.round(pr.top) + ".." + Math.round(pr.bottom) : "-");
-}
 document.addEventListener("focusin", function(){
   if(!coarsePtr) return;
   [100, 300, 600, 1000, 1600].forEach(function(t){
     setTimeout(function(){
       if(!sheetTextFocused()) return;
       var m = syncViewport();
-      if(m.kb > 40){ keepFocusedVisible(); }
+      if(m.shr > 40){ keepFocusedVisible(); }
       else if(t >= 1000){ setKbMode(true); }
-      kbDebug(m);
     }, t);
   });
 });
@@ -5497,7 +5491,6 @@ document.addEventListener("focusout", function(){
     if(sheetTextFocused()) return;
     setKbMode(false);
     syncViewport();
-    var d = document.getElementById("kbDbg"); if(d) d.remove();
   }, 150);
 });
 syncViewport();
