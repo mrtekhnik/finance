@@ -44,7 +44,7 @@
     font-family:Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
     font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;
-    padding-bottom:calc(76px + var(--kb, 0px));
+    padding-bottom:76px;
     min-height:100vh;
   }
   .topbar{
@@ -393,6 +393,8 @@
     padding:20px 18px 0; max-height:94%; overflow:auto;
     overscroll-behavior:contain;
   }
+  .kb-open .overlay{top:0; height:100%; align-items:flex-start;}
+  .kb-open .overlay .sheet-panel{max-height:var(--kbh,50%); border-radius:0 0 20px 20px; padding-top:calc(14px + env(safe-area-inset-top));}
   .sheet-footer{
     position:sticky; bottom:0; z-index:2; background:var(--surface);
     margin:0 -18px;
@@ -4559,7 +4561,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.2";
+var APP_VERSION = "2026-11-29.3";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5393,8 +5395,6 @@ async function init(){
     showScreen((DATA.settings && DATA.settings.startScreen) || "home");
   }
 }
-var vkApi = null;
-var kbGuess = 0;
 function isTextField(el){
   if(!el || !el.tagName) return false;
   if(el.tagName === "TEXTAREA") return true;
@@ -5402,37 +5402,20 @@ function isTextField(el){
   return !/^(checkbox|radio|button|submit|range|color|file)$/.test(el.type || "text");
 }
 function syncViewport(){
-  var root = document.documentElement.style;
   var vv = window.visualViewport;
-  var kbApi = vkApi ? Math.max(0, Math.round((vkApi.boundingRect && vkApi.boundingRect.height) || 0)) : 0;
-  var kbVv = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
-  var real = Math.max(kbApi, kbVv);
-  // Если телефон не сообщил высоту клавиатуры, но поле ввода в фокусе — берём запас
-  var kb = real > 40 ? real : kbGuess;
-  root.setProperty("--kb", kb + "px");
-  root.setProperty("--vvh", Math.max(200, window.innerHeight - kb) + "px");
-  root.setProperty("--vvtop", "0px");
+  if(!vv) return;
+  var root = document.documentElement.style;
+  root.setProperty("--vvh", Math.round(vv.height) + "px");
+  root.setProperty("--vvtop", Math.round(vv.offsetTop) + "px");
 }
 
 function keepFocusedVisible(){
   var el = document.activeElement;
-  if(el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){
+  if(el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.closest && el.closest(".sheet-panel")){
     try{ el.scrollIntoView({ block: "center" }); }catch(e){}
   }
 }
 
-try{
-  if(navigator.virtualKeyboard && "overlaysContent" in navigator.virtualKeyboard){
-    navigator.virtualKeyboard.overlaysContent = true;
-    vkApi = navigator.virtualKeyboard;
-    vkApi.addEventListener("geometrychange", function(){
-      syncViewport();
-      setTimeout(keepFocusedVisible, 60);
-      setTimeout(keepFocusedVisible, 350);
-    });
-  }
-}catch(e){ vkApi = null; }
-window.addEventListener("resize", syncViewport);
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", function(){
     syncViewport();
@@ -5440,21 +5423,33 @@ if(window.visualViewport){
   });
   window.visualViewport.addEventListener("scroll", syncViewport);
 }
+
+// Ввод текста в окне на телефоне: окно прижимается к верху и занимает верхнюю часть экрана,
+// чтобы поле и кнопки «Отмена / Сохранить» всегда были над клавиатурой (не зависит от того,
+// что сообщает телефон о высоте клавиатуры).
 var coarsePtr = false;
 try{ coarsePtr = window.matchMedia("(pointer: coarse)").matches; }catch(e){}
+function setKbMode(on){
+  var cl = document.documentElement.classList;
+  if(on){
+    document.documentElement.style.setProperty("--kbh", Math.round(window.innerHeight * 0.54) + "px");
+    if(!cl.contains("kb-open")){ cl.add("kb-open"); }
+    setTimeout(keepFocusedVisible, 60);
+    setTimeout(keepFocusedVisible, 300);
+  } else {
+    cl.remove("kb-open");
+  }
+}
 document.addEventListener("focusin", function(ev){
-  if(!coarsePtr || !isTextField(ev.target)) return;
-  setTimeout(function(){
-    if(!isTextField(document.activeElement)) return;
-    kbGuess = Math.round(window.innerHeight * 0.42);
-    syncViewport();
-    keepFocusedVisible();
-  }, 500);
+  if(!coarsePtr) return;
+  var t = ev.target;
+  if(isTextField(t) && t.closest && t.closest(".sheet-panel")) setKbMode(true);
 });
 document.addEventListener("focusout", function(){
   setTimeout(function(){
-    if(isTextField(document.activeElement)) return;
-    if(kbGuess){ kbGuess = 0; syncViewport(); }
+    var a = document.activeElement;
+    if(isTextField(a) && a.closest && a.closest(".sheet-panel")) return;
+    setKbMode(false);
   }, 150);
 });
 syncViewport();
