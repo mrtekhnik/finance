@@ -44,7 +44,7 @@
     font-family:Roboto,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
     font-variant-numeric:tabular-nums;
     -webkit-font-smoothing:antialiased;
-    padding-bottom:76px;
+    padding-bottom:calc(76px + var(--kb, 0px));
     min-height:100vh;
   }
   .topbar{
@@ -4559,7 +4559,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-08.1";
+var APP_VERSION = "2026-11-29.1";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5393,20 +5393,42 @@ async function init(){
     showScreen((DATA.settings && DATA.settings.startScreen) || "home");
   }
 }
+var vkApi = null;
 function syncViewport(){
+  var root = document.documentElement.style;
+  if(vkApi){
+    // Клавиатура точно известна: окна заканчиваются над ней
+    var kb = Math.max(0, Math.round((vkApi.boundingRect && vkApi.boundingRect.height) || 0));
+    root.setProperty("--kb", kb + "px");
+    root.setProperty("--vvh", Math.max(200, window.innerHeight - kb) + "px");
+    root.setProperty("--vvtop", "0px");
+    return;
+  }
   var vv = window.visualViewport;
   if(!vv) return;
-  var root = document.documentElement.style;
   root.setProperty("--vvh", Math.round(vv.height) + "px");
   root.setProperty("--vvtop", Math.round(vv.offsetTop) + "px");
 }
 
 function keepFocusedVisible(){
   var el = document.activeElement;
-  if(el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.closest && el.closest(".sheet-panel")){
+  if(el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)){
     try{ el.scrollIntoView({ block: "center" }); }catch(e){}
   }
 }
+
+try{
+  if(navigator.virtualKeyboard && "overlaysContent" in navigator.virtualKeyboard){
+    navigator.virtualKeyboard.overlaysContent = true;
+    vkApi = navigator.virtualKeyboard;
+    vkApi.addEventListener("geometrychange", function(){
+      syncViewport();
+      setTimeout(keepFocusedVisible, 60);
+      setTimeout(keepFocusedVisible, 350);
+    });
+    window.addEventListener("resize", syncViewport);
+  }
+}catch(e){ vkApi = null; }
 
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", function(){
