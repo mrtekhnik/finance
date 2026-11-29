@@ -275,6 +275,9 @@
   .card-header-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;}
   .card-header-row h2{margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .hist-refresh-btn{flex:0 0 auto; width:auto; padding:7px 12px; font-size:calc(12px * var(--fs,1));}
+  .hist-refresh-btn.hist-mini{padding:5px 8px; font-size:calc(11px * var(--fs,1)); border-radius:10px;}
+  #cardMonth .card-header-row{gap:6px;}
+  #cardMonth .card-header-row h2{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;}
   .search-wrap{margin-bottom:12px;}
   .search-wrap input{width:100%;}
   .goal-item{margin-top:16px;}
@@ -531,9 +534,9 @@
   <div class="card" id="cardMonth" hidden>
     <div class="card-header-row" style="margin-bottom:12px;">
       <h2 id="monthTitle">Месяц</h2>
-      <div style="display:flex; gap:8px; flex:0 0 auto;">
-        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="toggleSection('month')" aria-label="Диаграмма и показатели" title="Диаграмма и показатели">📊 <span class="chev" id="monthChev">▾</span></button>
-        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')">Операции ›</button>
+      <div style="display:flex; gap:5px; flex:0 0 auto;">
+        <button type="button" class="btn ghost hist-refresh-btn hist-mini" style="flex:0 0 auto; width:auto;" onclick="toggleSection('month')" aria-label="Диаграмма и показатели" title="Диаграмма и показатели">📊 <span class="chev" id="monthChev">▾</span></button>
+        <button type="button" class="btn ghost hist-refresh-btn hist-mini" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')">Операции ›</button>
       </div>
     </div>
     <div class="ops-sum">
@@ -4567,7 +4570,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.9";
+var APP_VERSION = "2026-11-29.10";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
