@@ -595,7 +595,7 @@
   <div class="card" id="cardBanks">
     <div class="card-header-row">
       <h2>По банкам</h2>
-      <button type="button" class="btn ghost hist-refresh-btn" id="banksToggleAll" style="flex:0 0 auto; width:auto;" onclick="toggleAllBanks()">Раскрыть все</button>
+      <button type="button" class="btn ghost hist-refresh-btn" id="banksToggleAll" style="flex:0 0 auto; width:auto;" onclick="toggleAllBanks()" aria-label="Раскрыть все банки" title="Раскрыть все банки"></button>
     </div>
     <div id="bankBars"></div>
   </div>
@@ -1727,7 +1727,13 @@ function renderHome(){
   var allBtn = document.getElementById("banksToggleAll");
   if(allBtn){
     allBtn.hidden = homeBankNames.length < 2;
-    allBtn.textContent = allBanksOpen() ? "Свернуть все" : "Раскрыть все";
+    var openAll = allBanksOpen();
+    // развернуть: стрелки расходятся (вверх и вниз); свернуть: стрелки сходятся
+    allBtn.innerHTML = openAll
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5"/><path d="M7 20l5-5 5 5"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg>';
+    var lbl = openAll ? "Свернуть все банки" : "Раскрыть все банки";
+    allBtn.setAttribute("aria-label", lbl); allBtn.title = lbl;
   }
   if(t.bankTotals.length === 0){
     bankBars.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint)">Нет данных</div>';
@@ -4593,7 +4599,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.13";
+var APP_VERSION = "2026-11-29.14";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
