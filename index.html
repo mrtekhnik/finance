@@ -593,7 +593,10 @@
   </div>
 
   <div class="card" id="cardBanks">
-    <h2>По банкам</h2>
+    <div class="card-header-row">
+      <h2>По банкам</h2>
+      <button type="button" class="btn ghost hist-refresh-btn" id="banksToggleAll" style="flex:0 0 auto; width:auto;" onclick="toggleAllBanks()">Раскрыть все</button>
+    </div>
     <div id="bankBars"></div>
   </div>
 
@@ -1589,6 +1592,15 @@ function toggleBankAccounts(idx){
   renderHome();
 }
 
+function allBanksOpen(){
+  return homeBankNames.length > 0 && homeBankNames.every(function(n){ return !!expandedBanks[n]; });
+}
+function toggleAllBanks(){
+  var open = !allBanksOpen();
+  homeBankNames.forEach(function(n){ expandedBanks[n] = open; });
+  renderHome();
+}
+
 function distributePercentages(values, total){
   if(!total || total <= 0) return values.map(function(){ return 0; });
   var raw = values.map(function(v){ return (v / total) * 100; });
@@ -1712,6 +1724,11 @@ function renderHome(){
     bankBars.appendChild(row);
   });
   homeBankNames = t.bankTotals.map(function(b){ return b.name; });
+  var allBtn = document.getElementById("banksToggleAll");
+  if(allBtn){
+    allBtn.hidden = homeBankNames.length < 2;
+    allBtn.textContent = allBanksOpen() ? "Свернуть все" : "Раскрыть все";
+  }
   if(t.bankTotals.length === 0){
     bankBars.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint)">Нет данных</div>';
   }
@@ -4576,7 +4593,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.12";
+var APP_VERSION = "2026-11-29.13";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
