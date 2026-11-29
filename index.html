@@ -4561,7 +4561,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.4";
+var APP_VERSION = "2026-11-29.5";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5440,6 +5440,25 @@ function setKbMode(on){
     cl.remove("kb-open");
   }
 }
+// ВРЕМЕННАЯ ДИАГНОСТИКА высоты клавиатуры (будет убрана)
+function kbDebug(){
+  var d = document.getElementById("kbDbg");
+  if(!d){
+    d = document.createElement("div"); d.id = "kbDbg";
+    d.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#ffe36e;color:#000;font:11px/1.3 monospace;padding:2px 4px;white-space:pre-wrap;pointer-events:none;";
+    document.body.appendChild(d);
+  }
+  var vv = window.visualViewport, vk = navigator.virtualKeyboard, r = vk && vk.boundingRect;
+  var ov = document.querySelector(".overlay:not([hidden]) .sheet-panel");
+  var pr = ov ? ov.getBoundingClientRect() : null;
+  d.textContent = "ih=" + window.innerHeight + " oh=" + window.outerHeight + " sh=" + screen.height + " dpr=" + window.devicePixelRatio +
+    "\nvvh=" + (vv ? Math.round(vv.height) : "-") + " vvt=" + (vv ? Math.round(vv.offsetTop) : "-") + " ch=" + document.documentElement.clientHeight +
+    "\napi=" + (r ? Math.round(r.top) + "/" + Math.round(r.height) : "нет") + " panel=" + (pr ? Math.round(pr.top) + ".." + Math.round(pr.bottom) : "-");
+}
+['resize','scroll'].forEach(function(n){ if(window.visualViewport) window.visualViewport.addEventListener(n, function(){ if(document.documentElement.classList.contains("kb-open")) kbDebug(); }); });
+try{ if(navigator.virtualKeyboard) navigator.virtualKeyboard.addEventListener("geometrychange", function(){ if(document.documentElement.classList.contains("kb-open")) kbDebug(); }); }catch(e){}
+document.addEventListener("focusin", function(){ [100,400,900,1600].forEach(function(t){ setTimeout(function(){ if(document.documentElement.classList.contains("kb-open")) kbDebug(); }, t); }); });
+document.addEventListener("focusout", function(){ setTimeout(function(){ var d = document.getElementById("kbDbg"); if(d && !document.documentElement.classList.contains("kb-open")) d.remove(); }, 300); });
 document.addEventListener("focusin", function(ev){
   if(!coarsePtr) return;
   var t = ev.target;
