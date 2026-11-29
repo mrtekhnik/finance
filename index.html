@@ -275,6 +275,8 @@
   .card-header-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;}
   .card-header-row h2{margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .hist-refresh-btn{flex:0 0 auto; width:auto; padding:7px 12px; font-size:calc(12px * var(--fs,1));}
+  #cardMonth .ops-sum{margin-bottom:0;}
+  #cardMonth #monthBody{margin-top:12px;}
   #cardMonth .card-header-row h2{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;}
   .search-wrap{margin-bottom:12px;}
   .search-wrap input{width:100%;}
@@ -534,7 +536,7 @@
       <h2 id="monthTitle">Месяц</h2>
       <div style="display:flex; gap:8px; flex:0 0 auto;">
         <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="toggleSection('month')" aria-label="Диаграмма и показатели" title="Диаграмма и показатели">📊 <span class="chev" id="monthChev">▾</span></button>
-        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')">Операции ›</button>
+        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')" aria-label="Операции" title="Операции">📋 ›</button>
       </div>
     </div>
     <div class="ops-sum">
@@ -3690,7 +3692,7 @@ function renderMonthCard(){
   if(!DATA.ops.length){ card.hidden = true; return; }
   card.hidden = false;
   var key = currentMonthKey(), t = opsMonthTotals(key);
-  document.getElementById("monthTitle").textContent = monthKeyToFullLabel(key);
+  document.getElementById("monthTitle").textContent = "Месяц · " + monthKeyToFullLabel(key);
   document.getElementById("mInc").textContent = fmt(t.inc);
   document.getElementById("mExp").textContent = fmt(t.exp);
   var d = t.inc - t.exp, de = document.getElementById("mDiff");
@@ -4574,7 +4576,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.11";
+var APP_VERSION = "2026-11-29.12";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
