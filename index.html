@@ -195,9 +195,10 @@
   .collapsible{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; margin-bottom:0;}
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px;}
-  .card-header-row.collapsible{padding:11px 14px; background:var(--primary-soft); border:1px solid var(--border); border-radius:12px;}
-  .collapsible:active{filter:brightness(.97);}
-  .m-toggle{padding:10px 14px !important; background:var(--primary-soft); border:1px solid var(--border) !important; border-radius:12px; color:var(--ink) !important;}
+  .card:has(> .card-header-row.collapsible){border-left:5px solid var(--primary);}
+  .card-header-row.collapsible .chev{font-size:calc(17px * var(--fs,1)); margin-left:6px; line-height:1;}
+  .card-header-row.collapsible:active .chev{opacity:.5;}
+  .m-toggle .chev{font-size:calc(17px * var(--fs,1)); line-height:1;}
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
   .svc-ico{margin-right:8px; font-size:1.05em; letter-spacing:0;}
@@ -4157,6 +4158,11 @@ function updateSvcSummaries(){
     set("sync", (c && c.repo && c.token) ? "подключена" : "не подключена");
   }catch(e){}
 }
+function moveChevs(){
+  document.querySelectorAll(".card-header-row.collapsible").forEach(function(h){
+    var c = h.querySelector("h2 .chev"); if(c) h.appendChild(c);
+  });
+}
 function initServiceCards(){
   document.querySelectorAll("#screen-rates .card[data-svc], #screen-settings .card[data-svc]").forEach(function(card){
     var key = card.dataset.svc;
@@ -4861,7 +4867,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.7";
+var APP_VERSION = "2026-12-01.8";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5673,7 +5679,7 @@ document.addEventListener("click", function(e){
 });
 
 async function init(){
-  initServiceCards();
+  initServiceCards(); moveChevs();
   await loadData();
   loadSyncState();
   syncFillForm();
