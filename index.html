@@ -72,6 +72,8 @@
   .acc-group.cash:not(.open) .group-header .bank-dot{background:#9CCBB0 !important;}
   :root[data-theme="dark"] .acc-group:not(.open):not(.cash) .group-header .bank-dot{background:#5B6E92 !important;}
   #opsHead .month-nav button{background:var(--bg); border:1px solid #B9C4D8;}
+  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid #B9C4D8; border-radius:18px; padding:7px 8px;}
+  :root[data-theme="dark"] #opsHead .month-nav .m-pick{border-color:#46526A;}
   #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary);}
   :root[data-theme="dark"] #opsHead .month-nav button{border-color:#46526A;}
   body{font-variant-numeric:tabular-nums;}
@@ -4960,7 +4962,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.24";
+var APP_VERSION = "2026-12-01.25";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
