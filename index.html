@@ -73,7 +73,7 @@
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
   .hero-cell{background:var(--primary-soft); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.75; margin-bottom:4px;}
-  .hero-cell .val{font-size:calc(15px * (1 + (var(--fs,1) - 1) * .45)); font-weight:500; color:var(--accent-ink); white-space:nowrap;}
+  .hero-cell .val{font-size:calc(16.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
   .row:last-child{border-bottom:none;}
   .row .name{display:flex; align-items:center; gap:8px; color:var(--ink);}
@@ -177,7 +177,7 @@
   .ops-sum .c:nth-child(2){background:var(--gold-soft); border-color:transparent;}
   .ops-sum .c:nth-child(3){background:var(--primary-soft); border-color:transparent;}
   .ops-sum .l{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint);}
-  .ops-sum .v{font-size:calc(16px * var(--fs,1)); font-weight:600; margin-top:3px;}
+  .ops-sum .v{font-size:calc(15px * var(--fs,1)); font-weight:500; margin-top:3px;}
   #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
@@ -370,9 +370,9 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
-  .acc-group{background:var(--surface); border:1px solid var(--border); border-left:5px solid color-mix(in srgb, var(--gc) 35%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group{background:var(--surface); border:1px solid var(--border); border:1px solid color-mix(in srgb, var(--gc) 40%, var(--border)); border-left:5px solid color-mix(in srgb, var(--gc) 45%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
   .acc-group.open{border-left-color:var(--gc);}
-  .acc-group .group-header{margin:0; padding:12px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 9%, var(--surface));}
+  .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 20%, var(--surface));}
   .acc-group .group-header:active{filter:brightness(.97);}
   .acc-group .acc-group-body{padding:0 6px 4px;}
   .acc-group .acc-item{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; margin:0; padding:7px 8px;}
@@ -715,6 +715,7 @@
       <option value="amount_asc">Сумма счёта (сначала меньше)</option>
       <option value="type">По типу счёта</option>
     </select>
+    <button type="button" class="icon-btn" id="accToggleAll" hidden onclick="toggleAllAccGroups()" style="flex:0 0 auto; width:42px; height:42px; background:var(--primary-soft);"></button>
   </div>
   </div>
   <div id="accNoResults" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); padding:10px 2px;" hidden>Ничего не найдено</div>
@@ -2523,6 +2524,7 @@ function renderAccounts(){
   var lastBank = null, grp = null, grpBody = null;
   accGroupNames = [];
 
+  var tb = document.getElementById("accToggleAll"); if(tb) tb.hidden = !groupedByBank;
   sorted.forEach(function(a){
     var color = bankColor(a.bank);
 
@@ -2573,8 +2575,22 @@ function renderAccounts(){
       '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">✎</button></div>';
     (groupedByBank && grpBody ? grpBody : list).appendChild(div);
   });
+  updateAccToggleIcon();
 }
 var accGroupNames = [];
+function toggleAllAccGroups(){
+  var allOpen = accGroupNames.every(function(n){ return !uiPrefs.accCollapsed[n]; });
+  accGroupNames.forEach(function(n){ if(allOpen) uiPrefs.accCollapsed[n] = true; else delete uiPrefs.accCollapsed[n]; });
+  saveUiPrefs(); renderAccounts();
+}
+function updateAccToggleIcon(){
+  var tb = document.getElementById("accToggleAll"); if(!tb) return;
+  var allOpen = accGroupNames.length > 0 && accGroupNames.every(function(n){ return !uiPrefs.accCollapsed[n]; });
+  tb.innerHTML = allOpen
+    ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5 5-5"/><path d="M7 20l5-5 5 5"/></svg>'
+    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/></svg>';
+  var l = allOpen ? "Свернуть все банки" : "Раскрыть все банки"; tb.setAttribute("aria-label", l); tb.title = l;
+}
 function toggleAccGroup(i){
   var n = accGroupNames[i]; if(n === undefined) return;
   if(uiPrefs.accCollapsed[n]) delete uiPrefs.accCollapsed[n]; else uiPrefs.accCollapsed[n] = true;
@@ -4920,7 +4936,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.14";
+var APP_VERSION = "2026-12-01.15";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
