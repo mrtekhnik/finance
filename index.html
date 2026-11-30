@@ -198,6 +198,13 @@
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
   .svc-ico{margin-right:8px; font-size:1.05em; letter-spacing:0;}
+  .op-search-info{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
+  .ops-year{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
+  .ops-year b{color:var(--ink); font-weight:600;}
+  .cat-delta{font-size:calc(11.5px * var(--fs,1)); margin-left:6px; white-space:nowrap;}
+  .cat-delta.up{color:var(--danger-ink);} .cat-delta.down{color:var(--pos-ink);} .cat-delta.same{color:var(--ink-faint);}
+  .dep-interest{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:12px 0 0; line-height:1.45;}
+  .dep-interest b{color:var(--ink); font-weight:600;}
   .coll-summary{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); white-space:nowrap; flex:0 0 auto;}
   .coll-summary.pos{color:var(--pos-ink);} .coll-summary.neg{color:var(--danger-ink);}
   .hist-toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
@@ -277,6 +284,8 @@
   .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
   .seg-btn.active{background:var(--surface); color:var(--accent-ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1);}
   .rate-group{margin-bottom:8px;}
+  .rate-fetch{display:flex; gap:8px; align-items:center; margin:0 0 6px;}
+  .rate-fetch select{flex:1; min-width:0;}
   .rate-group-title{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--ink-soft); margin:10px 0 2px; text-transform:uppercase; letter-spacing:.3px;}
   .card-header-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;}
   .card-header-row h2{margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -586,6 +595,7 @@
         </div>
         <button class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="updateCurrentMonthSnapshot()">Обновить</button>
       </div>
+      <div class="op-search-info" id="historyYear" hidden></div>
       <div id="historyChartWrap"></div>
       <div id="historyRecent"></div>
       <button type="button" class="btn ghost" id="historyFullBtn" style="margin-top:12px;" onclick="openHistorySheet()" hidden>Вся история →</button>
@@ -631,6 +641,7 @@
         <div class="box-extra-inline" id="nonDepUahRaw">Гривной: 0 грн</div>
       </div>
     </div>
+    <div class="dep-interest" id="depInterest" hidden></div>
     <div class="m-toggle" onclick="toggleSection('deps')"><span>Открытые депозиты</span><span class="chev" id="depsChev">▾</span></div>
     <div id="depsBody" hidden>
       <div id="openDepositsList"></div>
@@ -685,6 +696,7 @@
     <div class="c"><div class="l">Расходы</div><div class="v" id="opsExp">0</div></div>
     <div class="c"><div class="l">Разница</div><div class="v" id="opsDiff">0</div></div>
   </div>
+  <div class="ops-year" id="opsYearLine"></div>
   <div class="card" id="recDueCard" hidden>
     <h2>К внесению</h2>
     <div id="recDueList"></div>
@@ -726,7 +738,9 @@
     </div>
   </div>
   <div class="card">
-    <h2>Операции за месяц</h2>
+    <h2 id="opListTitle">Операции за месяц</h2>
+    <input type="text" id="opSearch" placeholder="Поиск по всем операциям…" oninput="renderOpList()" autocomplete="off" enterkeyhint="search" style="margin-bottom:10px;">
+    <div class="op-search-info" id="opSearchInfo" hidden></div>
     <div id="opList"></div>
   </div>
 </div>
@@ -737,6 +751,14 @@
     <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">
       Курс покупки — по нему банк покупает у вас валюту (используется для оценки капитала на «Главной»). Курс продажи — по нему банк продаёт вам валюту.
     </p>
+    <div class="rate-fetch">
+      <select id="rateSrc" onchange="uiPrefs.rateSrc = this.value; saveUiPrefs();">
+        <option value="mono">Monobank</option>
+        <option value="privat">ПриватБанк (карточный курс)</option>
+      </select>
+      <button type="button" class="btn ghost" id="rateFetchBtn" style="width:auto; flex:0 0 auto;" onclick="fetchRatesFromBank()">Обновить из банка</button>
+    </div>
+    <div class="op-search-info" id="rateFetchNote" style="margin-bottom:6px;"></div>
     <div class="rate-group">
       <div class="rate-group-title">USD</div>
       <div class="rate-row">
@@ -1951,7 +1973,26 @@ function computeDepositProjection(account){
   };
 }
 
+function renderDepInterest(){
+  var el = document.getElementById("depInterest"); if(!el) return;
+  var mk = currentMonthKey(), taxK = 1 - (Number(DATA.depositTaxRate) || 0) / 100, month = 0, total = 0, n = 0;
+  DATA.accounts.forEach(function(a){
+    if(a.type !== "Депозит") return;
+    var pr = computeDepositProjection(a);
+    if(pr.error) return;
+    var k = accountEquivUAH({ amount: 1, currency: a.currency });
+    var m = pr.monthly.find(function(x){ return x.monthKey === mk; });
+    month += (m ? m.interest : 0) * taxK * k;
+    total += pr.net * k;
+    n++;
+  });
+  if(!n){ el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = 'Проценты: ≈ <b>' + fmt(month) + ' грн</b> в этом месяце · ≈ <b>' + fmt(total) + ' грн</b> за весь срок<br><span style="color:var(--ink-faint);">чистыми, после налога ' + (Number(DATA.depositTaxRate) || 0) + '%</span>';
+}
+
 function renderOpenDeposits(){
+  renderDepInterest();
   var wrap = document.getElementById("openDepositsList");
   wrap.innerHTML = "";
   var deposits = DATA.accounts.filter(function(a){ return a.type === "Депозит"; });
@@ -2659,6 +2700,7 @@ function renderRates(){
   renderCalc();
   renderDepositCalc();
   populateGcSource();
+  renderRateNote();
   updateSvcSummaries();
   renderGoalCalc();
   renderBackupReminder();
@@ -2689,6 +2731,70 @@ function saveRiskSettings(){
   saveData();
   renderRiskIndicator();
   toast("Пороги рисков сохранены");
+}
+
+async function getJsonWithTimeout(url, ms){
+  var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, ms || 10000);
+  try{
+    var r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
+    if(r.status === 429){ var e = new Error("limit"); e.code = "limit"; throw e; }
+    if(!r.ok){ var e2 = new Error("http " + r.status); e2.code = "http"; throw e2; }
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function loadBankRates(src){
+  var res = {};
+  var okRate = function(x){ return x > 5 && x < 200; };
+  if(src === "mono"){
+    var arr = await getJsonWithTimeout("https://api.monobank.ua/bank/currency");
+    if(!Array.isArray(arr)) throw new Error("format");
+    [[840, "USD"], [978, "EUR"]].forEach(function(pair){
+      var x = arr.find(function(e){ return e.currencyCodeA === pair[0] && e.currencyCodeB === 980; });
+      if(!x || !okRate(+x.rateBuy) || !okRate(+x.rateSell)) throw new Error("format");
+      res[pair[1]] = { buy: +x.rateBuy, sell: +x.rateSell };
+    });
+  } else {
+    var arr2 = await getJsonWithTimeout("https://api.privatbank.ua/p24api/pubinfo?exchange&json&coursid=11");
+    if(!Array.isArray(arr2)) throw new Error("format");
+    ["USD", "EUR"].forEach(function(cur){
+      var x = arr2.find(function(e){ return e.ccy === cur && e.base_ccy === "UAH"; });
+      if(!x || !okRate(+x.buy) || !okRate(+x.sale)) throw new Error("format");
+      res[cur] = { buy: +x.buy, sell: +x.sale };
+    });
+  }
+  return res;
+}
+
+async function fetchRatesFromBank(){
+  var sel = document.getElementById("rateSrc"), btn = document.getElementById("rateFetchBtn"), note = document.getElementById("rateFetchNote");
+  var src = sel.value, name = src === "mono" ? "Monobank" : "ПриватБанк";
+  btn.disabled = true; var old = btn.textContent; btn.textContent = "Загрузка…"; note.textContent = "";
+  try{
+    var r = await loadBankRates(src);
+    document.getElementById("rateUSDBuy").value = r.USD.buy;
+    document.getElementById("rateUSDSell").value = r.USD.sell;
+    document.getElementById("rateEURBuy").value = r.EUR.buy;
+    document.getElementById("rateEURSell").value = r.EUR.sell;
+    saveRates();
+    var d = new Date();
+    uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    saveUiPrefs();
+    renderRateNote();
+    toast("Курсы обновлены: " + name);
+  }catch(e){
+    var why = e && e.code === "limit" ? name + " разрешает запрос не чаще раза в 5 минут — подождите и повторите."
+      : (e && e.message === "format" ? "Банк вернул неожиданные данные. Введите курс вручную или выберите другой банк."
+      : "Не удалось получить курс: нет интернета или банк не разрешил запрос из приложения. Введите вручную или выберите другой банк.");
+    note.textContent = why;
+  }
+  btn.disabled = false; btn.textContent = old;
+}
+
+function renderRateNote(){
+  var note = document.getElementById("rateFetchNote"), sel = document.getElementById("rateSrc");
+  if(sel && uiPrefs.rateSrc) sel.value = uiPrefs.rateSrc;
+  if(note) note.textContent = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
 }
 
 function saveRates(){
@@ -3176,7 +3282,23 @@ function applySections(){
   });
 }
 
+function renderHistoryYear(){
+  var el = document.getElementById("historyYear"); if(!el) return;
+  var chrono = DATA.history.slice().sort(function(a,b){ return a.month.localeCompare(b.month); });
+  if(chrono.length < 2){ el.hidden = true; return; }
+  var last = chrono[chrono.length - 1], from = shiftMonthKey(last.month, -12);
+  var base = chrono.find(function(h){ return h.month >= from && h.month < last.month; });
+  if(!base || !base.totalUAH){ el.hidden = true; return; }
+  var bp = base.month.split("-"), lp = last.month.split("-");
+  var span = (+lp[0]) * 12 + (+lp[1]) - ((+bp[0]) * 12 + (+bp[1]));
+  if(span < 3){ el.hidden = true; return; }
+  var d = last.totalUAH - base.totalUAH, pct = d / base.totalUAH * 100;
+  el.hidden = false;
+  el.innerHTML = 'Рост капитала за ' + span + ' ' + pluralRu(span, ["месяц", "месяца", "месяцев"]) + ' (с ' + monthKeyToLabel(base.month) + '): <b style="color:var(' + (d >= 0 ? '--pos-ink' : '--danger-ink') + ');">' + signedMoney(d) + ' грн (' + (pct > 0 ? "+" : (pct < 0 ? "−" : "")) + Math.abs(pct).toFixed(1).replace(".", ",") + '%)</b>';
+}
+
 function renderHistorySummary(){
+  renderHistoryYear();
   var el = document.getElementById("historySummary");
   if(!el) return;
   el.className = "coll-summary";
@@ -3671,18 +3793,55 @@ function renderOps(){
   var bc = document.getElementById("opBreakdownCard");
   bc.hidden = cats.length === 0;
   var pcts = distributePercentages(cats.map(function(c){ return t.byCat[c]; }), t.exp);
+  var prevT = opsMonthTotals(shiftMonthKey(opsMonth, -1));
   document.getElementById("opBreakdown").innerHTML = cats.map(function(c, i){
     var w = t.exp ? Math.max(2, Math.round(t.byCat[c] / t.exp * 100)) : 0;
-    return '<div class="cat-bar-row"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(t.byCat[c]) + ' грн · ' + pcts[i] + '%</span></div><div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
+    var pv = prevT.byCat[c] || 0, dl = "";
+    if(prevT.exp > 0){
+      if(!pv) dl = '<span class="cat-delta up">новая</span>';
+      else {
+        var dp = Math.round((t.byCat[c] - pv) / pv * 100);
+        dl = dp === 0 ? '<span class="cat-delta same">=</span>' : '<span class="cat-delta ' + (dp > 0 ? 'up' : 'down') + '">' + (dp > 0 ? '▲ +' : '▼ −') + Math.abs(dp) + '%</span>';
+      }
+    }
+    return '<div class="cat-bar-row"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(t.byCat[c]) + ' грн · ' + pcts[i] + '%' + dl + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
   }).join("");
 
-  var items = DATA.ops.filter(function(o){ return (o.date || "").slice(0, 7) === opsMonth; })
-    .sort(function(a,b){ return b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)); });
-  document.getElementById("opList").innerHTML = items.length ? items.map(function(o){
-    return '<div class="op-row"><div class="op-main" onclick="editOp(\'' + o.id + '\')"><div class="op-cat">' + esc(o.cat) + (isPendingKey('op:' + o.id) ? '<span class="need-dec">требует решения</span>' : '') + '</div><div class="op-sub">' + formatDateRu(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</div></div>' +
-      '<div class="op-amt ' + o.type + '">' + (o.type === "inc" ? "+" : "−") + fmt(o.amount) + '</div>' +
-      '</div>';
-  }).join("") : '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);">За этот месяц операций нет.</div>';
+  var yr = opsMonth.slice(0, 4), yInc = 0, yExp = 0;
+  DATA.ops.forEach(function(o){ if((o.date || "").slice(0, 4) !== yr) return; var a = Number(o.amount) || 0; if(o.type === "inc") yInc += a; else yExp += a; });
+  document.getElementById("opsYearLine").innerHTML = (yInc || yExp)
+    ? yr + ': доходы <b>' + fmt(yInc) + '</b> · расходы <b>' + fmt(yExp) + '</b> · итог <b>' + signedMoney(yInc - yExp) + '</b>' : '';
+  renderOpList();
+}
+
+function opRowHtml(o){
+  return '<div class="op-row"><div class="op-main" onclick="editOp(\'' + o.id + '\')"><div class="op-cat">' + esc(o.cat) + (isPendingKey('op:' + o.id) ? '<span class="need-dec">требует решения</span>' : '') + '</div><div class="op-sub">' + formatDateRu(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</div></div>' +
+    '<div class="op-amt ' + o.type + '">' + (o.type === "inc" ? "+" : "−") + fmt(o.amount) + '</div>' +
+    '</div>';
+}
+
+function renderOpList(){
+  var box = document.getElementById("opList"); if(!box) return;
+  var q = ((document.getElementById("opSearch") || {}).value || "").trim().toLowerCase();
+  var info = document.getElementById("opSearchInfo"), title = document.getElementById("opListTitle");
+  var byDate = function(a,b){ return b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)); };
+  if(!q){
+    title.textContent = "Операции за месяц"; info.hidden = true;
+    var items = DATA.ops.filter(function(o){ return (o.date || "").slice(0, 7) === opsMonth; }).sort(byDate);
+    box.innerHTML = items.length ? items.map(opRowHtml).join("") : '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);">За этот месяц операций нет.</div>';
+    return;
+  }
+  var tokens = q.split(/\s+/);
+  var found = DATA.ops.filter(function(o){
+    var hay = (o.cat + " " + (o.comment || "") + " " + o.amount + " " + formatDateRu(o.date) + " " + o.date).toLowerCase();
+    return tokens.every(function(tk){ return hay.indexOf(tk) !== -1; });
+  }).sort(byDate);
+  var inc = 0, exp = 0;
+  found.forEach(function(o){ var a = Number(o.amount) || 0; if(o.type === "inc") inc += a; else exp += a; });
+  title.textContent = "Результаты поиска";
+  info.hidden = false;
+  info.innerHTML = found.length ? 'Найдено: <b>' + found.length + '</b> · доходы ' + fmt(inc) + ' · расходы ' + fmt(exp) + (found.length > 300 ? ' · показаны первые 300' : '') : 'Ничего не найдено.';
+  box.innerHTML = found.slice(0, 300).map(opRowHtml).join("");
 }
 
 function setCatTab(t){
@@ -4642,7 +4801,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.1";
+var APP_VERSION = "2026-12-01.3";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
