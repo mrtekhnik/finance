@@ -201,7 +201,8 @@
   .op-search-info{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
   .ops-year{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
   .ops-year b{color:var(--ink); font-weight:600;}
-  .cat-delta{font-size:calc(11.5px * var(--fs,1)); margin-left:6px; white-space:nowrap;}
+  .bud-warn .bar-fill{background:#e0a100}.bud-over .bar-fill{background:#d64545}.bud-total{font-size:calc(13px * var(--fs,1));margin:0 0 10px;font-weight:600}.bud-total.bud-warn{color:#b07d00}.bud-total.bud-over{color:#d64545}
+.cat-delta{font-size:calc(11.5px * var(--fs,1)); margin-left:6px; white-space:nowrap;}
   .cat-delta.up{color:var(--danger-ink);} .cat-delta.down{color:var(--pos-ink);} .cat-delta.same{color:var(--ink-faint);}
   .dep-interest{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:12px 0 0; line-height:1.45;}
   .dep-interest b{color:var(--ink); font-weight:600;}
@@ -972,6 +973,8 @@
     <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">Нажмите ✕, чтобы убрать категорию. Старые операции сохранят своё название.</p>
     <div class="seg"><button type="button" id="catTabExp" class="on" onclick="setCatTab('exp')">Расходы</button><button type="button" id="catTabInc" onclick="setCatTab('inc')">Доходы</button></div>
     <div id="catEditList" class="chip-list"></div>
+    <div class="toggle-row" id="budgetRow" style="margin-top:12px;"><span>Бюджеты по категориям расходов</span><label class="switch"><input type="checkbox" id="budgetToggle" onchange="onBudgetToggle(this.checked)"><span class="slider"></span></label></div>
+    <div id="budgetList" hidden></div>
     <div class="section-gap"></div>
     <div class="btn-row">
       <input type="text" id="newCatName" placeholder="Новая категория" style="flex:1; width:auto; min-width:0;">
@@ -1464,7 +1467,7 @@
 </div>
 
 <script>
-var DATA = { accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
+var DATA = { accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, budgets: { on: false, limits: {} }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
 var STORAGE_KEY = "savings-app-data";
 var editingId = null;
 var CUR_COLORS = { UAH: "#3E4E6B", USD: "#E8C468", EUR: "#6FAE8D" };
@@ -1575,6 +1578,7 @@ async function loadData(){
       if(parsed.riskSettings){
         DATA.riskSettings = normalizeRiskSettings(parsed.riskSettings);
       }
+      DATA.budgets = normalizeBudgets(parsed.budgets);
     }
   }catch(e){
     console.log("Нет сохранённых данных, используем значения по умолчанию", e);
@@ -3759,6 +3763,32 @@ function deleteOp(id){
   });
 }
 
+function normalizeBudgets(b){
+  var r = { on: false, limits: {} };
+  if(b && typeof b === "object"){
+    r.on = b.on === true;
+    if(b.limits && typeof b.limits === "object") Object.keys(b.limits).forEach(function(k){ var v = Number(b.limits[k]); if(isFinite(v) && v > 0) r.limits[k] = Math.round(v * 100) / 100; });
+  }
+  return r;
+}
+function budgetLimits(){ return (DATA.budgets && DATA.budgets.on) ? DATA.budgets.limits : {}; }
+function budgetState(spent, lim){ var p = spent / lim * 100; return p > 100 ? "over" : (p >= 80 ? "warn" : "ok"); }
+function onBudgetToggle(on){ DATA.budgets.on = !!on; saveData(); renderBudgetEditor(); renderOps(); if(typeof renderHome === "function") try{ renderHome(); }catch(e){} }
+function setBudgetLimit(cat, v){
+  var n = parseFloat(String(v).replace(",", "."));
+  if(isFinite(n) && n > 0) DATA.budgets.limits[cat] = Math.round(n * 100) / 100; else delete DATA.budgets.limits[cat];
+  saveData(); renderOps(); if(typeof renderHome === "function") try{ renderHome(); }catch(e){}
+}
+function renderBudgetEditor(){
+  var on = !!DATA.budgets.on, t = document.getElementById("budgetToggle"), box = document.getElementById("budgetList");
+  if(!t || !box) return;
+  t.checked = on; box.hidden = !on || catTab !== "exp";
+  if(box.hidden) return;
+  box.innerHTML = DATA.opCats.exp.map(function(c, i){
+    var v = DATA.budgets.limits[c];
+    return '<div class="set-row"><span>' + esc(c) + '</span><input type="text" inputmode="decimal" data-bcat="' + i + '" value="' + (v ? v : "") + '" placeholder="без лимита" style="width:110px;text-align:right;" onchange="setBudgetLimit(DATA.opCats.exp[+this.dataset.bcat], this.value)"></div>';
+  }).join("");
+}
 function opsMonthTotals(key){
   var r = { inc: 0, exp: 0, byCat: {} };
   DATA.ops.forEach(function(o){
@@ -3789,23 +3819,34 @@ function renderOps(){
   renderOpForm();
   renderRecurring();
 
+  var BL = budgetLimits();
   var cats = Object.keys(t.byCat).sort(function(a,b){ return t.byCat[b] - t.byCat[a]; });
+  Object.keys(BL).forEach(function(c){ if(cats.indexOf(c) < 0) cats.push(c); });
   var bc = document.getElementById("opBreakdownCard");
   bc.hidden = cats.length === 0;
-  var pcts = distributePercentages(cats.map(function(c){ return t.byCat[c]; }), t.exp);
+  var pcts = distributePercentages(cats.map(function(c){ return t.byCat[c] || 0; }), t.exp);
   var prevT = opsMonthTotals(shiftMonthKey(opsMonth, -1));
-  document.getElementById("opBreakdown").innerHTML = cats.map(function(c, i){
-    var w = t.exp ? Math.max(2, Math.round(t.byCat[c] / t.exp * 100)) : 0;
+  var bTot = "", bSp = 0, bLm = 0;
+  var rowsHtml = cats.map(function(c, i){
+    var sp = t.byCat[c] || 0, lim = BL[c];
+    var w = t.exp ? Math.max(sp ? 2 : 0, Math.round(sp / t.exp * 100)) : 0;
     var pv = prevT.byCat[c] || 0, dl = "";
-    if(prevT.exp > 0){
+    if(prevT.exp > 0 && sp){
       if(!pv) dl = '<span class="cat-delta up">новая</span>';
       else {
-        var dp = Math.round((t.byCat[c] - pv) / pv * 100);
+        var dp = Math.round((sp - pv) / pv * 100);
         dl = dp === 0 ? '<span class="cat-delta same">=</span>' : '<span class="cat-delta ' + (dp > 0 ? 'up' : 'down') + '">' + (dp > 0 ? '▲ +' : '▼ −') + Math.abs(dp) + '%</span>';
       }
     }
-    return '<div class="cat-bar-row"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(t.byCat[c]) + ' грн · ' + pcts[i] + '%' + dl + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
+    if(lim){
+      bSp += sp; bLm += lim;
+      var st = budgetState(sp, lim), bp = Math.round(sp / lim * 100);
+      return '<div class="cat-bar-row bud-' + st + '"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(sp) + ' / ' + fmt(lim) + ' грн · ' + bp + '%</span></div><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, bp) + '%"></div></div></div>';
+    }
+    return '<div class="cat-bar-row"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(sp) + ' грн · ' + pcts[i] + '%' + dl + '</span></div><div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
   }).join("");
+  if(bLm > 0) bTot = '<div class="bud-total bud-' + budgetState(bSp, bLm) + '">Бюджет: потрачено ' + fmt(bSp) + ' из ' + fmt(bLm) + ' грн (' + Math.round(bSp / bLm * 100) + '%)</div>';
+  document.getElementById("opBreakdown").innerHTML = bTot + rowsHtml;
 
   var yr = opsMonth.slice(0, 4), yInc = 0, yExp = 0;
   DATA.ops.forEach(function(o){ if((o.date || "").slice(0, 4) !== yr) return; var a = Number(o.amount) || 0; if(o.type === "inc") yInc += a; else yExp += a; });
@@ -3853,6 +3894,7 @@ function setCatTab(t){
 function renderCatEditor(){
   var w = document.getElementById("catEditList");
   if(!w) return;
+  renderBudgetEditor();
   w.innerHTML = DATA.opCats[catTab].map(function(c, i){
     return '<div class="chip">' + esc(c) + '<button type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Убрать" onclick="removeCategory(' + i + ')">✕</button></div>';
   }).join("");
@@ -3869,6 +3911,7 @@ function removeCategory(i){
   if(DATA.opCats[catTab].length <= 1){ toast("Должна остаться хотя бы одна категория"); return; }
   if(!confirm("Убрать категорию «" + c + "»?")) return;
   DATA.opCats[catTab].splice(i, 1);
+  if(catTab === "exp") delete DATA.budgets.limits[c];
   saveData(); renderCatEditor(); renderOpForm();
 }
 
@@ -3933,6 +3976,14 @@ function renderMonthInsights(key, t){
     var months = avail / avg;
     rows.push(["Подушка безопасности", (Math.round(months * 10) / 10).toString().replace(".", ",") + " мес."]);
     notes.push("Доступные средства (не на депозитах) " + fmt(avail) + " грн ÷ средний расход " + fmt(avg) + " грн за " + exps.length + " " + pluralRu(exps.length, ["месяц","месяца","месяцев"]) + ".");
+  }
+  // бюджет
+  var BL = budgetLimits(), bk = Object.keys(BL);
+  if(bk.length){
+    var bs = 0, bl = 0, over = [];
+    bk.forEach(function(c){ var sp = t.byCat[c] || 0; bs += sp; bl += BL[c]; if(sp > BL[c]) over.push(c); });
+    rows.push(["Бюджет", fmt(bs) + " из " + fmt(bl) + " грн"]);
+    if(over.length) notes.push("Превышен лимит: " + over.join(", ") + ".");
   }
   // норма накопления
   if(t.inc > 0){
@@ -4801,7 +4852,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.3";
+var APP_VERSION = "2026-12-01.4";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -4958,6 +5009,7 @@ function replaceDataFrom(parsed){
   if(parsed.riskSettings){
     DATA.riskSettings = normalizeRiskSettings(parsed.riskSettings);
   }
+  DATA.budgets = normalizeBudgets(parsed.budgets);
   saveData();
   syncResetKnown();
   renderHome();
@@ -5119,6 +5171,7 @@ function syncCollect(noM){
   DATA.banks.forEach(function(b){ add("bank:" + b, { name: b }); });
   ["exp", "inc"].forEach(function(t){ DATA.opCats[t].forEach(function(c){ add("cat:" + t + ":" + c, { type: t, name: c }); }); });
   add("cfg:rates", DATA.rates);
+  add("cfg:budgets", DATA.budgets);
   add("cfg:risk", { riskSettings: DATA.riskSettings, depositTaxRate: DATA.depositTaxRate });
   add("cfg:bankOrder", { order: DATA.banks.slice() });
   add("cfg:catOrder", { exp: DATA.opCats.exp.slice(), inc: DATA.opCats.inc.slice() });
@@ -5294,6 +5347,7 @@ function syncBuildData(F, cur){
     data.opCats[t] = order;
   });
   if(F["cfg:rates"]) data.rates = deepCopy(F["cfg:rates"]);
+  if(F["cfg:budgets"]) data.budgets = deepCopy(F["cfg:budgets"]);
   if(F["cfg:risk"]){
     data.riskSettings = deepCopy(F["cfg:risk"].riskSettings);
     data.depositTaxRate = F["cfg:risk"].depositTaxRate;
@@ -5306,6 +5360,7 @@ function syncApplyData(data){
   DATA.history = data.history; DATA.log = data.log; DATA.banks = data.banks.length ? data.banks : DATA.banks;
   DATA.opCats = normalizeOpCats(data.opCats);
   if(data.rates) DATA.rates = normalizeRates(data.rates);
+  if(data.budgets) DATA.budgets = normalizeBudgets(data.budgets);
   if(data.riskSettings) DATA.riskSettings = normalizeRiskSettings(data.riskSettings);
   if(typeof data.depositTaxRate === "number") DATA.depositTaxRate = data.depositTaxRate;
   saveData();
