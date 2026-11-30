@@ -195,11 +195,11 @@
   .collapsible{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; margin-bottom:0;}
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px;}
-  .card.is-open{border-left:5px solid var(--primary);}
+  .screen > .card.is-open{border-left:5px solid var(--primary);}
   #screen-rates .card h2, #screen-settings .card h2{font-size:calc(var(--h2,13.5px) * 1.12 * var(--fs,1));}
   #screen-rates .card-header-row.collapsible h2, #screen-settings .card-header-row.collapsible h2{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;}
-  .card:has(> .card-header-row.collapsible):not(.is-open){border-left:5px solid #B9C4D8;}
-  :root[data-theme="dark"] .card:has(> .card-header-row.collapsible):not(.is-open){border-left-color:#3A4A66;}
+  .screen > .card:not(.is-open){border-left:5px solid #B9C4D8;}
+  :root[data-theme="dark"] .screen > .card:not(.is-open){border-left-color:#3A4A66;}
   .card-header-row.collapsible .chev{font-size:calc(17px * var(--fs,1)); margin-left:6px; line-height:1;}
   .card-header-row.collapsible:active .chev{opacity:.5;}
   .m-toggle .chev{font-size:calc(17px * var(--fs,1)); line-height:1;}
@@ -4873,7 +4873,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.11";
+var APP_VERSION = "2026-12-01.12";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
