@@ -16,7 +16,7 @@
     --surface:#FFFFFF;
     --ink:#22303F;
     --ink-soft:#66748A;
-    --ink-faint:#6E7A8D;
+    --ink-faint:#5B6779;
     --primary:#3E4E6B;
     --primary-soft:#E7EBF3;
     --gold:#E8C468;
@@ -55,7 +55,7 @@
     border-radius:0 0 20px 20px;
   }
   .topbar h1{padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-size:calc(18px * var(--fs,1)); font-weight:500; letter-spacing:.2px;}
-  .topbar .sub{font-size:calc(12.5px * var(--fs,1)); opacity:.78; margin-top:2px;}
+  .topbar .sub{font-size:calc(12.5px * var(--fs,1)); opacity:.78; margin-top:2px; padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .screen{padding:16px 16px 100px; max-width:520px; margin:0 auto;}
   .screen[hidden]{display:none;}
   .card{
@@ -65,8 +65,12 @@
     margin-bottom:14px;
     border:1px solid var(--border);
   }
+  body{font-variant-numeric:tabular-nums;}
   .card h2{font-size:calc(var(--h2,13.5px) * var(--fs,1)); font-weight:600; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px;}
-  .hero-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .hero-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px;}
+  .hero-grid .hero-cell:first-child{background:var(--primary); }
+  .hero-grid .hero-cell:first-child .lbl, .hero-grid .hero-cell:first-child .val{color:#fff; opacity:1;}
+  .hero-grid .hero-cell:first-child .val{font-weight:600;}
   .hero-cell{background:var(--primary-soft); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.75; margin-bottom:4px;}
   .hero-cell .val{font-size:calc(15px * (1 + (var(--fs,1) - 1) * .45)); font-weight:500; color:var(--accent-ink); white-space:nowrap;}
@@ -151,6 +155,7 @@
   .m-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:4px; min-width:0;}
   .m-pair{display:flex; align-items:flex-end; gap:3px; flex:1; width:100%; justify-content:center;}
   .m-pair i{display:block; width:42%; max-width:16px; border-radius:3px 3px 0 0; min-height:2px;}
+  .m-pair i.none{width:10px; height:2px; min-height:2px; background:var(--border); border-radius:1px;}
   .m-pair i.inc{background:var(--pos-bar);} .m-pair i.exp{background:var(--primary);}
   .m-lbl{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap;}
   .m-legend{display:flex; gap:14px; font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
@@ -192,6 +197,7 @@
   .chev{display:inline-block; font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-left:4px;}
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
+  .svc-ico{margin-right:8px; font-size:1.05em; letter-spacing:0;}
   .coll-summary{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); white-space:nowrap; flex:0 0 auto;}
   .coll-summary.pos{color:var(--pos-ink);} .coll-summary.neg{color:var(--danger-ink);}
   .hist-toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
@@ -305,8 +311,8 @@
   .empty .big{font-size:calc(34px * var(--fs,1)); margin-bottom:8px;}
   .empty p{font-size:calc(13.5px * var(--fs,1)); margin:4px 0 0;}
   .fab{
-    position:fixed; right:20px; bottom:88px; z-index:25;
-    width:52px; height:52px; border-radius:50%;
+    position:fixed; right:14px; bottom:84px; z-index:25;
+    width:46px; height:46px; border-radius:50%; opacity:.94;
     background:var(--primary); color:#fff; border:none;
     font-size:calc(26px * var(--fs,1)); line-height:1;
     display:flex; align-items:center; justify-content:center;
@@ -323,7 +329,8 @@
   .acc-item .info{min-width:0;}
   .acc-item .bank{font-size:calc(14px * var(--fs,1)); font-weight:500; color:var(--ink); display:flex; align-items:center;}
   .acc-item .meta{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .acc-item .right{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+  .acc-item .right{display:flex; align-items:center; gap:12px; flex-shrink:0;}
+  .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
   .group-header{
@@ -439,7 +446,8 @@
     flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
     padding:7px 2px; color:var(--ink-faint); font-size:calc(12px * var(--fs,1)); font-family:inherit;
   }
-  .navbar button.active{color:var(--accent-ink);}
+  .navbar button{border-radius:14px;}
+  .navbar button.active{color:var(--accent-ink); background:var(--primary-soft); font-weight:600;}
   .navbar svg{width:21px; height:21px;}
   .toast{
     position:fixed; left:50%; bottom:92px; transform:translateX(-50%);
@@ -557,7 +565,7 @@
       <h2>Цели</h2>
       <button class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="editingGoalId=null; openGoalSheet();">+ Цель</button>
     </div>
-    <div id="goalsEmpty" style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-faint);" hidden>Целей пока нет — нажмите «+ Цель», чтобы добавить.</div>
+    <div id="goalsEmpty" class="empty" style="padding:14px 8px 6px;" hidden><div class="big">🎯</div><p>Целей пока нет.<br>Поставьте цель — приложение покажет, сколько осталось накопить.</p></div>
     <div id="goalsList"></div>
   </div>
 
@@ -694,6 +702,7 @@
       <input type="date" id="opDate" style="flex:1.3; min-width:0; padding-left:8px; padding-right:6px;">
       <input type="text" id="opComment" placeholder="Комментарий" style="flex:1; min-width:0;">
     </div>
+    <button type="button" class="btn danger" id="opDeleteBtn" onclick="deleteOp(editingOpId)" style="margin-bottom:10px;" hidden>Удалить операцию</button>
     <div class="btn-row">
       <button type="button" class="btn ghost" id="opCancelBtn" onclick="resetOpForm()" hidden>Отмена</button>
       <button type="button" class="btn primary" id="opSubmitBtn" onclick="submitOp()">Добавить</button>
@@ -971,10 +980,6 @@
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
       <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
-    <div class="set-title">Фон приложения</div>
-    <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
-    <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
-      <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
     <div class="set-row"><span>Начальный экран</span>
       <select id="setStart" onchange="setSetting('startScreen', this.value)">
         <option value="home">Главная</option><option value="ops">Операции</option><option value="accounts">Счета</option>
@@ -1175,6 +1180,7 @@
           <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 0;">Добавление пополнения увеличивает сумму счёта выше и учитывается в расчёте дохода по месяцам.</p>
         </div>
       </div>
+      <button type="button" class="btn danger" id="addDeleteBtn" onclick="deleteAccountFromSheet()" hidden>Удалить счёт</button>
       <div class="btn-row sheet-footer">
         <button type="button" class="btn ghost" onclick="closeAddSheet()">Отмена</button>
         <button type="submit" class="btn primary" id="addSubmitBtn">Добавить</button>
@@ -1570,7 +1576,7 @@ function showScreen(name){
   document.querySelectorAll(".navbar button").forEach(function(b){
     b.classList.toggle("active", b.dataset.screen === name);
   });
-  var titles = { home: ["Личные накопления", ""], accounts: ["Счета", "Все ваши карты, депозиты и наличные"], ops: ["Операции", "Доходы и расходы"], rates: ["Сервис", "Курсы, калькуляторы, банки, кешбек, категории"], settings: ["Настройки", "Оформление, защита, копия, синхронизация"] };
+  var titles = { home: ["Личные накопления", ""], accounts: ["Счета", "Карты, депозиты, наличные"], ops: ["Операции", "Доходы и расходы"], rates: ["Сервис", "Курсы, калькуляторы, банки, кешбек"], settings: ["Настройки", "Оформление, защита, синхронизация"] };
   document.getElementById("topbarTitle").textContent = titles[name][0];
   document.getElementById("topbarSub").textContent = titles[name][1];
   document.getElementById("fabAdd").hidden = (name === "rates" || name === "ops" || name === "settings");
@@ -2464,8 +2470,7 @@ function renderAccounts(){
       '</div>' +
       '<div class="right"><div class="amount">'+fmt(a.amount)+' '+currencySymbol(a.currency)+'</div>' +
       (a.type !== "Депозит" ? '<button class="icon-btn" aria-label="Пополнить или списать" title="Пополнить / списать" onclick="openAdjust(\''+a.id+'\')">±</button>' : '<button type="button" class="icon-btn" style="visibility:hidden" tabindex="-1" aria-hidden="true">±</button>') +
-      '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">✎</button>' +
-      '<button class="icon-btn" aria-label="Удалить" onclick="deleteAccount(\''+a.id+'\')">✕</button></div>';
+      '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">✎</button></div>';
     list.appendChild(div);
   });
 }
@@ -2654,6 +2659,7 @@ function renderRates(){
   renderCalc();
   renderDepositCalc();
   populateGcSource();
+  updateSvcSummaries();
   renderGoalCalc();
   renderBackupReminder();
   renderAbout();
@@ -2990,7 +2996,19 @@ function openAddSheet(){
   }
   renderTopUpsInForm();
   onFTypeChanged();
+  document.getElementById("addDeleteBtn").hidden = !editingId;
   document.getElementById("addOverlay").hidden = false;
+}
+
+function deleteAccountFromSheet(){
+  var id = editingId;
+  if(!id) return;
+  var a = DATA.accounts.find(function(x){ return x.id === id; });
+  if(!a) return;
+  var label = a.bank + " · " + (a.name || a.type) + " (" + fmt(a.amount) + " " + currencySymbol(a.currency) + ")";
+  if(!confirm("Удалить счёт?\n" + label)) return;
+  closeAddSheet();
+  deleteAccount(id, true);
 }
 
 function editAccount(id){
@@ -3100,12 +3118,12 @@ function submitAccount(ev){
   return false;
 }
 
-function deleteAccount(id){
+function deleteAccount(id, confirmed){
   var idx = DATA.accounts.findIndex(function(x){ return x.id === id; });
   if(idx === -1) return;
   var a = DATA.accounts[idx];
   var label = a.bank + " · " + (a.name || a.type) + " (" + fmt(a.amount) + " " + currencySymbol(a.currency) + ")";
-  var ok = confirm("Удалить счёт?\n" + label);
+  var ok = confirmed || confirm("Удалить счёт?\n" + label);
   if(!ok) return;
   var removedCopy = JSON.parse(JSON.stringify(a));
   var removedIdx = idx;
@@ -3563,6 +3581,7 @@ function resetOpForm(){
   document.getElementById("opFormTitle").textContent = "Новая операция";
   document.getElementById("opSubmitBtn").textContent = "Добавить";
   document.getElementById("opCancelBtn").hidden = true;
+  document.getElementById("opDeleteBtn").hidden = true;
   opCat = lastOpCat[opType] || "";
   renderOpForm();
 }
@@ -3599,6 +3618,7 @@ function editOp(id){
   document.getElementById("opFormTitle").textContent = "Изменить операцию";
   document.getElementById("opSubmitBtn").textContent = "Сохранить";
   document.getElementById("opCancelBtn").hidden = false;
+  document.getElementById("opDeleteBtn").hidden = false;
   renderOpForm();
   document.getElementById("opForm").scrollIntoView({ block: "start", behavior: "smooth" });
 }
@@ -3661,7 +3681,7 @@ function renderOps(){
   document.getElementById("opList").innerHTML = items.length ? items.map(function(o){
     return '<div class="op-row"><div class="op-main" onclick="editOp(\'' + o.id + '\')"><div class="op-cat">' + esc(o.cat) + (isPendingKey('op:' + o.id) ? '<span class="need-dec">требует решения</span>' : '') + '</div><div class="op-sub">' + formatDateRu(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</div></div>' +
       '<div class="op-amt ' + o.type + '">' + (o.type === "inc" ? "+" : "−") + fmt(o.amount) + '</div>' +
-      '<button type="button" class="icon-btn" aria-label="Удалить" onclick="deleteOp(\'' + o.id + '\')">✕</button></div>';
+      '</div>';
   }).join("") : '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);">За этот месяц операций нет.</div>';
 }
 
@@ -3728,7 +3748,7 @@ function renderMonthCard(){
   var data = months.map(function(k){ return { k: k, t: opsMonthTotals(k) }; });
   var max = Math.max.apply(null, data.map(function(x){ return Math.max(x.t.inc, x.t.exp); }).concat([1]));
   document.getElementById("mBars").innerHTML = data.map(function(x){
-    return '<div class="m-col"><div class="m-pair"><i class="inc" style="height:' + Math.round(x.t.inc / max * 100) + '%"></i><i class="exp" style="height:' + Math.round(x.t.exp / max * 100) + '%"></i></div><div class="m-lbl">' + monthKeyToLabel(x.k).split(" ")[0] + '</div></div>';
+    return '<div class="m-col"><div class="m-pair">' + ((x.t.inc > 0 || x.t.exp > 0) ? ('<i class="inc" style="height:' + Math.round(x.t.inc / max * 100) + '%"></i><i class="exp" style="height:' + Math.round(x.t.exp / max * 100) + '%"></i>') : '<i class="none"></i>') + '</div><div class="m-lbl">' + monthKeyToLabel(x.k).split(" ")[0] + '</div></div>';
   }).join("");
   renderMonthInsights(key, t);
   renderOpsStale();
@@ -3746,8 +3766,10 @@ function renderMonthInsights(key, t){
     var e = opsMonthTotals(yy + "-" + String(mm + 1).padStart(2, "0")).exp;
     if(e > 0) exps.push(e);
   }
-  if(!exps.length && t.exp > 0) exps.push(t.exp);
-  if(exps.length){
+  if(exps.length < 2){
+    if(t.exp > 0 || exps.length) rows.push(["Подушка безопасности", "мало данных"]);
+    if(t.exp > 0 || exps.length) notes.push("Подушка считается по расходам за полные предыдущие месяцы — нужно минимум два.");
+  } else {
     var avg = exps.reduce(function(a,b){ return a + b; }, 0) / exps.length;
     var months = avail / avg;
     rows.push(["Подушка безопасности", (Math.round(months * 10) / 10).toString().replace(".", ",") + " мес."]);
@@ -3903,6 +3925,21 @@ function saveHistEdit(ev){
 
 
 /* ===== Сворачиваемые карточки «Сервиса» ===== */
+var SVC_ICONS = { rates:"💱", fxcalc:"🧮", depcalc:"🏦", goalcalc:"🎯", riskset:"⚠️", banks:"🏛️", cashback:"💳", cats:"🏷️", prefs:"🎨", lock:"🔒", sync:"☁️", export:"💾" };
+function updateSvcSummaries(){
+  function set(k, t){ var e = document.getElementById("svcSum-" + k); if(e) e.textContent = t || ""; }
+  try{
+    var r = DATA.rates || {};
+    var f = function(v){ return (Math.round(Number(v) * 100) / 100).toString().replace(".", ","); };
+    if(r.USD && r.EUR) set("rates", "$ " + f(r.USD.buy) + " · € " + f(r.EUR.buy));
+    set("banks", DATA.banks.length + " " + pluralRu(DATA.banks.length, ["банк", "банка", "банков"]));
+    set("cashback", DATA.cbCats.length + " " + pluralRu(DATA.cbCats.length, ["категория", "категории", "категорий"]));
+    set("cats", DATA.opCats.exp.length + " расх. · " + DATA.opCats.inc.length + " дох.");
+    set("lock", (DATA.appLock && DATA.appLock.enabled) ? "включена" : "выключена");
+    var c = null; try{ c = JSON.parse(localStorage.getItem("mrtekhnik.sync") || "null"); }catch(e){}
+    set("sync", (c && c.repo && c.token) ? "подключена" : "не подключена");
+  }catch(e){}
+}
 function initServiceCards(){
   document.querySelectorAll("#screen-rates .card[data-svc], #screen-settings .card[data-svc]").forEach(function(card){
     var key = card.dataset.svc;
@@ -3916,8 +3953,14 @@ function initServiceCards(){
     head.appendChild(h2);
     var chev = document.createElement("span");
     chev.className = "chev"; chev.id = "svcChev-" + key;
+    var ico = document.createElement("span");
+    ico.className = "svc-ico"; ico.textContent = SVC_ICONS[key] || "•";
+    h2.insertBefore(ico, h2.firstChild);
     h2.appendChild(document.createTextNode(" "));
     h2.appendChild(chev);
+    var sum = document.createElement("span");
+    sum.className = "coll-summary svc-sum"; sum.id = "svcSum-" + key;
+    head.appendChild(sum);
     var body = document.createElement("div");
     body.className = "coll-body"; body.id = "svcBody-" + key;
     while(head.nextSibling) body.appendChild(head.nextSibling);
@@ -4599,7 +4642,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-11-29.14";
+var APP_VERSION = "2026-12-01.1";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
