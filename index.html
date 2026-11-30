@@ -104,7 +104,7 @@
   .bar-toggle{cursor:pointer; -webkit-tap-highlight-color:transparent;}
   .bar-chevron{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-left:3px;}
   .bank-acc-list{margin-top:8px; background:var(--bg); border-radius:10px; padding:4px 10px;}
-  .bank-acc-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:calc(12.5px * var(--fs,1));}
+  .bank-acc-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #C0CAD8; font-size:calc(12.5px * var(--fs,1));}
   .bank-acc-row:last-child{border-bottom:none;}
   .bank-acc-meta{color:var(--ink-soft); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .bank-acc-right{display:flex; align-items:center; gap:8px; flex-shrink:0;}
@@ -368,17 +368,18 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
-  .acc-group{--gc:var(--primary); background:var(--surface); border:1px solid var(--border); border-left:5px solid #B9C4D8; border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group{--gc:var(--primary); --line:#C0CAD8; background:var(--surface); border:1px solid var(--line); border-left:5px solid #B9C4D8; border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
   .acc-group.open{border-left-color:var(--gc);}
   .acc-group.cash:not(.open){border-left-color:#9CCBB0;}
   :root[data-theme="dark"] .acc-group:not(.open){border-left-color:#3A4A66;}
   .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:var(--surface); color:var(--accent-ink);}
   .acc-group .group-header .bank-dot{width:10px; height:10px;}
   .acc-group .group-header .group-total, .acc-group .group-header .chev{color:var(--ink-soft);}
-  .acc-group.open .group-header{border-bottom:1px solid var(--border);}
+  :root[data-theme="dark"] .acc-group{--line:#4A5772;}
+  .acc-group.open .group-header{border-bottom:2px solid var(--line);}
   .acc-group .group-header:active{filter:brightness(.95);}
   .acc-group .acc-group-body{padding:0 6px 4px;}
-  .acc-group .acc-item{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; margin:0; padding:7px 8px;}
+  .acc-group .acc-item{background:transparent; border:none; border-bottom:1px solid var(--line); border-radius:0; margin:0; padding:7px 8px;}
   .acc-group .acc-item:last-child{border-bottom:none;}
   .acc-group .acc-item .icon-btn{width:36px; height:36px;}
   .group-header{
@@ -4940,7 +4941,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.20";
+var APP_VERSION = "2026-12-01.21";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
