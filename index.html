@@ -200,8 +200,6 @@
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px;}
   .screen > .card.is-open{border-left:5px solid var(--primary) !important;}
-  #screen-rates .card h2, #screen-settings .card h2{font-size:calc(var(--h2,13.5px) * 1.12 * var(--fs,1));}
-  #screen-rates .card-header-row.collapsible h2, #screen-settings .card-header-row.collapsible h2{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;}
   .screen > .card:not(.is-open){border-left:5px solid #B9C4D8 !important;}
   :root[data-theme="dark"] .screen > .card:not(.is-open){border-left-color:#3A4A66 !important;}
   .card-header-row.collapsible .chev{font-size:calc(17px * var(--fs,1)); margin-left:6px; line-height:1;}
@@ -1031,11 +1029,11 @@
       </select></div>
     <div class="set-row"><span>Размер текста</span>
       <select id="setFont" onchange="setSetting('fontScale', this.value)">
-        <option value="small">Мелкий</option><option value="normal">Обычный</option><option value="m1">Чуть крупнее</option><option value="m2">Покрупнее</option><option value="large">Крупный</option>
+        <option value="small">Мелкий</option><option value="normal">Обычный</option><option value="m1">Увеличенный</option><option value="m2">Большой</option><option value="large">Крупный</option>
       </select></div>
     <div class="set-row"><span>Заголовки карточек</span>
       <select id="setHead" onchange="setSetting('headSize', this.value)">
-        <option value="small">Мелкие</option><option value="medium">Средние</option><option value="h1">Чуть крупнее</option><option value="h2">Покрупнее</option><option value="large">Крупные</option>
+        <option value="small">Мелкие</option><option value="medium">Средние</option><option value="h1">Увеличенные</option><option value="h2">Большие</option><option value="large">Крупные</option>
       </select></div>
     <div class="set-row"><span>Контраст текста</span>
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
@@ -4221,7 +4219,7 @@ function updateSvcSummaries(){
     set("cashback", DATA.cbCats.length + " " + pluralRu(DATA.cbCats.length, ["категория", "категории", "категорий"]));
     set("cats", DATA.opCats.exp.length + " расх. · " + DATA.opCats.inc.length + " дох.");
     set("lock", (DATA.appLock && DATA.appLock.enabled) ? "включена" : "выключена");
-    var c = null; try{ c = JSON.parse(localStorage.getItem("mrtekhnik.sync") || "null"); }catch(e){}
+    set("cats", DATA.opCats.exp.length + " · " + DATA.opCats.inc.length);
     set("sync", (c && c.repo && c.token) ? "подключена" : "не подключена");
   }catch(e){}
 }
@@ -4937,7 +4935,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.16";
+var APP_VERSION = "2026-12-01.17";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
