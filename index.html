@@ -368,9 +368,11 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
-  .acc-group{--gc:var(--primary); background:var(--surface); border:1px solid color-mix(in srgb, var(--gc) 35%, var(--border)); border-left:5px solid color-mix(in srgb, var(--gc) 40%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
-  .acc-group.open{border-left-color:var(--gc);}
-  .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 14%, var(--surface)); color:var(--ink);}
+  .acc-group{--gc:var(--primary); background:var(--surface); border:1px solid var(--border); border-left:5px solid #B9C4D8; border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group.open{border-left-color:var(--gc); border-color:var(--gc);}
+  .acc-group.cash:not(.open){border-left-color:#9CCBB0;}
+  :root[data-theme="dark"] .acc-group:not(.open){border-left-color:#3A4A66;}
+  .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:var(--surface); color:var(--accent-ink);}
   .acc-group .group-header .bank-dot{display:none;}
   .acc-group .group-header .group-total, .acc-group .group-header .chev{color:var(--ink-soft);}
   .acc-group.open .group-header{background:var(--gc); color:#fff;}
@@ -2534,7 +2536,7 @@ function renderAccounts(){
       var gi = accGroupNames.push(a.bank) - 1, closed = !!uiPrefs.accCollapsed[a.bank];
       grp = document.createElement("div");
       grp.className = "acc-group" + (closed ? "" : " open");
-      if(a.bank === "Наличные") grp.style.setProperty("--gc", "#4E9470");
+      if(a.bank === "Наличные"){ grp.style.setProperty("--gc", "#4E9470"); grp.classList.add("cash"); }
       var header = document.createElement("div");
       header.className = "group-header";
       header.setAttribute("role", "button");
@@ -4939,7 +4941,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.18";
+var APP_VERSION = "2026-12-01.19";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
