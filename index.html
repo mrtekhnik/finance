@@ -73,7 +73,7 @@
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
   .hero-cell{background:var(--primary-soft); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.75; margin-bottom:4px;}
-  .hero-cell .val{font-size:calc(16.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
+  .hero-cell .val{font-size:calc(15.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
   .row:last-child{border-bottom:none;}
   .row .name{display:flex; align-items:center; gap:8px; color:var(--ink);}
@@ -1031,12 +1031,11 @@
       </select></div>
     <div class="set-row"><span>Размер текста</span>
       <select id="setFont" onchange="setSetting('fontScale', this.value)">
-        <option value="small">Мелкий</option><option value="normal">Обычный</option><option value="large">Крупный</option>
-        <option value="xlarge">Очень крупный</option><option value="xxlarge">Максимальный</option>
+        <option value="small">Мелкий</option><option value="normal">Обычный</option><option value="m1">Чуть крупнее</option><option value="m2">Покрупнее</option><option value="large">Крупный</option>
       </select></div>
     <div class="set-row"><span>Заголовки карточек</span>
       <select id="setHead" onchange="setSetting('headSize', this.value)">
-        <option value="small">Мелкие</option><option value="medium">Средние</option><option value="large">Крупные</option><option value="xlarge">Очень крупные</option>
+        <option value="small">Мелкие</option><option value="medium">Средние</option><option value="h1">Чуть крупнее</option><option value="h2">Покрупнее</option><option value="large">Крупные</option>
       </select></div>
     <div class="set-row"><span>Контраст текста</span>
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
@@ -4436,8 +4435,8 @@ function renderGoalCalc(){
 
 
 /* ===== Настройки оформления ===== */
-var FONT_SCALES = { small: 0.9, normal: 1, large: 1.15, xlarge: 1.3, xxlarge: 1.45 };
-var HEAD_SIZES = { small: 11.5, medium: 13.5, large: 15.5, xlarge: 18 };
+var FONT_SCALES = { small: 0.9, normal: 1, m1: 1.05, m2: 1.1, large: 1.15 };
+var HEAD_SIZES = { small: 11.5, medium: 13.5, h1: 14.2, h2: 14.9, large: 15.5 };
 var BG_PRESETS = {
   light: [["#F2F4F7","Серо-голубой"],["#EAF0F8","Голубой"],["#F5F1E8","Тёплый"],["#EAF4EF","Мятный"],["#F0EEF8","Лавандовый"],["#E4E7EC","Серый"]],
   dark:  [["#10151B","Графит"],["#000000","Чёрный"],["#0B1426","Тёмно-синий"],["#0E1A16","Тёмно-зелёный"],["#17121F","Тёмно-фиолетовый"],["#1C1C1E","Серый"]]
@@ -4451,6 +4450,8 @@ function normalizeSettings(x){
   var d = defaultSettings();
   if(!x || typeof x !== "object") return d;
   if(["auto","light","dark"].indexOf(x.theme) !== -1) d.theme = x.theme;
+  if(x.fontScale === "xlarge" || x.fontScale === "xxlarge") x.fontScale = "large";
+  if(x.headSize === "xlarge") x.headSize = "large";
   if(Object.keys(FONT_SCALES).indexOf(x.fontScale) !== -1) d.fontScale = x.fontScale;
   if(Object.keys(HEAD_SIZES).indexOf(x.headSize) !== -1) d.headSize = x.headSize;
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
@@ -4936,7 +4937,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.15";
+var APP_VERSION = "2026-12-01.16";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
