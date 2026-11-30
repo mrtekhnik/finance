@@ -72,7 +72,13 @@
   .acc-group.cash:not(.open) .group-header .bank-dot{background:#9CCBB0 !important;}
   :root[data-theme="dark"] .acc-group:not(.open):not(.cash) .group-header .bank-dot{background:#5B6E92 !important;}
   #opsHead .month-nav button{background:var(--bg); border:1px solid #B9C4D8;}
-  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid #B9C4D8; border-radius:18px; padding:7px 8px;}
+  #opsHead .month-nav{gap:4px;}
+  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid #B9C4D8; border-radius:18px; padding:7px 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav .m-title{font-size:calc(14px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav button{width:34px; height:34px;}
+  #opsHead .month-nav button.m-pill{width:auto; height:30px; padding:0 6px; font-size:calc(11px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav .m-pick{overflow:hidden; text-overflow:ellipsis;}
+  #opsHead .month-nav .m-pick .m-caret{display:none;}
   :root[data-theme="dark"] #opsHead .month-nav .m-pick{border-color:#46526A;}
   #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary);}
   :root[data-theme="dark"] #opsHead .month-nav button{border-color:#46526A;}
@@ -4962,7 +4968,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.25";
+var APP_VERSION = "2026-12-01.26";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
