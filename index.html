@@ -66,10 +66,6 @@
     border:1px solid var(--border);
   }
 
-  .screen .card input:not([type=checkbox]):not([type=radio]):not([type=color]), .screen .card select, .screen .card textarea{background:#DDE5F1; border:1px solid transparent;}
-  .screen .card .btn.ghost, .screen .card .seg button:not(.on){background:#DDE5F1; border:1px solid transparent;}
-  :root[data-theme="dark"] .screen .card input:not([type=checkbox]):not([type=radio]):not([type=color]), :root[data-theme="dark"] .screen .card select, :root[data-theme="dark"] .screen .card textarea{background:#0E131A; border:1px solid #46526A;}
-  :root[data-theme="dark"] .screen .card .btn.ghost, :root[data-theme="dark"] .screen .card .seg button:not(.on){background:#0E131A; border:1px solid #46526A;}
   :root[data-theme="dark"] .topbar{background:#2A3750;}
   .acc-group .group-header .bank-dot{background:#B9C4D8 !important;}
   .acc-group.open .group-header .bank-dot{background:var(--gc) !important;}
@@ -4961,7 +4957,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.22";
+var APP_VERSION = "2026-12-01.23";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
