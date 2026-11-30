@@ -65,6 +65,16 @@
     margin-bottom:14px;
     border:1px solid var(--border);
   }
+
+  .screen .card input:not([type=checkbox]):not([type=radio]):not([type=color]), .screen .card select, .screen .card textarea{background:#DDE5F1; border:1px solid transparent;}
+  .screen .card .btn.ghost, .screen .card .seg button:not(.on){background:#DDE5F1; border:1px solid transparent;}
+  :root[data-theme="dark"] .screen .card input:not([type=checkbox]):not([type=radio]):not([type=color]), :root[data-theme="dark"] .screen .card select, :root[data-theme="dark"] .screen .card textarea{background:#0E131A; border:1px solid #46526A;}
+  :root[data-theme="dark"] .screen .card .btn.ghost, :root[data-theme="dark"] .screen .card .seg button:not(.on){background:#0E131A; border:1px solid #46526A;}
+  :root[data-theme="dark"] .topbar{background:#2A3750;}
+  .acc-group .group-header .bank-dot{background:#B9C4D8 !important;}
+  .acc-group.open .group-header .bank-dot{background:var(--gc) !important;}
+  .acc-group.cash:not(.open) .group-header .bank-dot{background:#9CCBB0 !important;}
+  :root[data-theme="dark"] .acc-group:not(.open):not(.cash) .group-header .bank-dot{background:#5B6E92 !important;}
   body{font-variant-numeric:tabular-nums;}
   .card h2{font-size:calc(var(--h2,13.5px) * var(--fs,1)); font-weight:600; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px;}
   .hero-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px;}
@@ -149,6 +159,7 @@
   .m-ins-row{display:flex; justify-content:space-between; gap:12px; font-size:calc(13px * var(--fs,1)); padding:4px 0; color:var(--ink-soft);}
   .m-ins-row span:last-child{color:var(--ink); font-weight:500; text-align:right;}
   .m-ins-note{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:4px;}
+  .m-more{margin-top:10px;} .m-more summary{cursor:pointer; color:var(--accent-ink); font-size:calc(13px * var(--fs,1)); padding:6px 0; list-style:none;} .m-more summary::-webkit-details-marker{display:none;} .m-more summary::after{content:"  ▾"; white-space:pre; font-size:.85em;} .m-more[open] summary::after{content:"  ▴"; white-space:pre;}
   .m-stale{margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--gold-soft); color:var(--warn-ink); font-size:calc(12.5px * var(--fs,1));}
 
   .m-bars{display:flex; align-items:flex-end; gap:8px; height:84px; margin-top:6px;}
@@ -207,7 +218,8 @@
   .m-toggle .chev{font-size:calc(17px * var(--fs,1)); line-height:1;}
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
-  .svc-ico{margin-right:8px; font-size:1.05em; letter-spacing:0;}
+  .svc-ico{margin-right:10px; display:inline-flex; vertical-align:middle; color:var(--accent-ink); letter-spacing:0;}
+  .svc-ico svg{display:block;}
   .op-search-info{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
   .ops-year{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
   .ops-year b{color:var(--ink); font-weight:600;}
@@ -605,7 +617,7 @@
       <div class="m-bars" id="mBars"></div>
       <div class="m-legend"><span><b style="background:var(--pos-bar)"></b>доходы</span><span><b style="background:var(--primary)"></b>расходы</span></div>
       <div class="m-ins" id="mIns" hidden></div>
-      <div class="m-stale" id="mStale" hidden></div>
+      <details class="m-more" id="mMore" hidden><summary id="mMoreSum">Подробнее</summary><div id="mNotes"></div><div class="m-stale" id="mStale" hidden></div></details>
     </div>
   </div>
 
@@ -4086,10 +4098,17 @@ function renderMonthInsights(key, t){
     }
   }
   var box = document.getElementById("mIns");
-  if(!rows.length){ box.hidden = true; return; }
+  if(!rows.length){ box.hidden = true; document.getElementById("mNotes").innerHTML = notes.map(function(n){ return '<div class="m-ins-note">' + esc(n) + '</div>'; }).join(""); updateMore(); return; }
   box.hidden = false;
-  box.innerHTML = rows.map(function(r){ return '<div class="m-ins-row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join("") +
-    notes.map(function(n){ return '<div class="m-ins-note">' + esc(n) + '</div>'; }).join("");
+  box.innerHTML = rows.map(function(r){ return '<div class="m-ins-row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>'; }).join("");
+  document.getElementById("mNotes").innerHTML = notes.map(function(n){ return '<div class="m-ins-note">' + esc(n) + '</div>'; }).join("");
+  updateMore();
+}
+function updateMore(){
+  var m = document.getElementById("mMore"); if(!m) return;
+  var has = !!document.getElementById("mNotes").innerHTML, stale = !document.getElementById("mStale").hidden;
+  m.hidden = !(has || stale);
+  document.getElementById("mMoreSum").textContent = stale ? "Подробнее · есть напоминание" : "Подробнее";
 }
 
 function renderOpsStale(){
@@ -4101,6 +4120,7 @@ function renderOpsStale(){
     el.hidden = false;
     el.textContent = "Операции не вносились " + days + " " + pluralRu(days, ["день","дня","дней"]) + " — загляните во вкладку «Операции».";
   } else el.hidden = true;
+  updateMore();
 }
 
 
@@ -4214,7 +4234,7 @@ function saveHistEdit(ev){
 
 
 /* ===== Сворачиваемые карточки «Сервиса» ===== */
-var SVC_ICONS = { rates:"💱", fxcalc:"🧮", depcalc:"🏦", goalcalc:"🎯", riskset:"⚠️", banks:"🏛️", cashback:"💳", cats:"🏷️", prefs:"🎨", lock:"🔒", sync:"☁️", export:"💾" };
+var SVC_ICONS = {rates:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14l-3-3\"/><path d=\"M20 16H6l3 3\"/></svg>",fxcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01\"/></svg>",depcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",goalcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>",riskset:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l10 17H2L12 3z\"/><path d=\"M12 10v4\"/><path d=\"M12 17h.01\"/></svg>",banks:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",cashback:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M7 15h4\"/></svg>",cats:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8L3 12z\"/><path d=\"M7.5 8h.01\"/></svg>",prefs:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg>",lock:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></svg>",sync:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18H7z\"/></svg>",export:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11\"/><path d=\"M7 11l5 5 5-5\"/><path d=\"M5 20h14\"/></svg>"};
 function updateSvcSummaries(){
   function set(k, t){ var e = document.getElementById("svcSum-" + k); if(e) e.textContent = t || ""; }
   try{
@@ -4248,7 +4268,7 @@ function initServiceCards(){
     var chev = document.createElement("span");
     chev.className = "chev"; chev.id = "svcChev-" + key;
     var ico = document.createElement("span");
-    ico.className = "svc-ico"; ico.textContent = SVC_ICONS[key] || "•";
+    ico.className = "svc-ico"; ico.innerHTML = SVC_ICONS[key] || "•";
     h2.insertBefore(ico, h2.firstChild);
     h2.appendChild(document.createTextNode(" "));
     h2.appendChild(chev);
@@ -4941,7 +4961,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.21";
+var APP_VERSION = "2026-12-01.22";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
