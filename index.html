@@ -368,10 +368,14 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
-  .acc-group{background:var(--surface); border:1px solid var(--border); border:1px solid color-mix(in srgb, var(--gc) 40%, var(--border)); border-left:5px solid color-mix(in srgb, var(--gc) 45%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group{--gc:var(--primary); background:var(--surface); border:1px solid color-mix(in srgb, var(--gc) 35%, var(--border)); border-left:5px solid color-mix(in srgb, var(--gc) 40%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
   .acc-group.open{border-left-color:var(--gc);}
-  .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 20%, var(--surface));}
-  .acc-group .group-header:active{filter:brightness(.97);}
+  .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 14%, var(--surface)); color:var(--ink);}
+  .acc-group .group-header .bank-dot{display:none;}
+  .acc-group .group-header .group-total, .acc-group .group-header .chev{color:var(--ink-soft);}
+  .acc-group.open .group-header{background:var(--gc); color:#fff;}
+  .acc-group.open .group-header .group-total, .acc-group.open .group-header .chev{color:#fff;}
+  .acc-group .group-header:active{filter:brightness(.95);}
   .acc-group .acc-group-body{padding:0 6px 4px;}
   .acc-group .acc-item{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; margin:0; padding:7px 8px;}
   .acc-group .acc-item:last-child{border-bottom:none;}
@@ -2530,7 +2534,7 @@ function renderAccounts(){
       var gi = accGroupNames.push(a.bank) - 1, closed = !!uiPrefs.accCollapsed[a.bank];
       grp = document.createElement("div");
       grp.className = "acc-group" + (closed ? "" : " open");
-      grp.style.setProperty("--gc", color);
+      if(a.bank === "Наличные") grp.style.setProperty("--gc", "#4E9470");
       var header = document.createElement("div");
       header.className = "group-header";
       header.setAttribute("role", "button");
@@ -4935,7 +4939,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.17";
+var APP_VERSION = "2026-12-01.18";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
