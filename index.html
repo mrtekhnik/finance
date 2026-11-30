@@ -161,7 +161,7 @@
   .m-legend{display:flex; gap:14px; font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
   .m-legend b{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px;}
 
-  .month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-top:4px;}
+  .month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
   .month-nav button{width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--surface); font-size:calc(18px * var(--fs,1)); color:var(--accent-ink);}
   .month-nav{gap:6px;}
   .month-nav button{width:36px; height:36px; flex:0 0 auto;}
@@ -171,13 +171,14 @@
   .month-nav .m-pick input{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:none; padding:0;}
   .month-nav .m-caret{font-size:.8em; color:var(--ink-faint);}
   .month-nav .m-title{font-size:calc(15px * var(--fs,1)); font-weight:500;}
-  .ops-sum{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px;}
-  .ops-sum .c{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 6px; text-align:center;}
+  .ops-sum{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;}
+  .ops-sum .c{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 6px; text-align:center;}
   .ops-sum .c:nth-child(1){background:var(--green-soft); border-color:transparent;}
   .ops-sum .c:nth-child(2){background:var(--gold-soft); border-color:transparent;}
   .ops-sum .c:nth-child(3){background:var(--primary-soft); border-color:transparent;}
   .ops-sum .l{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint);}
-  .ops-sum .v{font-size:calc(16px * var(--fs,1)); font-weight:600; margin-top:4px;}
+  .ops-sum .v{font-size:calc(16px * var(--fs,1)); font-weight:600; margin-top:3px;}
+  #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
   .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--border); background:var(--bg); font-size:calc(14px * var(--fs,1)); color:var(--ink-soft);}
@@ -226,7 +227,9 @@
   #cardRisk.risk-has .risk-count{color:var(--warn-ink);}
   #cardRisk.risk-danger{background:var(--risk-dang-bg); border-color:var(--risk-dang-bd);}
   #cardRisk.risk-danger .risk-count{color:var(--danger-ink);}
-  .acc-actions{display:flex; gap:10px; margin-bottom:14px;}
+  .acc-actions{display:flex; gap:10px; margin-bottom:12px;}
+  #accTools .search-wrap{margin-bottom:12px;} #accTools .sort-bar{margin-bottom:0;}
+  #accTools .sort-bar{padding:0;} #accTools .sort-bar select{flex:1 1 auto; min-width:0; width:auto; max-width:100%;}
   .acc-actions .btn, .search-wrap input{background:var(--surface); border:1px solid var(--border);}
   .sort-bar{margin-bottom:14px;}
   .acc-actions .btn{flex:1; padding:9px 10px; font-size:calc(13px * var(--fs,1));}
@@ -367,6 +370,14 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
+  .acc-group{background:var(--surface); border:1px solid var(--border); border-left:5px solid color-mix(in srgb, var(--gc) 35%, var(--surface)); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group.open{border-left-color:var(--gc);}
+  .acc-group .group-header{margin:0; padding:12px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:color-mix(in srgb, var(--gc) 9%, var(--surface));}
+  .acc-group .group-header:active{filter:brightness(.97);}
+  .acc-group .acc-group-body{padding:0 6px 4px;}
+  .acc-group .acc-item{background:transparent; border:none; border-bottom:1px solid var(--border); border-radius:0; margin:0; padding:7px 8px;}
+  .acc-group .acc-item:last-child{border-bottom:none;}
+  .acc-group .acc-item .icon-btn{width:36px; height:36px;}
   .group-header{
     display:flex; align-items:center; gap:8px; margin:16px 3px 7px; font-size:calc(12px * var(--fs,1)); font-weight:600;
     color:var(--ink-soft); text-transform:uppercase; letter-spacing:.4px;
@@ -684,6 +695,7 @@
     <div class="big">＋</div>
     <p>Счетов ещё нет.<br>Нажмите + внизу справа, чтобы добавить.</p>
   </div>
+  <div class="card" id="accTools">
   <div class="acc-actions" id="accActions" hidden>
     <button type="button" class="btn ghost" onclick="openTransferSheet()">⇄ Перевод</button>
     <button type="button" class="btn ghost" onclick="openLogSheet()">История счетов</button>
@@ -704,11 +716,13 @@
       <option value="type">По типу счёта</option>
     </select>
   </div>
+  </div>
   <div id="accNoResults" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); padding:10px 2px;" hidden>Ничего не найдено</div>
   <div id="accList"></div>
 </div>
 
 <div id="screen-ops" class="screen" hidden>
+  <div class="card" id="opsHead">
   <div class="month-nav">
     <button type="button" onclick="opsShiftMonth(-1)" aria-label="Предыдущий месяц">‹</button>
     <button type="button" class="m-pill" id="opsPrevBtn" onclick="opsSetMonth(shiftMonthKey(currentMonthKey(), -1))">Прошлый</button>
@@ -722,6 +736,7 @@
     <div class="c"><div class="l">Разница</div><div class="v" id="opsDiff">0</div></div>
   </div>
   <div class="ops-year" id="opsYearLine"></div>
+  </div>
   <div class="card" id="recDueCard" hidden>
     <h2>К внесению</h2>
     <div id="recDueList"></div>
@@ -1781,6 +1796,7 @@ function renderHome(){
     bankBars.appendChild(row);
   });
   homeBankNames = t.bankTotals.map(function(b){ return b.name; });
+  refreshOpenCards();
   var allBtn = document.getElementById("banksToggleAll");
   if(allBtn){
     allBtn.hidden = homeBankNames.length < 2;
@@ -2492,6 +2508,7 @@ function renderAccounts(){
   sortBar.style.display = hasAccounts ? "" : "none";
   searchWrap.hidden = !hasAccounts;
   document.getElementById("accActions").hidden = !hasAccounts;
+  document.getElementById("accTools").hidden = !hasAccounts;
   document.getElementById("sortSelect").value = DATA.sortMode || "bank";
 
   var filtered = DATA.accounts.filter(function(a){
@@ -2503,25 +2520,38 @@ function renderAccounts(){
 
   var sorted = sortAccounts(filtered);
   var groupedByBank = GROUPED_SORT_MODES.indexOf(DATA.sortMode || "bank") !== -1;
-  var lastBank = null;
+  var lastBank = null, grp = null, grpBody = null;
+  accGroupNames = [];
 
   sorted.forEach(function(a){
     var color = bankColor(a.bank);
 
     if(groupedByBank && a.bank !== lastBank){
       lastBank = a.bank;
+      var gi = accGroupNames.push(a.bank) - 1, closed = !!uiPrefs.accCollapsed[a.bank];
+      grp = document.createElement("div");
+      grp.className = "acc-group" + (closed ? "" : " open");
+      grp.style.setProperty("--gc", color);
       var header = document.createElement("div");
       header.className = "group-header";
+      header.setAttribute("role", "button");
+      header.setAttribute("onclick", "toggleAccGroup(" + gi + ")");
       header.innerHTML =
         '<span class="bank-dot" style="background:'+color+'; margin-right:0;"></span>' +
         '<span class="group-name">'+esc(a.bank)+'</span>' +
-        '<span class="group-total">'+fmt(bankTotalEquiv(a.bank))+' грн</span>';
-      list.appendChild(header);
+        '<span class="group-total">'+fmt(bankTotalEquiv(a.bank))+' грн</span>' +
+        '<span class="chev">' + (closed ? "▾" : "▴") + '</span>';
+      grp.appendChild(header);
+      grpBody = document.createElement("div");
+      grpBody.className = "acc-group-body";
+      grpBody.hidden = closed;
+      grp.appendChild(grpBody);
+      list.appendChild(grp);
     }
 
     var div = document.createElement("div");
     div.className = "acc-item";
-    div.style.borderLeftColor = color;
+    if(!groupedByBank) div.style.borderLeftColor = color;
 
     var titleHtml, metaText;
     if(groupedByBank){
@@ -2541,8 +2571,14 @@ function renderAccounts(){
       '<div class="right"><div class="amount">'+fmt(a.amount)+' '+currencySymbol(a.currency)+'</div>' +
       (a.type !== "Депозит" ? '<button class="icon-btn" aria-label="Пополнить или списать" title="Пополнить / списать" onclick="openAdjust(\''+a.id+'\')">±</button>' : '<button type="button" class="icon-btn" style="visibility:hidden" tabindex="-1" aria-hidden="true">±</button>') +
       '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">✎</button></div>';
-    list.appendChild(div);
+    (groupedByBank && grpBody ? grpBody : list).appendChild(div);
   });
+}
+var accGroupNames = [];
+function toggleAccGroup(i){
+  var n = accGroupNames[i]; if(n === undefined) return;
+  if(uiPrefs.accCollapsed[n]) delete uiPrefs.accCollapsed[n]; else uiPrefs.accCollapsed[n] = true;
+  saveUiPrefs(); renderAccounts();
 }
 
 function renderBanks(){
@@ -3272,8 +3308,8 @@ function deleteAccount(id, confirmed){
 
 /* ===== Секции, журнал счетов, переводы ===== */
 var UI_KEY = "savings-app-ui";
-var uiPrefs = { history: false, risks: false, month: true, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, adjOp: false };
-try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; } }catch(e){}
+var uiPrefs = { history: false, risks: false, month: true, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, accCollapsed: {}, adjOp: false };
+try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; } }catch(e){}
 
 function pluralRu(n, forms){
   var a = Math.abs(n) % 100, b = a % 10;
@@ -3296,7 +3332,7 @@ function toggleSection(name){
 
 function refreshOpenCards(){
   document.querySelectorAll(".screen > .card").forEach(function(c){
-    var open = Array.prototype.some.call(c.querySelectorAll(".chev"), function(x){ return x.textContent === "▴"; });
+    var open = Array.prototype.some.call(c.querySelectorAll(".chev, .bar-chevron"), function(x){ return x.textContent === "▴"; });
     c.classList.toggle("is-open", open);
   });
 }
@@ -4884,7 +4920,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.13";
+var APP_VERSION = "2026-12-01.14";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
