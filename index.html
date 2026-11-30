@@ -195,10 +195,8 @@
   .collapsible{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; margin-bottom:0;}
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:var(--primary-soft); color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px; vertical-align:middle; flex-shrink:0;}
-  .card-header-row.collapsible{padding:9px 12px; background:var(--bg); border:1px solid var(--border); border-radius:12px;}
-  .collapsible:active{background:var(--primary-soft);}
-  .m-toggle{padding:9px 12px !important; background:var(--bg); border:1px solid var(--border) !important; border-radius:12px; color:var(--ink) !important;}
-  .m-toggle:active{background:var(--primary-soft);}
+  .chev,.bar-chevron,.dep-chev{background:transparent; border:1.5px solid var(--accent-ink); width:20px; height:20px;}
+  .collapsible:active .chev,.m-toggle:active .chev{background:var(--primary-soft);}
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
   .svc-ico{margin-right:8px; font-size:1.05em; letter-spacing:0;}
@@ -289,6 +287,10 @@
   .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
   .seg-btn.active{background:var(--surface); color:var(--accent-ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1);}
   .rate-group{margin-bottom:8px;}
+  :root[data-contrast="l1"]{--ink:#1A2431; --ink-soft:#56627A; --ink-faint:#525E6F; --border:#D7DDE6;}
+  :root[data-contrast="l3"]{--ink:#080F18; --ink-soft:#2C3748; --ink-faint:#36404E; --border:#B2BCC9;}
+  :root[data-theme="dark"][data-contrast="l1"]{--ink:#EEF1F6; --ink-soft:#B7C1CF; --ink-faint:#9AA6B6; --border:#323C4C;}
+  :root[data-theme="dark"][data-contrast="l3"]{--ink:#FAFBFD; --ink-soft:#DCE2EB; --ink-faint:#C6CEDA; --border:#46526A;}
   :root[data-contrast="high"]{--ink:#121B26; --ink-soft:#3C4859; --ink-faint:#454F5E; --border:#CBD2DC;}
   :root[data-contrast="max"]{--ink:#000; --ink-soft:#1C2430; --ink-faint:#2A3340; --border:#9AA5B4;}
   :root[data-theme="dark"][data-contrast="high"]{--ink:#F5F7FA; --ink-soft:#CCD4E0; --ink-faint:#B6C0CE; --border:#3B4658;}
@@ -764,17 +766,8 @@
       Курс покупки — по нему банк покупает у вас валюту (используется для оценки капитала на «Главной»). Курс продажи — по нему банк продаёт вам валюту.
     </p>
     <div class="rate-fetch">
-      <select id="rateSrc" onchange="uiPrefs.rateSrc = this.value; saveUiPrefs(); renderRateNote();">
-        <option value="mono">Monobank</option>
-        <option value="privat">ПриватБанк</option>
-        <option value="pumb">ПУМБ</option>
-        <option value="raif">Райффайзен</option>
-      </select>
-      <select id="rateKind" onchange="uiPrefs.rateKind = this.value; saveUiPrefs(); renderRateNote();" style="flex:0 0 auto; width:auto;">
-        <option value="card">Карта</option>
-        <option value="cash">Касса</option>
-      </select>
-      <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из банка</button>
+
+      <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
     </div>
     <div class="op-search-info" id="rateFetchNote" style="margin-bottom:6px;"></div>
     <div class="rate-group">
@@ -1020,7 +1013,7 @@
       </select></div>
     <div class="set-row"><span>Контраст текста</span>
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
-        <option value="normal">Обычный</option><option value="high">Повышенный</option><option value="max">Максимальный</option>
+        <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
       </select></div>
     <div class="set-title">Фон приложения</div>
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
@@ -2771,111 +2764,46 @@ async function getJsonWithTimeout(url, ms){
 
 function fmt2(x){ return (Math.round((Number(x) || 0) * 100) / 100).toFixed(2).replace(".", ","); }
 function r2(x){ return Math.round(x * 100) / 100; }
-function jsonpLoad(url, ms){
-  return new Promise(function(resolve, reject){
-    var cb = "__jp" + Date.now(), sc = document.createElement("script"), done = false;
-    var fin = function(){ done = true; try{ delete window[cb]; }catch(e){ window[cb] = undefined; } if(sc.parentNode) sc.parentNode.removeChild(sc); };
-    var timer = setTimeout(function(){ if(!done){ fin(); reject(new Error("net")); } }, ms || 8000);
-    window[cb] = function(d){ if(done) return; clearTimeout(timer); fin(); resolve(d); };
-    sc.onerror = function(){ if(!done){ clearTimeout(timer); fin(); reject(new Error("net")); } };
-    sc.src = url + (url.indexOf("?") < 0 ? "?" : "&") + "callback=" + cb;
-    document.head.appendChild(sc);
-  });
-}
-function pickRate(o, kind, names){
-  var keys = Object.keys(o), best = null;
-  names.forEach(function(nm){
-    keys.forEach(function(k){
-      var lk = k.toLowerCase(); if(lk.indexOf(nm) < 0 || !isFinite(+o[k]) || o[k] === null || o[k] === "") return;
-      var kindKey = lk.indexOf(kind) >= 0, otherKey = lk.indexOf(kind === "card" ? "cash" : "card") >= 0;
-      var sc = kindKey ? 2 : (otherKey ? 0 : 1);
-      if(!best || sc > best.sc) best = { v: +o[k], sc: sc };
-    });
-  });
-  return best && best.sc > 0 ? best.v : NaN;
-}
-function extractRates(data, kind){
+function r2(x){ return Math.round(x * 100) / 100; }
+async function loadBankRates(){
   var res = {}, okRate = function(x){ return x > 5 && x < 200; };
-  (function walk(n){
-    if(!n || typeof n !== "object") return;
-    if(Array.isArray(n)){ n.forEach(walk); return; }
-    var id = String(n.ccy || n.code || n.currency || n.currencyCode || n.cur || n.iso || n.name || "").toUpperCase();
-    ["USD", "EUR"].forEach(function(c){
-      if(res[c] || id.indexOf(c) < 0) return;
-      var src = (n[kind] && typeof n[kind] === "object") ? n[kind] : n;
-      var bu = pickRate(src, kind, ["buy", "purchase", "bid"]), se = pickRate(src, kind, ["sell", "sale", "ask"]);
-      if(okRate(bu) && okRate(se)) res[c] = { buy: bu, sell: se };
-    });
-    Object.keys(n).forEach(function(k){ walk(n[k]); });
-  })(data);
-  if(!res.USD || !res.EUR) throw new Error("format");
+  var arr = await getJsonWithTimeout("https://api.monobank.ua/bank/currency");
+  if(!Array.isArray(arr)) throw new Error("format");
+  [[840, "USD"], [978, "EUR"]].forEach(function(pair){
+    var x = arr.find(function(e){ return e.currencyCodeA === pair[0] && e.currencyCodeB === 980; });
+    if(!x || !okRate(+x.rateBuy) || !okRate(+x.rateSell)) throw new Error("format");
+    res[pair[1]] = { buy: r2(+x.rateBuy), sell: r2(+x.rateSell) };
+  });
   return res;
-}
-var RATE_SRC = {
-  mono:   { name: "Monobank", url: "https://api.monobank.ua/bank/currency" },
-  privat: { name: "ПриватБанк", url: "https://api.privatbank.ua/p24api/pubinfo?exchange&json&coursid=" },
-  pumb:   { name: "ПУМБ", url: "https://about.pumb.ua/info/currency_converter" },
-  raif:   { name: "Райффайзен", url: "https://raiffeisen.ua/api/currency-exchange" }
-};
-async function loadBankRates(src, kind){
-  kind = kind === "cash" ? "cash" : "card";
-  var res = {}, okRate = function(x){ return x > 5 && x < 200; };
-  if(src === "mono"){
-    var arr = await getJsonWithTimeout(RATE_SRC.mono.url);
-    if(!Array.isArray(arr)) throw new Error("format");
-    [[840, "USD"], [978, "EUR"]].forEach(function(pair){
-      var x = arr.find(function(e){ return e.currencyCodeA === pair[0] && e.currencyCodeB === 980; });
-      if(!x || !okRate(+x.rateBuy) || !okRate(+x.rateSell)) throw new Error("format");
-      res[pair[1]] = { buy: r2(+x.rateBuy), sell: r2(+x.rateSell) };
-    });
-    return res;
-  }
-  var url = RATE_SRC[src].url + (src === "privat" ? (kind === "cash" ? "5" : "11") : ""), data;
-  try{ data = await getJsonWithTimeout(url); }
-  catch(e){ if(e && e.code === "limit") throw e; data = await jsonpLoad(url); }
-  if(src === "privat"){
-    if(!Array.isArray(data)) throw new Error("format");
-    ["USD", "EUR"].forEach(function(cur){
-      var x = data.find(function(e){ return e.ccy === cur && e.base_ccy === "UAH"; });
-      if(!x || !okRate(+x.buy) || !okRate(+x.sale)) throw new Error("format");
-      res[cur] = { buy: r2(+x.buy), sell: r2(+x.sale) };
-    });
-    return res;
-  }
-  var g = extractRates(data, kind);
-  return { USD: { buy: r2(g.USD.buy), sell: r2(g.USD.sell) }, EUR: { buy: r2(g.EUR.buy), sell: r2(g.EUR.sell) } };
 }
 
 async function fetchRatesFromBank(){
-  var sel = document.getElementById("rateSrc"), btn = document.getElementById("rateFetchBtn"), note = document.getElementById("rateFetchNote");
-  var src = sel.value, kind = (document.getElementById("rateKind") || {}).value === "cash" ? "cash" : "card", name = RATE_SRC[src].name;
+  var btn = document.getElementById("rateFetchBtn"), note = document.getElementById("rateFetchNote");
+  var name = "Monobank";
   btn.disabled = true; var old = btn.textContent; btn.textContent = "Загрузка…"; note.textContent = "";
   try{
-    var r = await loadBankRates(src, kind);
+    var r = await loadBankRates();
     document.getElementById("rateUSDBuy").value = r.USD.buy;
     document.getElementById("rateUSDSell").value = r.USD.sell;
     document.getElementById("rateEURBuy").value = r.EUR.buy;
     document.getElementById("rateEURSell").value = r.EUR.sell;
     saveRates();
     var d = new Date();
-    uiPrefs.rateInfo = name + (src === "mono" ? "" : (kind === "cash" ? ", касса" : ", карта")) + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     saveUiPrefs();
     renderRateNote();
     toast("Курсы обновлены: " + name);
   }catch(e){
     var why = e && e.code === "limit" ? name + " разрешает запрос не чаще раза в 5 минут — подождите и повторите."
-      : (e && e.message === "format" ? "Банк вернул неожиданные данные. Введите курс вручную или выберите другой банк."
-      : "Не удалось получить курс: нет интернета или банк не разрешил запрос из приложения. Введите вручную или выберите другой банк.");
+      : (e && e.message === "format" ? "Банк вернул неожиданные данные. Введите курс вручную."
+      : "Не удалось получить курс: нет интернета или банк не разрешил запрос из приложения. Введите курс вручную.");
     note.textContent = why;
   }
   btn.disabled = false; btn.textContent = old;
 }
 
 function renderRateNote(){
-  var note = document.getElementById("rateFetchNote"), sel = document.getElementById("rateSrc");
-  if(sel && uiPrefs.rateSrc) sel.value = uiPrefs.rateSrc;
-  var kd = document.getElementById("rateKind");
-  if(kd){ if(uiPrefs.rateKind) kd.value = uiPrefs.rateKind; kd.disabled = !!(sel && sel.value === "mono"); }
+  var note = document.getElementById("rateFetchNote");
   if(note) note.textContent = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
 }
 
@@ -4451,7 +4379,7 @@ function normalizeSettings(x){
   if(Object.keys(HEAD_SIZES).indexOf(x.headSize) !== -1) d.headSize = x.headSize;
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
-  if(["normal","high","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
+  if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
   if(["home","ops","accounts"].indexOf(x.startScreen) !== -1) d.startScreen = x.startScreen;
   [["depositDays",1,90],["staleOpsDays",3,90],["backupDays",7,365]].forEach(function(r){
     var v = Number(x[r[0]]); if(isFinite(v) && v >= r[1] && v <= r[2]) d[r[0]] = Math.round(v);
@@ -4932,7 +4860,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.5";
+var APP_VERSION = "2026-12-01.6";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
