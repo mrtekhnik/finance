@@ -2939,7 +2939,7 @@ async function fetchRatesFromBank(){
 function renderCross(){
   var g = function(id){ return parseFloat(document.getElementById(id).value) || 0; };
   var ub = g("rateUSDBuy"), us = g("rateUSDSell"), eb = g("rateEURBuy"), es = g("rateEURSell");
-  var f = function(v, sym){ return isFinite(v) && v > 0 ? v.toFixed(4) + " " + sym : "—"; };
+  var f = function(v, sym){ return isFinite(v) && v > 0 ? v.toFixed(2) + " " + sym : "—"; };
   var um = (ub + us) / 2, em = (eb + es) / 2;
   var set = function(id, t){ var e = document.getElementById(id); if(e) e.textContent = t; };
   set("crossMid", um > 0 && em > 0 ? f(em / um, "$") : "—");
@@ -5045,7 +5045,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.29";
+var APP_VERSION = "2026-12-01.30";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
