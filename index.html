@@ -54,8 +54,9 @@
     padding:18px 20px 16px;
     border-radius:0 0 20px 20px;
   }
-  .topbar h1{padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-size:calc(18px * var(--fs,1)); font-weight:500; letter-spacing:.2px;}
-  .tb-ico{display:inline-flex; vertical-align:-3px; margin-right:9px; opacity:.92;} .tb-ico svg{width:calc(20px * var(--fs,1)); height:calc(20px * var(--fs,1));}
+  .topbar h1{padding-right:124px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-size:calc(18px * var(--fs,1)); font-weight:500; letter-spacing:.2px;}
+  .tb-ico{display:inline-flex; vertical-align:-3px; margin-right:6px; opacity:.92;} .tb-ico svg{width:calc(18px * var(--fs,1)); height:calc(18px * var(--fs,1));}
+  @media (max-width:400px){ .topbar{padding-left:16px;} .topbar h1{padding-right:118px; font-size:calc(17px * min(var(--fs,1),1.05)); letter-spacing:0;} .tb-ico svg{width:17px; height:17px;} .tb-ico{margin-right:5px;} }
   .topbar .sub{font-size:calc(12.5px * var(--fs,1)); opacity:.78; margin-top:2px; padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .screen{padding:16px 16px 100px; max-width:520px; margin:0 auto;}
   .screen[hidden]{display:none;}
@@ -861,6 +862,13 @@
         <input type="number" id="rateEURSell" step="0.01" inputmode="decimal">
         <div class="cur" style="width:auto;">грн</div>
       </div>
+    </div>
+    <div class="rate-group" id="crossBox">
+      <div class="rate-group-title cur-title"><span class="cur-ico eur">€</span>EUR / USD <span class="cur-ico usd">$</span></div>
+      <div class="row"><span>1 € по среднему курсу</span><b id="crossMid">—</b></div>
+      <div class="row"><span>Обмен € → $ (1 €)</span><b id="crossEU">—</b></div>
+      <div class="row" style="border-bottom:none;"><span>Обмен $ → € (1 $)</span><b id="crossUE">—</b></div>
+      <div class="op-search-info" style="margin:4px 0 0;">Считается из курсов выше через гривну, обмен идёт по курсам покупки и продажи банка.</div>
     </div>
     <div class="section-gap"></div>
     <button class="btn primary" onclick="saveRates()">Сохранить курсы</button>
@@ -2844,6 +2852,7 @@ function renderRates(){
   renderDepositCalc();
   populateGcSource();
   renderRateNote();
+  renderCross();
   updateSvcSummaries();
   renderGoalCalc();
   renderBackupReminder();
@@ -2911,6 +2920,7 @@ async function fetchRatesFromBank(){
     document.getElementById("rateUSDSell").value = r.USD.sell;
     document.getElementById("rateEURBuy").value = r.EUR.buy;
     document.getElementById("rateEURSell").value = r.EUR.sell;
+    renderCross();
     saveRates();
     var d = new Date();
     uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -2926,6 +2936,19 @@ async function fetchRatesFromBank(){
   btn.disabled = false; btn.textContent = old;
 }
 
+function renderCross(){
+  var g = function(id){ return parseFloat(document.getElementById(id).value) || 0; };
+  var ub = g("rateUSDBuy"), us = g("rateUSDSell"), eb = g("rateEURBuy"), es = g("rateEURSell");
+  var f = function(v, sym){ return isFinite(v) && v > 0 ? v.toFixed(4) + " " + sym : "—"; };
+  var um = (ub + us) / 2, em = (eb + es) / 2;
+  var set = function(id, t){ var e = document.getElementById(id); if(e) e.textContent = t; };
+  set("crossMid", um > 0 && em > 0 ? f(em / um, "$") : "—");
+  set("crossEU", us > 0 ? f(eb / us, "$") : "—");
+  set("crossUE", es > 0 ? f(ub / es, "€") : "—");
+}
+["rateUSDBuy","rateUSDSell","rateEURBuy","rateEURSell"].forEach(function(id){
+  document.addEventListener("DOMContentLoaded", function(){ var e = document.getElementById(id); if(e) e.addEventListener("input", renderCross); });
+});
 function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
   if(note) note.textContent = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
@@ -5022,7 +5045,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.28";
+var APP_VERSION = "2026-12-01.29";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
