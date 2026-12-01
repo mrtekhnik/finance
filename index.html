@@ -1092,8 +1092,10 @@
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
       <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
-    <div class="set-row" style="border-bottom:none;"><span>Цвет RGB<br><span style="font-size:12px; color:var(--ink-faint);">0–255, можно ввести свой</span></span>
+    <details class="m-more" id="rgbMore"><summary>Цвет RGB</summary>
+    <div class="set-row" style="border-bottom:none; padding-top:4px;"><span style="font-size:12px; color:var(--ink-faint);">0–255, введите свой цвет</span>
       <span style="display:flex; gap:6px; align-items:center;"><input type="number" id="bgR" inputmode="numeric" min="0" max="255" placeholder="R" aria-label="Красный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgG" inputmode="numeric" min="0" max="255" placeholder="G" aria-label="Зелёный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgB" inputmode="numeric" min="0" max="255" placeholder="B" aria-label="Синий" style="width:58px;" onchange="setBgRgb()"></span></div>
+    </details>
     <div class="set-row"><span>Начальный экран</span>
       <select id="setStart" onchange="setSetting('startScreen', this.value)">
         <option value="home">Главная</option><option value="ops">Операции</option><option value="accounts">Счета</option>
@@ -1702,9 +1704,9 @@ function showScreen(name){
     b.classList.toggle("active", b.dataset.screen === name);
   });
   var titles = { home: ["Личные накопления", ""], accounts: ["Счета", "Карты, депозиты, наличные"], ops: ["Операции", "Доходы и расходы"], rates: ["Сервис", "Курсы, калькуляторы, банки, кешбек"], settings: ["Настройки", "Оформление, защита, синхронизация"] };
-  document.getElementById("topbarTitle").textContent = titles[name][0];
+  document.getElementById("topbarTitle").textContent = "Личные накопления";
   var ti = document.getElementById("topbarIco"); if(ti) ti.innerHTML = TB_ICONS[name] || "";
-  document.getElementById("topbarSub").textContent = titles[name][1];
+  document.getElementById("topbarSub").textContent = name === "home" ? "" : titles[name][0] + " · " + titles[name][1];
   document.getElementById("fabAdd").hidden = (name === "rates" || name === "ops" || name === "settings");
   var gb = document.getElementById("gearBtn"); if(gb) gb.classList.toggle("on", name === "settings");
   if(name === "home") renderHome();
@@ -5020,7 +5022,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.27";
+var APP_VERSION = "2026-12-01.28";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
