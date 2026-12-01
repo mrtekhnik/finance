@@ -55,6 +55,7 @@
     border-radius:0 0 20px 20px;
   }
   .topbar h1{padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-size:calc(18px * var(--fs,1)); font-weight:500; letter-spacing:.2px;}
+  .tb-ico{display:inline-flex; vertical-align:-3px; margin-right:9px; opacity:.92;} .tb-ico svg{width:calc(20px * var(--fs,1)); height:calc(20px * var(--fs,1));}
   .topbar .sub{font-size:calc(12.5px * var(--fs,1)); opacity:.78; margin-top:2px; padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .screen{padding:16px 16px 100px; max-width:520px; margin:0 auto;}
   .screen[hidden]{display:none;}
@@ -67,21 +68,18 @@
   }
 
   :root[data-theme="dark"] .topbar{background:#2A3750;}
-  .acc-group .group-header .bank-dot{background:#B9C4D8 !important;}
+  .acc-group .group-header .bank-dot{background:var(--pline) !important;}
   .acc-group.open .group-header .bank-dot{background:var(--gc) !important;}
   .acc-group.cash:not(.open) .group-header .bank-dot{background:#9CCBB0 !important;}
-  :root[data-theme="dark"] .acc-group:not(.open):not(.cash) .group-header .bank-dot{background:#5B6E92 !important;}
-  #opsHead .month-nav button{background:var(--bg); border:1px solid #B9C4D8;}
+  #opsHead .month-nav button{background:var(--bg); border:1px solid var(--pline);}
   #opsHead .month-nav{gap:4px;}
-  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid #B9C4D8; border-radius:18px; padding:7px 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid var(--pline); border-radius:18px; padding:7px 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-title{font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav button{width:34px; height:34px;}
   #opsHead .month-nav button.m-pill{width:auto; height:30px; padding:0 6px; font-size:calc(11px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-pick{overflow:hidden; text-overflow:ellipsis;}
   #opsHead .month-nav .m-pick .m-caret{display:none;}
-  :root[data-theme="dark"] #opsHead .month-nav .m-pick{border-color:#46526A;}
   #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary);}
-  :root[data-theme="dark"] #opsHead .month-nav button{border-color:#46526A;}
   body{font-variant-numeric:tabular-nums;}
   .card h2{font-size:calc(var(--h2,13.5px) * var(--fs,1)); font-weight:600; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px;}
   .hero-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px;}
@@ -218,8 +216,7 @@
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px;}
   .screen > .card.is-open{border-left:5px solid var(--primary) !important;}
-  .screen > .card:not(.is-open){border-left:5px solid #B9C4D8 !important;}
-  :root[data-theme="dark"] .screen > .card:not(.is-open){border-left-color:#3A4A66 !important;}
+  .screen > .card:not(.is-open){border-left:5px solid var(--wline) !important;}
   .card-header-row.collapsible .chev{font-size:calc(17px * var(--fs,1)); margin-left:6px; line-height:1;}
   .card-header-row.collapsible:active .chev{opacity:.5;}
   .m-toggle .chev{font-size:calc(17px * var(--fs,1)); line-height:1;}
@@ -318,14 +315,34 @@
   .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
   .seg-btn.active{background:var(--surface); color:var(--accent-ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1);}
   .rate-group{margin-bottom:8px;}
-  :root[data-contrast="l1"]{--ink:#1A2431; --ink-soft:#56627A; --ink-faint:#525E6F; --border:#D7DDE6;}
-  :root[data-contrast="l3"]{--ink:#080F18; --ink-soft:#2C3748; --ink-faint:#36404E; --border:#B2BCC9;}
-  :root[data-theme="dark"][data-contrast="l1"]{--ink:#EEF1F6; --ink-soft:#B7C1CF; --ink-faint:#9AA6B6; --border:#323C4C;}
-  :root[data-theme="dark"][data-contrast="l3"]{--ink:#FAFBFD; --ink-soft:#DCE2EB; --ink-faint:#C6CEDA; --border:#46526A;}
-  :root[data-contrast="high"]{--ink:#121B26; --ink-soft:#3C4859; --ink-faint:#454F5E; --border:#CBD2DC;}
-  :root[data-contrast="max"]{--ink:#000; --ink-soft:#1C2430; --ink-faint:#2A3340; --border:#9AA5B4;}
-  :root[data-theme="dark"][data-contrast="high"]{--ink:#F5F7FA; --ink-soft:#CCD4E0; --ink-faint:#B6C0CE; --border:#3B4658;}
-  :root[data-theme="dark"][data-contrast="max"]{--ink:#fff; --ink-soft:#E8EDF4; --ink-faint:#D4DBE5; --border:#53607A;}
+
+  /* контраст окон (линии карточек) */
+  :root{--wline:#B9C4D8; --pline:#B9C4D8; --sh:none;}
+  :root[data-theme="dark"]{--wline:#3A4A66; --pline:#4A5772;}
+  :root[data-wc="l1"]{--border:#D7DDE6; --wline:#AEBACE; --pline:#AEBACE;}
+  :root[data-wc="high"]{--border:#CBD2DC; --wline:#A0AEC4; --pline:#A0AEC4;}
+  :root[data-wc="l3"]{--border:#B2BCC9; --wline:#8C9CB5; --pline:#8C9CB5;}
+  :root[data-wc="max"]{--border:#9AA5B4; --wline:#6F819E; --pline:#6F819E;}
+  :root[data-theme="dark"][data-wc="l1"]{--border:#323C4C; --wline:#4A5C7E; --pline:#566684;}
+  :root[data-theme="dark"][data-wc="high"]{--border:#3B4658; --wline:#5C7096; --pline:#65769A;}
+  :root[data-theme="dark"][data-wc="l3"]{--border:#46526A; --wline:#7388B0; --pline:#7A8CB0;}
+  :root[data-theme="dark"][data-wc="max"]{--border:#53607A; --wline:#9AAED2; --pline:#9DB0D2;}
+  /* тени окон */
+  :root[data-shadow="s1"]{--sh:0 1px 3px rgba(20,30,50,.12);}
+  :root[data-shadow="s2"]{--sh:0 3px 10px rgba(20,30,50,.18);}
+  :root[data-shadow="s3"]{--sh:0 6px 18px rgba(20,30,50,.30);}
+  :root[data-theme="dark"][data-shadow="s1"]{--sh:0 1px 4px rgba(0,0,0,.45);}
+  :root[data-theme="dark"][data-shadow="s2"]{--sh:0 3px 10px rgba(0,0,0,.6);}
+  :root[data-theme="dark"][data-shadow="s3"]{--sh:0 6px 18px rgba(0,0,0,.8);}
+  .screen > .card, .acc-group{box-shadow:var(--sh);}
+  :root[data-contrast="l1"]{--ink:#1A2431; --ink-soft:#56627A; --ink-faint:#525E6F;}
+  :root[data-contrast="l3"]{--ink:#080F18; --ink-soft:#2C3748; --ink-faint:#36404E;}
+  :root[data-theme="dark"][data-contrast="l1"]{--ink:#EEF1F6; --ink-soft:#B7C1CF; --ink-faint:#9AA6B6;}
+  :root[data-theme="dark"][data-contrast="l3"]{--ink:#FAFBFD; --ink-soft:#DCE2EB; --ink-faint:#C6CEDA;}
+  :root[data-contrast="high"]{--ink:#121B26; --ink-soft:#3C4859; --ink-faint:#454F5E;}
+  :root[data-contrast="max"]{--ink:#000; --ink-soft:#1C2430; --ink-faint:#2A3340;}
+  :root[data-theme="dark"][data-contrast="high"]{--ink:#F5F7FA; --ink-soft:#CCD4E0; --ink-faint:#B6C0CE;}
+  :root[data-theme="dark"][data-contrast="max"]{--ink:#fff; --ink-soft:#E8EDF4; --ink-faint:#D4DBE5;}
   .rate-fetch{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 6px;}
   .rate-fetch select{flex:1; min-width:0;}
   .rate-group-title.cur-title{display:flex; align-items:center; gap:8px; font-size:calc(15px * var(--fs,1)); font-weight:700; color:var(--ink); text-transform:none; letter-spacing:.3px; margin:14px 0 4px;}
@@ -387,14 +404,13 @@
   .acc-item .icon-btn{width:44px; height:44px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
   .bank-dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0;}
-  .acc-group{--gc:var(--primary); --line:#C0CAD8; background:var(--surface); border:1px solid var(--line); border-left:5px solid #B9C4D8; border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
+  .acc-group{--gc:var(--primary); --line:var(--pline); background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--wline); border-radius:var(--radius); margin-bottom:12px; overflow:hidden;}
   .acc-group.open{border-left-color:var(--gc);}
   .acc-group.cash:not(.open){border-left-color:#9CCBB0;}
-  :root[data-theme="dark"] .acc-group:not(.open){border-left-color:#3A4A66;}
   .acc-group .group-header{margin:0; padding:17px 14px; font-size:calc(14px * var(--fs,1)); cursor:pointer; user-select:none; background:var(--surface); color:var(--accent-ink);}
   .acc-group .group-header .bank-dot{width:10px; height:10px;}
   .acc-group .group-header .group-total, .acc-group .group-header .chev{color:var(--ink-soft);}
-  :root[data-theme="dark"] .acc-group{--line:#4A5772;}
+  .acc-group{--line:var(--pline);}
   .acc-group.open .group-header{border-bottom:2px solid var(--line);}
   .acc-group .group-header:active{filter:brightness(.95);}
   .acc-group .acc-group-body{padding:0 6px 4px;}
@@ -580,7 +596,7 @@
   <button type="button" class="priv-btn" id="privBtn" onclick="togglePrivacy()" aria-label="Скрыть или показать суммы"></button>
   <button type="button" class="gear-btn" id="gearBtn" onclick="showScreen('settings')" aria-label="Настройки приложения"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button type="button" class="sync-btn" id="syncBtn" onclick="syncNow()" aria-label="Синхронизировать"><span>⟳</span></button>
-  <h1 id="topbarTitle">Личные накопления</h1>
+  <h1><span class="tb-ico" id="topbarIco"></span><span id="topbarTitle">Личные накопления</span></h1>
   <div class="sub" id="topbarSub">Загрузка данных…</div>
 </div>
 
@@ -1064,10 +1080,20 @@
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
         <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
       </select></div>
+    <div class="set-row"><span>Контраст окон<br><span style="font-size:12px; color:var(--ink-faint);">линии и полоса у карточек</span></span>
+      <select id="setWinC" onchange="setSetting('winContrast', this.value)">
+        <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
+      </select></div>
+    <div class="set-row"><span>Тень окон</span>
+      <select id="setShadow" onchange="setSetting('shadow', this.value)">
+        <option value="none">Нет</option><option value="s1">Слабая</option><option value="s2">Средняя</option><option value="s3">Сильная</option>
+      </select></div>
     <div class="set-title">Фон приложения</div>
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
       <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
+    <div class="set-row" style="border-bottom:none;"><span>Цвет RGB<br><span style="font-size:12px; color:var(--ink-faint);">0–255, можно ввести свой</span></span>
+      <span style="display:flex; gap:6px; align-items:center;"><input type="number" id="bgR" inputmode="numeric" min="0" max="255" placeholder="R" aria-label="Красный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgG" inputmode="numeric" min="0" max="255" placeholder="G" aria-label="Зелёный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgB" inputmode="numeric" min="0" max="255" placeholder="B" aria-label="Синий" style="width:58px;" onchange="setBgRgb()"></span></div>
     <div class="set-row"><span>Начальный экран</span>
       <select id="setStart" onchange="setSetting('startScreen', this.value)">
         <option value="home">Главная</option><option value="ops">Операции</option><option value="accounts">Счета</option>
@@ -1658,6 +1684,16 @@ async function saveData(){
   if(typeof syncMarkDirty === "function") syncMarkDirty();
 }
 
+var TB_ICONS = (function(){
+  var h = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+  return {
+    home: h + '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+    accounts: h + '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
+    ops: h + '<path d="M7 4v16"/><path d="M3.5 7.5L7 4l3.5 3.5"/><path d="M17 20V4"/><path d="M13.5 16.5L17 20l3.5-3.5"/></svg>',
+    rates: h + '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+    settings: h + '<path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>'
+  };
+})();
 function showScreen(name){
   ["home","accounts","ops","rates","settings"].forEach(function(s){
     document.getElementById("screen-" + s).hidden = (s !== name);
@@ -1667,6 +1703,7 @@ function showScreen(name){
   });
   var titles = { home: ["Личные накопления", ""], accounts: ["Счета", "Карты, депозиты, наличные"], ops: ["Операции", "Доходы и расходы"], rates: ["Сервис", "Курсы, калькуляторы, банки, кешбек"], settings: ["Настройки", "Оформление, защита, синхронизация"] };
   document.getElementById("topbarTitle").textContent = titles[name][0];
+  var ti = document.getElementById("topbarIco"); if(ti) ti.innerHTML = TB_ICONS[name] || "";
   document.getElementById("topbarSub").textContent = titles[name][1];
   document.getElementById("fabAdd").hidden = (name === "rates" || name === "ops" || name === "settings");
   var gb = document.getElementById("gearBtn"); if(gb) gb.classList.toggle("on", name === "settings");
@@ -4474,7 +4511,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4488,6 +4525,8 @@ function normalizeSettings(x){
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
   if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
+  if(["normal","l1","high","l3","max"].indexOf(x.winContrast) !== -1) d.winContrast = x.winContrast;
+  if(["none","s1","s2","s3"].indexOf(x.shadow) !== -1) d.shadow = x.shadow;
   if(["home","ops","accounts"].indexOf(x.startScreen) !== -1) d.startScreen = x.startScreen;
   [["depositDays",1,90],["staleOpsDays",3,90],["backupDays",7,365]].forEach(function(r){
     var v = Number(x[r[0]]); if(isFinite(v) && v >= r[1] && v <= r[2]) d[r[0]] = Math.round(v);
@@ -4552,7 +4591,7 @@ function applyHomeLayout(){
 function renderSettingsForm(){
   var st = DATA.settings;
   var set = function(id, v){ var el = document.getElementById(id); if(el) el.value = v; };
-  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setStart", st.startScreen);
+  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
   var sw = document.getElementById("bgSwatches");
@@ -4565,6 +4604,8 @@ function renderSettingsForm(){
       return '<button type="button" title="' + c[1] + '" aria-label="' + c[1] + '" onclick="setBgColor(\'' + (i === 0 ? '' : c[0]) + '\')" style="width:40px;height:40px;border-radius:50%;background:' + c[0] + ';border:' + (on ? '3px solid var(--accent-ink)' : '1px solid var(--border)') + ';"></button>';
     }).join("");
     var pick = document.getElementById("setBgColor"); if(pick) pick.value = cur || def;
+    var hx = cur || def;
+    [["bgR",1],["bgG",3],["bgB",5]].forEach(function(c){ var e = document.getElementById(c[0]); if(e && document.activeElement !== e) e.value = parseInt(hx.substr(c[1], 2), 16); });
   }
   var list = document.getElementById("homeLayoutList");
   if(!list) return;
@@ -4582,6 +4623,8 @@ function applySettings(){
   document.documentElement.style.setProperty("--fs", String(FONT_SCALES[st.fontScale] || 1));
   document.documentElement.style.setProperty("--h2", (HEAD_SIZES[st.headSize] || 13.5) + "px");
   document.documentElement.setAttribute("data-contrast", st.contrast || "normal");
+  document.documentElement.setAttribute("data-wc", st.winContrast || "normal");
+  document.documentElement.setAttribute("data-shadow", st.shadow || "none");
   PRIVACY = !!st.hideAmounts;
   var b = document.getElementById("privBtn");
   if(b){ b.innerHTML = PRIVACY ? EYE_OFF : EYE_ON; b.classList.toggle("on", PRIVACY); b.title = PRIVACY ? "Показать суммы" : "Скрыть суммы"; }
@@ -4606,6 +4649,15 @@ function setBgColor(color){
   var key = IS_DARK ? "bgDark" : "bgLight";
   DATA.settings[key] = color || "";
   saveData(); applySettings();
+}
+function setBgRgb(){
+  var h = "#";
+  ["bgR","bgG","bgB"].forEach(function(id){
+    var v = Math.round(Number(document.getElementById(id).value));
+    if(!isFinite(v)) v = 0; v = Math.max(0, Math.min(255, v));
+    h += (v < 16 ? "0" : "") + v.toString(16);
+  });
+  setBgColor(h.toUpperCase());
 }
 function togglePrivacy(){ setSetting("hideAmounts", !DATA.settings.hideAmounts); }
 function setReminder(key, val, lo, hi){
@@ -4968,7 +5020,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.26";
+var APP_VERSION = "2026-12-01.27";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
