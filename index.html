@@ -1115,6 +1115,15 @@
     <div class="set-row"><span>Об окончании депозита, дней до конца</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
     <div class="set-row"><span>Если не вносились операции, дней</span><input type="number" id="setOpsDays" inputmode="numeric" min="3" max="90" onchange="setReminder('staleOpsDays', this.value, 3, 90)"></div>
     <div class="set-row"><span>Об обновлении копии, дней</span><input type="number" id="setBackupDays" inputmode="numeric" min="7" max="365" onchange="setReminder('backupDays', this.value, 7, 365)"></div>
+    <div class="set-row"><span>Присылать в Telegram-бот<br><span style="font-size:12px; color:var(--ink-faint);">нужна настроенная синхронизация с GitHub</span></span>
+      <input type="checkbox" id="setTgOn" style="width:22px;height:22px;" onchange="setSetting('tgOn', this.checked)"></div>
+    <div id="tgKinds">
+    <div class="set-row"><span>— окончание депозитов</span><input type="checkbox" id="setTgDep" style="width:22px;height:22px;" onchange="setSetting('tgDep', this.checked)"></div>
+    <div class="set-row"><span>— регулярные операции к внесению</span><input type="checkbox" id="setTgRec" style="width:22px;height:22px;" onchange="setSetting('tgRec', this.checked)"></div>
+    <div class="set-row"><span>— давно не было копии</span><input type="checkbox" id="setTgBackup" style="width:22px;height:22px;" onchange="setSetting('tgBackup', this.checked)"></div>
+    <div class="set-row"><span>— давно не вносились операции</span><input type="checkbox" id="setTgStale" style="width:22px;height:22px;" onchange="setSetting('tgStale', this.checked)"></div>
+    </div>
+    <div class="op-search-info" id="tgStatus" style="margin:0 0 8px;"></div>
     <div class="set-title">Главная: порядок и видимость карточек</div>
     <div id="homeLayoutList"></div>
     <button type="button" class="btn ghost" style="margin-top:10px;" onclick="resetHomeLayout()">Сбросить порядок</button>
@@ -1692,6 +1701,7 @@ async function saveData(){
     toast("Не удалось сохранить данные на этом устройстве");
   }
   if(typeof syncMarkDirty === "function") syncMarkDirty();
+  if(typeof remSchedule === "function") remSchedule();
 }
 
 var TB_ICONS = (function(){
@@ -4536,7 +4546,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4549,6 +4559,7 @@ function normalizeSettings(x){
   if(Object.keys(HEAD_SIZES).indexOf(x.headSize) !== -1) d.headSize = x.headSize;
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
+  ["tgOn","tgDep","tgRec","tgBackup","tgStale"].forEach(function(k){ d[k] = x[k] !== false; });
   if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
   if(["normal","l1","high","l3","max"].indexOf(x.winContrast) !== -1) d.winContrast = x.winContrast;
   if(["none","s1","s2","s3"].indexOf(x.shadow) !== -1) d.shadow = x.shadow;
@@ -4619,6 +4630,9 @@ function renderSettingsForm(){
   set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
+  [["setTgOn","tgOn"],["setTgDep","tgDep"],["setTgRec","tgRec"],["setTgBackup","tgBackup"],["setTgStale","tgStale"]].forEach(function(c){ var e = document.getElementById(c[0]); if(e) e.checked = st[c[1]] !== false; });
+  var tk = document.getElementById("tgKinds"); if(tk) tk.style.opacity = st.tgOn === false ? ".45" : "1";
+  if(typeof remRenderStatus === "function") remRenderStatus();
   var sw = document.getElementById("bgSwatches");
   if(sw){
     var key = IS_DARK ? "bgDark" : "bgLight", cur = (st[key] || "").toLowerCase();
@@ -5045,7 +5059,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-01.30";
+var APP_VERSION = "2026-12-06.31";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5091,6 +5105,7 @@ function exportBackup(){
     downloadJSONFile("nakopleniya-backup-" + localDateStamp() + ".json", DATA);
     lsSet(BACKUP_KEY, localDateStamp());
     lsSet(EXPORT_TS_KEY, new Date().toISOString());
+    if(typeof remSchedule === "function") remSchedule();
     renderBackupReminder();
     renderAbout();
     toast("Резервная копия скачана");
@@ -5856,6 +5871,107 @@ document.addEventListener("click", function(e){
   if(fn && typeof window[fn] === "function") window[fn]();
 });
 
+/* ===== Напоминания для Telegram-бота: mrtekhnik/sync → reminders/finance.json (формат: FORMAT.md в mrtekhnik/bot-reminders) ===== */
+var REM_FILE = "reminders/finance.json", REM_SRC = "finance", REM_TITLE = "Личные накопления";
+var REM_OPEN = "https://mrtekhnik.github.io/apps/?open=finance";
+var REM_FP_KEY = "savings-app-rem-fp", REM_FIRST_KEY = "savings-app-rem-first", REM_STATUS_KEY = "savings-app-rem-status";
+var remTimer = null, remBusy = false, remAgain = false, remErr = "";
+function addDaysISO(iso, n){ var p = iso.split("-"); return isoLocal(new Date(+p[0], +p[1] - 1, +p[2] + n)); }
+function remBuild(){
+  var st = DATA.settings || {}, out = [], today = todayLocalISO(), ISO = /^\d{4}-\d{2}-\d{2}$/;
+  if(st.tgOn === false) return out;
+  function add(id, text, due, from, kind){
+    out.push({ id: REM_SRC + ":" + id, source: REM_SRC, title: REM_TITLE, text: text, due: due, remindFrom: from, open: REM_OPEN, kind: kind });
+  }
+  if(st.tgDep !== false){
+    DATA.accounts.forEach(function(a){
+      if(a.type !== "Депозит" || !ISO.test(a.dateEnd || "")) return;
+      var end = a.dateEnd;
+      if(today < end) add("dep-soon:" + a.id + ":" + end, "Подходит срок окончания вклада", end, addDaysISO(end, -remDepositDays()), "info");
+      if(today <= addDaysISO(end, 14)) add("dep-end:" + a.id + ":" + end, "Окончание срока вклада — решите, что делать дальше", end, end, "task");
+    });
+  }
+  if(st.tgRec !== false){
+    DATA.recurring.forEach(function(r){
+      if(!r.active || r.auto) return;
+      var ds = recDue(r).slice(-3), nx = recNext(r);
+      if(nx) ds.push(nx);
+      ds.forEach(function(d){ add("rec:" + r.id + ":" + d, "Внести регулярную операцию" + (r.cat ? ": " + r.cat : ""), d, d, "task"); });
+    });
+  }
+  if(st.tgBackup !== false){
+    var last = lsGet(BACKUP_KEY), days = st.backupDays || 30;
+    if(last && ISO.test(last)){ var f = addDaysISO(last, days); add("backup:" + last, "Давно не было резервной копии — сделайте её в приложении", f, f, "info"); }
+    else {
+      var first = lsGet(REM_FIRST_KEY); if(!first){ first = today; lsSet(REM_FIRST_KEY, first); }
+      add("backup:never", "Резервную копию данных ещё не делали — сделайте её в приложении", first, first, "info");
+    }
+  }
+  if(st.tgStale !== false){
+    var lastOp = DATA.ops.reduce(function(a, o){ return o.date > a ? o.date : a; }, "");
+    if(lastOp && ISO.test(lastOp)){ var f2 = addDaysISO(lastOp, st.staleOpsDays || 14); add("stale:" + lastOp, "Давно не вносились операции — загляните в приложение", f2, f2, "info"); }
+  }
+  out.sort(function(a, b){ return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  return out;
+}
+function remStamp(){
+  var d = new Date(), o = -d.getTimezoneOffset(), a = Math.abs(o), z = function(n){ return String(n).padStart(2, "0"); };
+  return isoLocal(d) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()) + (o >= 0 ? "+" : "-") + z(Math.floor(a / 60)) + ":" + z(a % 60);
+}
+function remB64(str){ return btoa(unescape(encodeURIComponent(str))); }
+function remRenderStatus(){
+  var el = document.getElementById("tgStatus"); if(!el) return;
+  var t;
+  if(!syncCfg()) t = "Синхронизация с GitHub не настроена — напоминания не отправляются.";
+  else if((DATA.settings || {}).tgOn === false) t = "Выключено. Файл для бота пустой.";
+  else if(remErr) t = "Не отправлено: " + remErr;
+  else { var v = lsGet(REM_STATUS_KEY); t = v ? "Файл для бота обновлён: " + v : "Файл для бота ещё не отправлялся."; }
+  el.textContent = t;
+}
+function remSchedule(delay){
+  if(!syncCfg()) return;
+  clearTimeout(remTimer);
+  remTimer = setTimeout(remPush, delay === undefined ? 2500 : delay);
+}
+async function remPush(){
+  var cfg = syncCfg(); if(!cfg) return;
+  if(remBusy){ remAgain = true; return; }
+  remBusy = true;
+  try{
+    var items = remBuild(), fp = fpOf(items) + "|" + cfg.repo;
+    if(lsGet(REM_FP_KEY) === fp){ remErr = ""; return; }
+    var body = JSON.stringify({ version: 1, generated: remStamp(), items: items }, null, 2) + "\n";
+    var done = false;
+    for(var t = 0; t < 3 && !done; t++){
+      var cur = await gh(cfg, "/contents/" + REM_FILE, { allow404: true });
+      if(cur && cur.content){
+        try{
+          var old = JSON.parse(decodeURIComponent(escape(atob(String(cur.content).replace(/\s/g, "")))));
+          if(old && old.version === 1 && fpOf(old.items || []) === fpOf(items)){ done = true; break; }
+        }catch(_){}
+      }
+      try{
+        var b = { message: "Напоминания: " + REM_SRC, content: remB64(body) };
+        if(cur && cur.sha) b.sha = cur.sha;
+        await gh(cfg, "/contents/" + REM_FILE, { method: "PUT", body: b });
+        done = true;
+      }catch(e){ if(e.status !== 409 && e.status !== 422) throw e; }
+    }
+    if(!done) throw new Error("конфликт записи, повторю позже");
+    lsSet(REM_FP_KEY, fp);
+    var n = new Date(); lsSet(REM_STATUS_KEY, formatDateRu(todayLocalISO()) + " " + String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0") + " · записей: " + items.length);
+    remErr = "";
+  }catch(e){
+    remErr = syncErrText(e);
+  }finally{
+    remBusy = false;
+    remRenderStatus();
+    if(remAgain){ remAgain = false; remSchedule(500); }
+  }
+}
+window.addEventListener("online", function(){ remSchedule(1000); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) remSchedule(1500); });
+
 async function init(){
   initServiceCards(); moveChevs();
   await loadData();
@@ -5986,6 +6102,7 @@ function updateToTop(){
 window.addEventListener("scroll", updateToTop, { passive: true });
 
 init();
+remSchedule(2500);
 </script>
 </body>
 </html>
