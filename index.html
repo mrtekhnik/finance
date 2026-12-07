@@ -5059,7 +5059,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-06.31";
+var APP_VERSION = "2026-12-07.32";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5971,6 +5971,78 @@ async function remPush(){
 }
 window.addEventListener("online", function(){ remSchedule(1000); });
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) remSchedule(1500); });
+
+/* ===== Системная «Назад»: закрывает окна и возвращает с экрана, а не выходит из приложения ===== */
+var NAV = { stack: [], ignore: 0, cur: "", silent: false, timer: null };
+var NAV_OV = { addOverlay: "closeAddSheet", goalOverlay: "closeGoalSheet", cbOverlay: "closeCashback", adjOverlay: "closeAdjSheet",
+  transferOverlay: "closeTransferSheet", logOverlay: "closeLogSheet", historyOverlay: "closeHistorySheet", logEditOverlay: "closeLogEdit",
+  histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet", msgOverlay: "closeMsg", conflictOverlay: "closeConflicts" };
+function navActive(){ try{ return !!(navigator.userActivation && navigator.userActivation.isActive); }catch(e){ return false; } }
+function navLive(kind, id){
+  for(var i = NAV.stack.length - 1; i >= 0; i--){ var e = NAV.stack[i]; if(!e.dead && e.kind === kind && (kind === "scr" || e.id === id)) return e; }
+  return null;
+}
+function navPush(kind, id, from){
+  if(NAV.ignore > 0 || !navActive()) return false;
+  NAV.stack.push({ kind: kind, id: id, from: from, dead: false });
+  try{ history.pushState({ navD: NAV.stack.length }, ""); }catch(e){ NAV.stack.pop(); return false; }
+  return true;
+}
+/* убрать «мёртвые» записи сверху одним переходом назад */
+function navPrune(){
+  var k = 0;
+  while(NAV.stack.length && NAV.stack[NAV.stack.length - 1].dead){ NAV.stack.pop(); k++; }
+  if(!k) return;
+  NAV.ignore++;
+  clearTimeout(NAV.timer);
+  NAV.timer = setTimeout(function(){ if(NAV.ignore > 0){ NAV.ignore = 0; navSync(); } }, 800);
+  try{ history.go(-k); }catch(e){ NAV.ignore = 0; }
+}
+function navKill(kind, id){
+  var e = navLive(kind, id); if(!e) return;
+  e.dead = true; navPrune();
+}
+function navOvVisible(id){ var el = document.getElementById(id); return !!el && !el.hidden; }
+function navSync(){
+  if(NAV.ignore > 0) return;
+  Object.keys(NAV_OV).forEach(function(id){
+    var vis = navOvVisible(id), e = navLive("ov", id);
+    if(vis && !e) navPush("ov", id);
+    else if(!vis && e) navKill("ov", id);
+  });
+}
+function navCloseEntry(e){
+  if(e.dead) return;
+  if(e.kind === "ov"){
+    var fn = window[NAV_OV[e.id]];
+    if(typeof fn === "function") fn(); else { var el = document.getElementById(e.id); if(el) el.hidden = true; }
+  } else if(e.kind === "scr"){
+    NAV.silent = true; try{ showScreen(e.from || "home"); }finally{ NAV.silent = false; }
+  }
+}
+window.addEventListener("popstate", function(ev){
+  if(NAV.ignore > 0){ NAV.ignore--; if(!NAV.ignore){ clearTimeout(NAV.timer); navSync(); } return; }
+  var d = (ev.state && ev.state.navD) || 0;
+  NAV.silent = true;
+  try{ while(NAV.stack.length > d){ navCloseEntry(NAV.stack.pop()); } }finally{ NAV.silent = false; }
+  navPrune(); navSync();
+});
+(function(){
+  var raw = showScreen;
+  showScreen = function(name){
+    var prev = NAV.cur, r = raw.apply(this, arguments);
+    NAV.cur = name;
+    if(!NAV.silent && prev && prev !== name){
+      var base = (DATA.settings && DATA.settings.startScreen) || "home", e = navLive("scr");
+      if(name === base){ if(e) navKill("scr"); }
+      else if(!e) navPush("scr", "", prev);
+    }
+    return r;
+  };
+  try{
+    new MutationObserver(function(){ navSync(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }catch(e){}
+})();
 
 async function init(){
   initServiceCards(); moveChevs();
