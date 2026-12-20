@@ -91,7 +91,9 @@
   .hero-grid .hero-cell:first-child{background:var(--primary); border-color:var(--primary);}
   .hero-grid .hero-cell:first-child .lbl, .hero-grid .hero-cell:first-child .val{color:#fff; opacity:1;}
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
-  .hero-cell{background:var(--tile-hero); border:1px solid var(--pline); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
+  .hero-cell{background:var(--surface); border:2px solid var(--pline); border-radius:var(--radius-sm); padding:11px 7px; text-align:center;}
+  .hero-grid .hero-cell:nth-child(2){border-color:var(--gold);}
+  .hero-grid .hero-cell:nth-child(3){border-color:var(--green);}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.9; margin-bottom:4px;}
   .hero-cell .val{font-size:calc(15.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
@@ -122,7 +124,6 @@
   .bar-pct{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--ink-soft); background:var(--bg); padding:1px 6px; border-radius:8px;}
   .bar-breakdown{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:4px;}
   .bar-toggle{cursor:pointer; -webkit-tap-highlight-color:transparent;}
-  .bar-chevron{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-left:3px;}
   .bank-acc-list{margin-top:8px; background:var(--bg); border-radius:10px; padding:4px 10px;}
   .bank-acc-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #C0CAD8; font-size:calc(12.5px * var(--fs,1));}
   .bank-acc-row:last-child{border-bottom:none;}
@@ -220,7 +221,8 @@
   .collapsible{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; margin-bottom:0;}
   .collapsible h2{margin:0;}
   .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(18px * var(--fs,1)); line-height:1; font-weight:700; margin-left:4px;}
-  .bar-chevron,.dep-chev{font-size:calc(15px * var(--fs,1));}
+  .dep-chev{font-size:calc(15px * var(--fs,1));}
+  .bar-chevron{color:var(--ink-soft);}
   .screen > .card.is-open{border-left:5px solid var(--primary) !important;}
   .screen > .card:not(.is-open){border-left:5px solid var(--wline) !important;}
   .card-header-row.collapsible .chev{font-size:calc(26px * var(--fs,1)); margin-left:6px; line-height:1;}
@@ -3549,7 +3551,7 @@ function deleteAccount(id, confirmed){
 /* ===== Секции, журнал счетов, переводы ===== */
 var UI_KEY = "savings-app-ui";
 var uiPrefs = { history: false, risks: false, month: true, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, accCollapsed: {}, adjOp: false };
-try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; } }catch(e){}
+try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; if(typeof _u.rateInfo === "string") uiPrefs.rateInfo = _u.rateInfo; if(_u.rateManual === true) uiPrefs.rateManual = true; if(_u.rateFail && typeof _u.rateFail === "object") uiPrefs.rateFail = _u.rateFail; } }catch(e){}
 
 function pluralRu(n, forms){
   var a = Math.abs(n) % 100, b = a % 10;
@@ -5245,7 +5247,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.43";
+var APP_VERSION = "2026-12-20.44";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
