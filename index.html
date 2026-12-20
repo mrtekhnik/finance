@@ -931,11 +931,15 @@
     </div>
     <div class="calc-summary" id="depCalcSummary"></div>
     <details class="m-more" id="depCmpBox" style="margin-top:12px;"><summary>Сравнить с покупкой валюты</summary>
-      <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:8px 0;">Сумма вклада считается в гривне. Валюта покупается по курсу продажи банка и продаётся по курсу покупки: курсы берутся из раздела «Курсы валют».</p>
+      <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:8px 0;">Валюта покупается по курсу продажи банка и продаётся по курсу покупки: курсы берутся из раздела «Курсы валют». В первом режиме сумма вклада берётся выше (в гривне), во втором вводится сумма в валюте.</p>
+      <div style="margin-bottom:10px;"><label>Что сравниваем</label>
+        <select id="depCmpMode" onchange="renderDepCompare()"><option value="buy">У меня гривна: вклад или купить валюту</option><option value="hold">У меня валюта: вклад в гривне или держать валюту</option></select></div>
       <div class="btn-row">
         <div style="flex:1;"><label>Валюта</label>
           <select id="depCmpCur" onchange="renderDepCompare()"><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
-        <div style="flex:1;"><label>Курс покупки банка в конце срока (по желанию)</label>
+        <div style="flex:1;" id="depCmpAmtBox" hidden><label>Сумма в валюте</label>
+          <input type="number" id="depCmpAmt" inputmode="decimal" placeholder="0" oninput="renderDepCompare()"></div>
+        <div style="flex:1;"><label id="depCmpAssumeLbl">Курс покупки банка в конце срока (по желанию)</label>
           <input type="number" id="depCmpAssume" inputmode="decimal" step="0.01" placeholder="свой прогноз" oninput="renderDepCompare()"></div>
       </div>
       <div class="calc-summary" id="depCmpOut"></div>
@@ -3099,31 +3103,48 @@ function renderDepositCalc(){
    чтобы покрыть и разницу продажи/покупки банка, и доход вклада */
 function renderDepCompare(){
   var out = document.getElementById("depCmpOut"); if(!out) return;
-  var amount = parseFloat(document.getElementById("depCalcAmount").value) || 0;
   var rate = parseFloat(document.getElementById("depCalcRate").value) || 0;
   var months = parseFloat(document.getElementById("depCalcMonths").value) || 0;
   var cap = document.getElementById("depCalcCap").value === "1";
   var taxRate = Number(DATA.depositTaxRate) || 0;
+  var mode = document.getElementById("depCmpMode").value;
   var cur = document.getElementById("depCmpCur").value, rt = (DATA.rates && DATA.rates[cur]) || {};
   var B0 = Number(rt.buy) || 0, S0 = Number(rt.sell) || 0;
-  if(!(amount > 0) || !(months > 0)){ out.innerHTML = '<div class="row"><span>Введите сумму и срок вклада выше</span><span></span></div>'; return; }
-  if(!(B0 > 0) || !(S0 > 0)){ out.innerHTML = '<div class="row"><span>Укажите курсы ' + cur + ' в разделе «Курсы валют»</span><span></span></div>'; return; }
-  var gross = cap ? amount * Math.pow(1 + rate / 100 / 12, months) - amount : amount * (rate / 100) * (months / 12);
-  var total = amount + gross * (1 - taxRate / 100);
-  var g = total / amount - 1;                 // чистый доход вклада за срок
-  var spread = S0 / B0 - 1;                   // потеря на разнице продажи и покупки
-  var need = S0 * total / amount;             // курс покупки, при котором валюта даёт столько же, сколько вклад
-  var up = need / B0 - 1;
+  document.getElementById("depCmpAmtBox").hidden = (mode !== "hold");
+  document.getElementById("depCmpAssumeLbl").textContent = mode === "hold" ? "Курс продажи банка в конце срока (по желанию)" : "Курс покупки банка в конце срока (по желанию)";
+  var msg = function(t){ out.innerHTML = '<div class="row"><span>' + t + '</span><span></span></div>'; };
+  var amount = mode === "hold" ? (parseFloat(document.getElementById("depCmpAmt").value) || 0) : (parseFloat(document.getElementById("depCalcAmount").value) || 0);
+  if(!(amount > 0) || !(months > 0)){ msg(mode === "hold" ? "Введите сумму в валюте и срок вклада" : "Введите сумму и срок вклада выше"); return; }
+  if(!(B0 > 0) || !(S0 > 0)){ msg("Укажите курсы " + cur + " в разделе «Курсы валют»"); return; }
+  var gross1 = cap ? Math.pow(1 + rate / 100 / 12, months) - 1 : rate / 100 * (months / 12);
+  var g = gross1 * (1 - taxRate / 100);       // чистый доход вклада за срок (доля)
   var pc = function(x){ return fmt2(x * 100) + "%"; };
-  var h = '<div class="row"><span>Доход вклада за срок (после налога)</span><span>' + pc(g) + '</span></div>' +
-    '<div class="row"><span>Разница продажи и покупки банка</span><span>' + pc(spread) + '</span></div>' +
-    '<div class="row total"><span>Курс покупки должен вырасти до</span><span>' + fmt2(need) + '</span></div>' +
-    '<div class="row"><span>Рост от текущего ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
-  var as = parseFloat(document.getElementById("depCmpAssume").value) || 0;
-  if(as > 0){
-    var end = amount / S0 * as, diff = end - total;
-    h += '<div class="row"><span>При курсе ' + fmt2(as) + ': валюта даст</span><span>' + fmt(end) + '</span></div>' +
-      '<div class="row"><span>Против вклада</span><span>' + (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff)) + ' (' + (diff >= 0 ? "валюта выгоднее" : "вклад выгоднее") + ')</span></div>';
+  var as = parseFloat(document.getElementById("depCmpAssume").value) || 0, h = "";
+  if(mode === "hold"){
+    var uah = amount * B0, total2 = uah * (1 + g);   // продали валюту по курсу покупки, положили на вклад
+    var spread2 = S0 / B0 - 1, limit = B0 * (1 + g);  // курс продажи в конце срока, при котором выкуп вернёт ту же сумму валюты
+    h = '<div class="row"><span>Продажа ' + fmt(amount) + ' ' + cur + ' по ' + fmt2(B0) + '</span><span>' + fmt(uah) + ' грн</span></div>' +
+      '<div class="row"><span>Доход вклада за срок (после налога)</span><span>' + pc(g) + '</span></div>' +
+      '<div class="row"><span>Разница продажи и покупки банка</span><span>' + pc(spread2) + '</span></div>' +
+      '<div class="row total"><span>Вклад не в убытке, если курс продажи в конце срока не выше</span><span>' + fmt2(limit) + '</span></div>' +
+      '<div class="row"><span>Запас от текущего ' + fmt2(S0) + '</span><span>' + (limit >= S0 ? "+" : "−") + pc(Math.abs(limit / S0 - 1)) + ' (' + (limit >= S0 ? "+" : "−") + fmt2(Math.abs(limit - S0)) + ' грн)</span></div>';
+    if(limit < S0) h += '<div class="row"><span>Даже при неизменном курсе вклад не покроет разницу банка</span><span></span></div>';
+    if(as > 0){
+      var back = total2 / as, d2 = back - amount;
+      h += '<div class="row"><span>При курсе ' + fmt2(as) + ': выкуп даст</span><span>' + fmt(back) + ' ' + cur + '</span></div>' +
+        '<div class="row"><span>Против ' + fmt(amount) + ' ' + cur + ' без обмена</span><span>' + (d2 >= 0 ? "+" : "−") + fmt(Math.abs(d2)) + ' ' + cur + ' (' + (d2 >= 0 ? "вклад выгоднее" : "держать валюту выгоднее") + ')</span></div>';
+    }
+  } else {
+    var total = amount * (1 + g), spread = S0 / B0 - 1, need = S0 * (1 + g), up = need / B0 - 1;
+    h = '<div class="row"><span>Доход вклада за срок (после налога)</span><span>' + pc(g) + '</span></div>' +
+      '<div class="row"><span>Разница продажи и покупки банка</span><span>' + pc(spread) + '</span></div>' +
+      '<div class="row total"><span>Курс покупки должен вырасти до</span><span>' + fmt2(need) + '</span></div>' +
+      '<div class="row"><span>Рост от текущего ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
+    if(as > 0){
+      var end = amount / S0 * as, diff = end - total;
+      h += '<div class="row"><span>При курсе ' + fmt2(as) + ': валюта даст</span><span>' + fmt(end) + '</span></div>' +
+        '<div class="row"><span>Против вклада</span><span>' + (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff)) + ' (' + (diff >= 0 ? "валюта выгоднее" : "вклад выгоднее") + ')</span></div>';
+    }
   }
   out.innerHTML = h;
 }
@@ -5132,7 +5153,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.36";
+var APP_VERSION = "2026-12-20.37";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
