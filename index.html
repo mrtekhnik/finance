@@ -114,6 +114,9 @@
   .split-two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .split-two .box{border-radius:var(--radius-sm); padding:12px; text-align:center;}
   .split-two .box.dep, .split-two .box.nondep{background:var(--bg); border:1px solid var(--pline); border-top:5px solid var(--primary); padding-top:8px;}
+  .split-two .box.dep{border-top-color:#9DB0D2;}
+  :root[data-theme="dark"] .split-two .box.dep{border-top-color:#9DB0D2;}
+  .bx-ico{width:15px; height:15px; flex:0 0 auto;}
   .split-two .lbl{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-bottom:4px; display:flex; align-items:center; justify-content:center; gap:5px;}
   .split-two .val{font-size:calc(14px * var(--fs,1)); font-weight:500;}
   .split-two .box-pct{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--accent-ink); background:var(--chip-bg); padding:1px 6px; border-radius:8px;}
@@ -716,12 +719,12 @@
     <h2>Депозиты</h2>
     <div class="split-two">
       <div class="box dep">
-        <div class="lbl">На депозитах <span class="box-pct" id="depPct">0%</span></div>
+        <div class="lbl"><svg class="bx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Вклады <span class="box-pct" id="depPct">0%</span></div>
         <div class="val" id="depVal">0 грн</div>
         <div class="box-sub" id="depValSub">0 $ · 0 €</div>
       </div>
       <div class="box nondep">
-        <div class="lbl">Не на депозитах <span class="box-pct" id="nonDepPct">0%</span></div>
+        <div class="lbl"><svg class="bx-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8V6a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h13a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V7"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/></svg>Свободно <span class="box-pct" id="nonDepPct">0%</span></div>
         <div class="val" id="nonDepVal">0 грн</div>
         <div class="box-sub" id="nonDepValSub">0 $ · 0 €</div>
         <div class="box-extra-inline" id="nonDepUahRaw">Гривной: 0 грн</div>
@@ -5245,7 +5248,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.51";
+var APP_VERSION = "2026-12-20.52";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
