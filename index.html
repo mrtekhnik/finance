@@ -92,8 +92,8 @@
   .hero-grid .hero-cell:first-child .lbl, .hero-grid .hero-cell:first-child .val{color:#fff; opacity:1;}
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
   .hero-cell{background:var(--bg); border:1px solid var(--pline); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
-  .hero-grid .hero-cell:nth-child(2){background:var(--gold-soft); border-color:var(--gold);}
-  .hero-grid .hero-cell:nth-child(3){background:var(--green-soft); border-color:var(--green);}
+  .hero-grid .hero-cell:nth-child(2){border-top:5px solid var(--gold); padding-top:8px;}
+  .hero-grid .hero-cell:nth-child(3){border-top:5px solid var(--green); padding-top:8px;}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.9; margin-bottom:4px;}
   .hero-cell .val{font-size:calc(15.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
@@ -199,9 +199,8 @@
   .ops-sum .v{font-size:calc(15px * var(--fs,1)); font-weight:500; margin-top:3px;}
   #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
-  .ops-sum .c:nth-child(3){background:var(--primary); border-color:var(--primary);}
-  .ops-sum .c:nth-child(3) .l, .ops-sum .c:nth-child(3) .v{color:#fff !important;}
-  .ops-sum .c:nth-child(3) .v{font-weight:600;}
+  .ops-sum .c:nth-child(3){border-top:5px solid var(--primary); padding-top:7px;}
+  .ops-sum .c:nth-child(3) .v{color:var(--ink) !important; font-weight:600;}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
   .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(14px * var(--fs,1)); color:var(--ink);}
   .seg button.on{background:var(--primary); color:#fff; border-color:var(--accent-ink);}
@@ -5247,7 +5246,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.47";
+var APP_VERSION = "2026-12-20.48";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
