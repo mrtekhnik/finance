@@ -92,6 +92,8 @@
   .hero-grid .hero-cell:first-child .lbl, .hero-grid .hero-cell:first-child .val{color:#fff; opacity:1;}
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
   .hero-cell{background:var(--bg); border:1px solid var(--pline); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
+  .hero-grid .hero-cell:nth-child(2){background:var(--gold-soft); border-color:var(--gold);}
+  .hero-grid .hero-cell:nth-child(3){background:var(--green-soft); border-color:var(--green);}
   .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.9; margin-bottom:4px;}
   .hero-cell .val{font-size:calc(15.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
@@ -192,10 +194,7 @@
   .month-nav .m-caret{font-size:.8em; color:var(--ink-faint);}
   .month-nav .m-title{font-size:calc(15px * var(--fs,1)); font-weight:500;}
   .ops-sum{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px;}
-  .ops-sum .c{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:11px 6px; text-align:center;}
-  .ops-sum .c:nth-child(1){background:var(--green-soft); border-color:transparent;}
-  .ops-sum .c:nth-child(2){background:var(--gold-soft); border-color:transparent;}
-  .ops-sum .c:nth-child(3){background:var(--primary-soft); border-color:transparent;}
+  .ops-sum .c{background:var(--bg); border:1px solid var(--pline); border-radius:var(--radius-sm); padding:11px 6px; text-align:center;}
   .ops-sum .l{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint);}
   .ops-sum .v{font-size:calc(15px * var(--fs,1)); font-weight:500; margin-top:3px;}
   #opsHead .ops-year{margin:0; padding:0;}
@@ -5245,7 +5244,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.45";
+var APP_VERSION = "2026-12-20.46";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
