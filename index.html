@@ -14,7 +14,7 @@
     --chip-bg:rgba(255,255,255,.55); --hair:rgba(0,0,0,.08); --pos-bar:#5FA77A; --toast-bg:#22303F;
     --bg:#F2F4F7;
     --btn-bg:#DADFE6; --btn-bg:color-mix(in srgb, var(--bg) 85%, #3E4E6B);
-    --tile-bg:#E2E7EF; --tile-hero:#D3DBE8;
+    --tile-bg:#E2E7EF; --tile-hero:#D3DBE8; --stripe:#9DB0D2;
     --surface:#FFFFFF;
     --ink:#22303F;
     --ink-soft:#66748A;
@@ -113,9 +113,8 @@
   .bar-fill{background:var(--primary); height:100%; border-radius:6px;}
   .split-two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .split-two .box{border-radius:var(--radius-sm); padding:12px; text-align:center;}
-  .split-two .box.dep, .split-two .box.nondep{background:var(--bg); border:1px solid var(--pline); border-top:5px solid var(--primary); padding-top:8px;}
-  .split-two .box.dep{border-top-color:#9DB0D2;}
-  :root[data-theme="dark"] .split-two .box.dep{border-top-color:#9DB0D2;}
+  .split-two .box.dep, .split-two .box.nondep{background:var(--bg); border:1px solid var(--pline); border-top:5px solid var(--stripe); padding-top:8px;}
+  .split-two .box.nondep{border-top-color:#6F86AD;}
   .bx-ico{width:15px; height:15px; flex:0 0 auto;}
   .split-two .lbl{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-bottom:4px; display:flex; align-items:center; justify-content:center; gap:5px;}
   .split-two .val{font-size:calc(14px * var(--fs,1)); font-weight:500;}
@@ -201,7 +200,7 @@
   .ops-sum .v{font-size:calc(15px * var(--fs,1)); font-weight:500; margin-top:3px;}
   #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
-  .ops-sum .c{border-top:5px solid var(--primary); padding-top:7px;}
+  .ops-sum .c{border-top:5px solid var(--stripe); padding-top:7px;}
   .ops-sum .c:nth-child(3) .v{color:var(--ink) !important; font-weight:600;}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
   .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(14px * var(--fs,1)); color:var(--ink);}
@@ -5248,7 +5247,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.52";
+var APP_VERSION = "2026-12-20.53";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
