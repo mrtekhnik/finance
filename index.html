@@ -1226,6 +1226,7 @@
     <div class="about-row"><span>Последнее восстановление</span><span id="aboutImport">—</span></div>
     <div class="about-row"><span>Синхронизация</span><span id="aboutSync">—</span></div>
     <div class="about-row"><span>Режим</span><span id="aboutMode">—</span></div>
+    <div class="about-copy" id="aboutCopy" style="margin-top:10px;font-size:calc(12px * var(--fs,1));color:var(--ink-soft);">© 2026 Сергей Добычин. Все права защищены.</div>
     <button type="button" class="btn ghost" style="margin-top:12px;" id="checkUpdBtn" onclick="checkForUpdate()">Проверить обновление</button>
     <button type="button" class="btn primary" style="margin-top:8px;" id="openNewBtn" onclick="openAppUrl()" hidden>Открыть новую версию</button>
     <div class="upd-status" id="updStatus"></div>
@@ -3126,7 +3127,7 @@ function renderDepCompare(){
       '<div class="row"><span>Доход вклада после налога</span><span>' + pc(g) + '</span></div>' +
       '<div class="row"><span>Разница курсов банка</span><span>' + pc(spread2) + '</span></div>' +
       '<div class="row total"><span>Курс продажи в конце не выше</span><span>' + fmt2(limit) + '</span></div>' +
-      '<div class="row"><span>Запас от ' + fmt2(S0) + '</span><span>' + (limit >= S0 ? "+" : "−") + pc(Math.abs(limit / S0 - 1)) + ' (' + (limit >= S0 ? "+" : "−") + fmt2(Math.abs(limit - S0)) + ' грн)</span></div>';
+      '<div class="row"><span>Текущий курс ' + fmt2(S0) + '</span><span>' + (limit >= S0 ? "+" : "−") + pc(Math.abs(limit / S0 - 1)) + ' (' + (limit >= S0 ? "+" : "−") + fmt2(Math.abs(limit - S0)) + ' грн)</span></div>';
     if(limit < S0) h += '<div class="row"><span>Вклад не покроет разницу курсов банка</span><span></span></div>';
     if(as > 0){
       var back = total2 / as, d2 = back - amount;
@@ -3138,7 +3139,7 @@ function renderDepCompare(){
     h = '<div class="row"><span>Доход вклада после налога</span><span>' + pc(g) + '</span></div>' +
       '<div class="row"><span>Разница курсов банка</span><span>' + pc(spread) + '</span></div>' +
       '<div class="row total"><span>Нужен курс покупки</span><span>' + fmt2(need) + '</span></div>' +
-      '<div class="row"><span>Рост от ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
+      '<div class="row"><span>Текущий курс ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
     if(as > 0){
       var end = amount / S0 * as, diff = end - total;
       h += '<div class="row"><span>По курсу ' + fmt2(as) + ' валюта даст</span><span>' + fmt(end) + '</span></div>' +
@@ -5152,7 +5153,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.38";
+var APP_VERSION = "2026-12-20.39";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
