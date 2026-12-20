@@ -537,7 +537,8 @@
     flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
     padding:7px 2px; color:var(--ink-faint); font-size:calc(12px * var(--fs,1)); font-family:inherit;
   }
-  .navbar button{border-radius:14px;}
+  .navbar button{border-radius:14px; position:relative;}
+  .nav-warn{position:absolute; top:3px; left:calc(50% + 7px); min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--gold); color:#3A2A00; font-size:11px; font-weight:700; line-height:17px; text-align:center; border:2px solid var(--surface); box-sizing:content-box;}
   .navbar button.active{color:var(--accent-ink); background:var(--primary-soft); font-weight:600;}
   .navbar svg{width:21px; height:21px;}
   .toast{
@@ -1260,6 +1261,7 @@
   <button data-screen="rates" onclick="showScreen('rates')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
     Сервис
+    <span class="nav-warn" id="navRateWarn" hidden>!</span>
   </button>
 </nav>
 
@@ -2959,7 +2961,7 @@ async function fetchRatesFromBank(){
     lsSet(RATE_AUTO_KEY, new Date().toISOString());
     var d = new Date();
     uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    saveUiPrefs();
+    uiPrefs.rateFail = null; saveUiPrefs();
     renderRateNote();
     toast("Курсы обновлены: " + name);
   }catch(e){
@@ -2984,12 +2986,41 @@ function renderCross(){
 ["rateUSDBuy","rateUSDSell","rateEURBuy","rateEURSell"].forEach(function(id){
   document.addEventListener("DOMContentLoaded", function(){ var e = document.getElementById(id); if(e) e.addEventListener("input", renderCross); });
 });
+/* курс устарел: в текущем «окне» автообновление пробовали, но не вышло (или курс старше 36 ч) */
+function rateProblem(){
+  var mode = (DATA.settings && DATA.settings.rateAuto) || "twice";
+  if(mode === "off" || uiPrefs.rateManual) return false;
+  var now = new Date(), st = DATA.settings || {};
+  var ok = Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0, tr = Date.parse(lsGet(RATE_TRY_KEY) || "") || 0;
+  var slot = rateSlotStart(mode, now, st.rateAm, st.ratePm).getTime();
+  if(ok < slot && tr >= slot) return true;
+  if(ok && now.getTime() - ok > 36 * 3600000) return true;
+  return false;
+}
+function rateWhy(e){
+  if(e && e.code === "limit") return "лимит банка";
+  if(e && e.message === "format") return "неожиданный ответ банка";
+  if(e && e.code === "http") return "банк ответил " + String(e.message).replace("http ", "");
+  if(e && e.name === "AbortError") return "банк не ответил за 10 с";
+  return "нет связи или запрос заблокирован";
+}
+function updateRateBadge(){
+  var bad = false;
+  try{ bad = rateProblem(); }catch(e){}
+  var b = document.getElementById("navRateWarn");
+  if(b){ b.hidden = !bad; b.parentElement.title = bad ? "Курс устарел" : ""; }
+  try{ updateSvcSummaries(); }catch(e){}
+}
 function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
   if(!note) return;
-  var t = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
-  if(uiPrefs.rateManual) t += (t ? ". " : "") + "Курс ручной: автообновление на паузе.";
+  var bad = false; try{ bad = rateProblem(); }catch(e){}
+  var t = (bad ? "⚠ " : "") + "Обновлено: " + (uiPrefs.rateInfo || "нет данных");
+  var f = uiPrefs.rateFail;
+  if(bad && f && f.why) t += ". Авто не вышло: " + f.why;
+  if(uiPrefs.rateManual) t += ". Автообновление на паузе";
   note.textContent = t;
+  updateRateBadge();
 }
 
 function setRateTime(){
@@ -4413,7 +4444,7 @@ function updateSvcSummaries(){
   try{
     var r = DATA.rates || {};
     var f = function(v){ return (Math.round(Number(v) * 100) / 100).toString().replace(".", ","); };
-    if(r.USD && r.EUR) set("rates", "$ " + f(r.USD.buy) + " · € " + f(r.EUR.buy));
+    if(r.USD && r.EUR) set("rates", (rateProblem() ? "⚠ " : "") + "$ " + f(r.USD.buy) + " · € " + f(r.EUR.buy));
     set("banks", DATA.banks.length + " " + pluralRu(DATA.banks.length, ["банк", "банка", "банков"]));
     set("cashback", DATA.cbCats.length + " " + pluralRu(DATA.cbCats.length, ["категория", "категории", "категорий"]));
     set("cats", DATA.opCats.exp.length + " расх. · " + DATA.opCats.inc.length + " дох.");
@@ -5209,7 +5240,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.41";
+var APP_VERSION = "2026-12-20.42";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -6305,11 +6336,13 @@ async function rateAutoRun(){
     var r = await loadBankRates();
     DATA.rates = { USD: { buy: r.USD.buy, sell: r.USD.sell }, EUR: { buy: r.EUR.buy, sell: r.EUR.sell } };
     lsSet(RATE_AUTO_KEY, new Date().toISOString());
-    uiPrefs.rateInfo = "Monobank · " + rateStamp() + " (авто)"; uiPrefs.rateManual = false; saveUiPrefs();
+    uiPrefs.rateInfo = "Monobank · " + rateStamp() + " (авто)"; uiPrefs.rateManual = false; uiPrefs.rateFail = null; saveUiPrefs();
     saveData();
     try{ renderHome(); renderCalc(); renderRates(); renderCross(); renderRateNote(); renderDepCompare(); }catch(e){}
   }catch(e){
-    /* без сети или банк не ответил — остаётся прежний курс, без сообщений */
+    /* остаётся прежний курс; причина — под кнопкой «Обновить из Monobank», значок на «Сервисе» */
+    uiPrefs.rateFail = { ts: new Date().toISOString(), why: rateWhy(e) }; saveUiPrefs();
+    try{ renderRateNote(); }catch(e2){}
   }finally{ rateAutoBusy = false; }
 }
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(rateAutoRun, 800); });
@@ -6321,6 +6354,7 @@ async function init(){
   loadSyncState();
   syncFillForm();
   applySettings();
+  updateRateBadge();
   processRecurring();
   initUpdates();
   syncMarkDirty();
