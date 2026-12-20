@@ -13,6 +13,7 @@
     --danger-bg:#FBE9E7; --risk-warn-bg:#FFF8E6; --risk-warn-bd:#EBD28A; --risk-dang-bg:#FDEFEC; --risk-dang-bd:#E8B4AA;
     --chip-bg:rgba(255,255,255,.55); --hair:rgba(0,0,0,.08); --pos-bar:#5FA77A; --toast-bg:#22303F;
     --bg:#F2F4F7;
+    --btn-bg:#DADFE6; --btn-bg:color-mix(in srgb, var(--bg) 85%, #3E4E6B);
     --surface:#FFFFFF;
     --ink:#22303F;
     --ink-soft:#66748A;
@@ -34,6 +35,7 @@
     --border:#2B3442; --accent-ink:#A9BEE8; --warn-ink:#E8C468; --danger-ink:#F0958A; --pos-ink:#7FCB9C; --pos-ink2:#7FCB9C;
     --danger-bg:#3C2421; --risk-warn-bg:#352E1C; --risk-warn-bd:#6B5A2A; --risk-dang-bg:#3A2320; --risk-dang-bd:#7A3B33;
     --chip-bg:rgba(255,255,255,.1); --hair:rgba(255,255,255,.12); --toast-bg:#2B3442;
+    --btn-bg:#29323F; --btn-bg:color-mix(in srgb, var(--bg) 80%, #8FA6D0);
   }
   *{box-sizing:border-box;}
   [hidden]{display:none !important;}
@@ -72,15 +74,15 @@
   .acc-group .group-header .bank-dot{background:var(--pline) !important;}
   .acc-group.open .group-header .bank-dot{background:var(--gc) !important;}
   .acc-group.cash:not(.open) .group-header .bank-dot{background:#9CCBB0 !important;}
-  #opsHead .month-nav button{background:var(--bg); border:1px solid var(--pline);}
+  #opsHead .month-nav button{background:var(--btn-bg); color:var(--ink); border:1px solid var(--pline);}
   #opsHead .month-nav{gap:4px;}
-  #opsHead .month-nav .m-pick{background:var(--bg); border:1px solid var(--pline); border-radius:18px; padding:7px 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav .m-pick{background:var(--btn-bg); border:1px solid var(--pline); border-radius:18px; padding:7px 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-title{font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav button{width:34px; height:34px;}
   #opsHead .month-nav button.m-pill{width:auto; height:30px; padding:0 6px; font-size:calc(11px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-pick{overflow:hidden; text-overflow:ellipsis;}
   #opsHead .month-nav .m-pick .m-caret{display:none;}
-  #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary);}
+  #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary); color:#fff;}
   body{font-variant-numeric:tabular-nums;}
   .card h2{font-size:calc(var(--h2,13.5px) * var(--fs,1)); font-weight:600; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px;}
   .hero-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px;}
@@ -179,7 +181,7 @@
   .m-legend b{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px;}
 
   .month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-  .month-nav button{width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--surface); font-size:calc(18px * var(--fs,1)); color:var(--accent-ink);}
+  .month-nav button{width:40px; height:40px; border-radius:50%; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(18px * var(--fs,1)); color:var(--ink);}
   .month-nav{gap:6px;}
   .month-nav button{width:36px; height:36px; flex:0 0 auto;}
   .month-nav button.m-pill{width:auto; height:30px; border-radius:15px; padding:0 9px; font-size:calc(12px * var(--fs,1)); white-space:nowrap;}
@@ -198,10 +200,10 @@
   #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
-  .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--border); background:var(--bg); font-size:calc(14px * var(--fs,1)); color:var(--ink-soft);}
+  .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(14px * var(--fs,1)); color:var(--ink);}
   .seg button.on{background:var(--primary); color:#fff; border-color:var(--accent-ink);}
   .cat-tiles{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0;}
-  .cat-tile{padding:8px 12px; border-radius:18px; border:1px solid var(--border); background:var(--bg); font-size:calc(13px * var(--fs,1)); color:var(--ink);}
+  .cat-tile{padding:8px 12px; border-radius:18px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(13px * var(--fs,1)); color:var(--ink);}
   .cat-tile.on{background:var(--primary); color:#fff; border-color:var(--accent-ink);}
   .op-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);}
   .op-row:last-child{border-bottom:none;}
@@ -248,7 +250,8 @@
   .acc-actions{display:flex; gap:10px; margin-bottom:12px;}
   #accTools .search-wrap{margin-bottom:12px;} #accTools .sort-bar{margin-bottom:0;}
   #accTools .sort-bar{padding:0;} #accTools .sort-bar select{flex:1 1 auto; min-width:0; width:auto; max-width:100%;}
-  .acc-actions .btn, .search-wrap input{background:var(--surface); border:1px solid var(--border);}
+  .acc-actions .btn{background:var(--btn-bg); border:1px solid var(--pline);}
+  .search-wrap input{background:var(--surface); border:1px solid var(--border);}
   .sort-bar{margin-bottom:14px;}
   .acc-actions .btn{flex:1; padding:9px 10px; font-size:calc(13px * var(--fs,1));}
   .hint-line{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:-4px;}
@@ -315,7 +318,7 @@
   .calc-row label{display:block; margin-bottom:6px;}
   .calc-swap{text-align:center; font-size:calc(15px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 -2px;}
   .calc-rate-info{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-top:10px; text-align:center;}
-  .seg-toggle{display:flex; background:var(--bg); border-radius:var(--radius-sm); padding:3px; gap:3px; margin-top:12px;}
+  .seg-toggle{display:flex; background:var(--btn-bg); border-radius:var(--radius-sm); padding:3px; gap:3px; margin-top:12px;}
   .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
   .seg-btn.active{background:var(--surface); color:var(--accent-ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1);}
   .rate-group{margin-bottom:8px;}
@@ -464,8 +467,8 @@
   .lock-box input{text-align:center; font-size:calc(18px * var(--fs,1)); letter-spacing:3px;}
   .lock-error{color:var(--danger-ink); font-size:calc(13px * var(--fs,1)); margin-top:10px;}
   .icon-btn{
-    width:40px; height:40px; border-radius:50%; border:none; background:var(--bg);
-    color:var(--ink-soft); font-size:calc(15px * var(--fs,1)); display:flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--pline); background:var(--btn-bg);
+    color:var(--ink); font-size:calc(15px * var(--fs,1)); display:flex; align-items:center; justify-content:center;
   }
   .icon-btn:active{background:var(--border);}
   form.sheet{display:flex; flex-direction:column; gap:12px;}
@@ -481,7 +484,7 @@
     display:block; width:100%; text-align:center;
   }
   .btn.primary{background:var(--primary); color:#fff;}
-  .btn.ghost{background:var(--bg); color:var(--ink-soft); border:1px solid var(--border);}
+  .btn.ghost{background:var(--btn-bg); color:var(--ink); border:1px solid var(--pline);}
   .btn.danger{background:var(--danger-bg); color:var(--danger-ink);}
   .btn:active{opacity:.85;}
   .btn-row{display:flex; gap:8px;}
@@ -1262,7 +1265,7 @@
 
 <div class="overlay" id="addOverlay" hidden>
   <div class="sheet-panel">
-    <h3 id="addSheetTitle">Новый счёт</h3>
+    <h3><span id="addSheetTitle">Новый счёт</span></h3>
     <form class="sheet" id="addForm" onsubmit="return submitAccount(event)">
       <div>
         <label>Банк</label>
@@ -1287,7 +1290,7 @@
         </select>
       </div>
       <div>
-        <label>Название счёта (необязательно)</label>
+        <label>Название</label>
         <input type="text" id="fName" placeholder="Напр. Чёрная карта">
       </div>
       <div>
@@ -1329,7 +1332,7 @@
               onfocus="this.scrollIntoView({block:'center', behavior:'smooth'})">
             <button type="button" class="btn ghost" style="flex:0 0 auto; width:auto; padding:9px 13px;" onclick="addTopUpToForm()">+</button>
           </div>
-          <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 0;">Добавление пополнения увеличивает сумму счёта выше и учитывается в расчёте дохода по месяцам.</p>
+          <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 0;" hidden>Пополнение увеличивает сумму счёта и входит в расчёт дохода по месяцам.</p>
         </div>
       </div>
       <button type="button" class="btn danger" id="addDeleteBtn" onclick="deleteAccountFromSheet()" hidden>Удалить счёт</button>
@@ -1346,7 +1349,7 @@
     <h3 id="goalSheetTitle">Новая цель</h3>
     <form class="sheet" id="goalForm" onsubmit="return submitGoal(event)">
       <div>
-        <label>Название (необязательно)</label>
+        <label>Название</label>
         <input type="text" id="gName" placeholder="Напр. Подушка безопасности">
       </div>
       <div>
@@ -1386,9 +1389,9 @@
     <h3 id="cbTitle">Позиция кешбека</h3>
     <form class="sheet" onsubmit="return submitCashback(event)">
       <div><label>Банк</label><select id="cbBank"></select></div>
-      <div><label>Категория кешбека</label><select id="cbName"></select><div class="hint-line" id="cbNoCats" hidden>Сначала добавьте категории кешбека в карточке.</div></div>
+      <div><label>Категория кешбека</label><select id="cbName"></select><div class="hint-line" id="cbNoCats" hidden>Нет категорий — добавьте в кешбеке.</div></div>
       <div><label>Процент, %</label><input type="number" id="cbPct" step="0.05" min="0" max="100" inputmode="decimal" placeholder="0" required></div>
-      <div><label>Примечание (необязательно)</label><input type="text" id="cbNote" placeholder="Напр. лимит 3000 грн, до 30.11" maxlength="80"></div>
+      <div><label>Примечание</label><input type="text" id="cbNote" placeholder="Напр. лимит 3000 грн, до 30.11" maxlength="80"></div>
       <div class="btn-row sheet-footer">
         <button type="button" class="btn ghost" onclick="closeCashback()">Отмена</button>
         <button type="submit" class="btn primary">Сохранить</button>
@@ -1412,7 +1415,7 @@
       </div>
       <div class="hint-line" id="adjResult"></div>
       <div id="adjOpBox" hidden>
-        <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="adjOp" style="width:22px;height:22px;" onchange="onAdjOp()"> <span id="adjOpText">Записать как доход в Операции</span></label>
+        <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="adjOp" style="width:22px;height:22px;" onchange="onAdjOp()"> <span id="adjOpText">В Операции как доход</span></label>
         <div id="adjOpCatWrap" hidden style="margin-top:8px;"><label>Категория</label><select id="adjOpCat"></select></div>
       </div>
       <div class="btn-row sheet-footer">
@@ -1425,7 +1428,7 @@
 
 <div class="overlay" id="transferOverlay" hidden>
   <div class="sheet-panel">
-    <h3>Перевод между своими счетами</h3>
+    <h3>Перевод</h3>
     <form class="sheet" onsubmit="return submitTransfer(event)">
       <div>
         <label>Откуда</label>
@@ -1457,7 +1460,7 @@
         <input type="date" id="tDate">
       </div>
       <div>
-        <label>Комментарий (необязательно)</label>
+        <label>Комментарий</label>
         <input type="text" id="tComment" placeholder="Напр. обмен в банке">
       </div>
       <div class="btn-row sheet-footer">
@@ -1485,7 +1488,7 @@
 
 <div class="overlay" id="historyOverlay" hidden>
   <div class="sheet-panel">
-    <h3>История капитала — все записи</h3>
+    <h3>История капитала</h3>
     <div id="historyFullList"></div>
     <div class="sheet-footer"><button type="button" class="btn ghost" onclick="closeHistorySheet()">Закрыть</button></div>
   </div>
@@ -1503,14 +1506,14 @@
           <label id="leInLabel">Зачислено</label>
           <input type="number" id="leIn" step="0.01" inputmode="decimal">
         </div>
-        <div class="hint-line" style="margin-top:8px;">При сохранении суммы на обоих счетах будут пересчитаны.</div>
+        <div class="hint-line" style="margin-top:8px;">Суммы на обоих счетах пересчитаются.</div>
       </div>
       <div>
         <label>Дата</label>
         <input type="date" id="leDate">
       </div>
       <div>
-        <label>Комментарий / заметка</label>
+        <label>Комментарий</label>
         <input type="text" id="leComment" placeholder="Необязательно">
       </div>
       <div class="btn-row sheet-footer">
@@ -1544,7 +1547,7 @@
 
 <div class="overlay" id="recOverlay" hidden>
   <div class="sheet-panel">
-    <h3 id="recTitle">Регулярная операция</h3>
+    <h3><span id="recTitle">Регулярная операция</span></h3>
     <form class="sheet" onsubmit="return saveRec(event)">
       <div class="seg" style="margin-bottom:0;">
         <button type="button" id="recTypeExp" class="on" onclick="setRecType('exp')">Расход</button>
@@ -1558,10 +1561,12 @@
         <div style="flex:1;"><label>Первая дата</label><input type="date" id="recStart" required></div>
       </div>
       <div><label>Комментарий</label><input type="text" id="recComment" placeholder="Напр. интернет"></div>
-      <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="recAuto" style="width:22px;height:22px;"> Вносить автоматически (иначе — напомнить и спросить)</label>
+      <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="recAuto" style="width:22px;height:22px;"> Вносить автоматически</label>
+      <p class="card-info" hidden style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0;">Если выключено — приложение напомнит и спросит.</p>
       <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="recActive" checked style="width:22px;height:22px;"> Включено</label>
       <div id="recManualRow" hidden>
-        <label>Внести вручную за дату (например, если удалили из истории)</label>
+        <label>Внести за дату</label>
+      <p class="card-info" hidden style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 6px;">Например, если операцию удалили из истории.</p>
         <div class="btn-row"><input type="date" id="recManualDate" style="flex:1.3; min-width:0;"><button type="button" class="btn ghost" onclick="recManualAdd()">Внести</button></div>
       </div>
       <div class="btn-row sheet-footer">
@@ -1588,7 +1593,7 @@
     <h2>Введите пароль</h2>
     <input type="text" class="secret" id="lockInput" name="app-pin" inputmode="numeric" autocomplete="off" placeholder="Пароль" data-lpignore="true" data-1p-ignore>
     <button class="btn primary" onclick="tryUnlock()" style="margin-top:12px;">Войти</button>
-    <button class="btn ghost" id="lockBioBtn" onclick="bioUnlock()" style="margin-top:8px;" hidden>👆 Войти по биометрии</button>
+    <button class="btn ghost" id="lockBioBtn" onclick="bioUnlock()" style="margin-top:8px;" hidden>👆 По биометрии</button>
     <div id="lockError" class="lock-error" hidden>Неверный пароль</div>
   </div>
 </div>
@@ -2175,7 +2180,7 @@ function renderOpenDeposits(){
     var projHtml = "";
     var proj = computeDepositProjection(a);
     if(proj.error === "no-dates"){
-      projHtml = '<div class="dep-proj-hint">Укажите даты открытия и окончания для расчёта дохода</div>';
+      projHtml = '<div class="dep-proj-hint">Укажите даты депозита</div>';
     } else if(proj.error === "no-rate"){
       projHtml = '<div class="dep-proj-hint">Укажите ставку для расчёта дохода</div>';
     } else if(!proj.error){
@@ -2288,7 +2293,7 @@ function getPeriodFilteredHistory(){
 function renderHistoryChart(data){
   var container = document.getElementById("historyChartWrap");
   if(data.length < 2){
-    container.innerHTML = '<div style="font-size:calc(12.5px * var(--fs,1));color:var(--ink-faint);padding:2px 0 4px;">График появится, когда наберётся хотя бы 2 месяца истории.</div>';
+    container.innerHTML = '<div style="font-size:calc(12.5px * var(--fs,1));color:var(--ink-faint);padding:2px 0 4px;">Нужно минимум 2 месяца истории</div>';
     return;
   }
   var W = 320, H = 110, padX = 8, padY = 14;
@@ -2960,7 +2965,7 @@ async function fetchRatesFromBank(){
   }catch(e){
     var why = e && e.code === "limit" ? name + " разрешает запрос не чаще раза в 5 минут — подождите и повторите."
       : (e && e.message === "format" ? "Банк вернул неожиданные данные. Введите курс вручную."
-      : "Не удалось получить курс: нет интернета или банк не разрешил запрос из приложения. Введите курс вручную.");
+      : "Курс не получен. Введите вручную.");
     note.textContent = why;
   }
   btn.disabled = false; btn.textContent = old;
@@ -2983,7 +2988,7 @@ function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
   if(!note) return;
   var t = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
-  if(uiPrefs.rateManual) t += (t ? ". " : "") + "Курс введён вручную, автообновление на паузе до нажатия «Обновить из Monobank».";
+  if(uiPrefs.rateManual) t += (t ? ". " : "") + "Курс ручной: автообновление на паузе.";
   note.textContent = t;
 }
 
@@ -3246,7 +3251,7 @@ async function onBioToggleChanged(checked){
     toast("Вход по биометрии включён");
   }catch(e){
     toggle.checked = false;
-    toast("Не удалось включить биометрию. Проверьте, что в телефоне настроен отпечаток или блокировка экрана");
+    toast("Биометрия не включена. Нужен отпечаток или блокировка экрана.");
   }
 }
 function lockFinish(){
@@ -3661,7 +3666,7 @@ function renderLogList(){
     return true;
   });
   if(items.length === 0){
-    wrap.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);padding:8px 0;">Записей пока нет. Здесь появятся переводы, новые и удалённые счета, ручные правки.</div>';
+    wrap.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);padding:8px 0;">Записей пока нет</div>';
     return;
   }
   wrap.innerHTML = items.slice(0, 300).map(buildLogItemHtml).join("");
@@ -3739,7 +3744,7 @@ function setAdjMode(sign){
   var a = DATA.accounts.find(function(x){ return x.id === adjAccId; });
   var box = document.getElementById("adjOpBox");
   box.hidden = !(a && a.currency === "UAH");   /* операции ведутся в гривнах */
-  document.getElementById("adjOpText").textContent = sign > 0 ? "Записать как доход в Операции" : "Записать как расход в Операции";
+  document.getElementById("adjOpText").textContent = sign > 0 ? "В Операции как доход" : "В Операции как расход";
   fillAdjCats();
   renderAdjust();
 }
@@ -4229,7 +4234,7 @@ function renderMonthInsights(key, t){
   }
   if(exps.length < 2){
     if(t.exp > 0 || exps.length) rows.push(["Подушка безопасности", "мало данных"]);
-    if(t.exp > 0 || exps.length) notes.push("Подушка считается по расходам за полные предыдущие месяцы — нужно минимум два.");
+    if(t.exp > 0 || exps.length) notes.push("Подушка: нужно минимум два полных месяца расходов.");
   } else {
     var avg = exps.reduce(function(a,b){ return a + b; }, 0) / exps.length;
     var months = avail / avg;
@@ -4431,7 +4436,7 @@ function initInfoButtons(){
     while(node && !head){
       var sb = node.previousElementSibling;
       while(sb){
-        if(sb.matches("h2,.set-title")){ head = sb; break; }
+        if(sb.matches("h2,h3,.set-title")){ head = sb; break; }
         var inner = sb.matches(".card-header-row") ? sb.querySelector("h2") : null;
         if(inner){ head = inner; break; }
         sb = sb.previousElementSibling;
@@ -4962,7 +4967,7 @@ function renderRecurring(){
   }).join("");
   var list = document.getElementById("recList");
   if(!DATA.recurring.length){
-    list.innerHTML = '<div style="font-size:13px;color:var(--ink-faint);">Нет регулярных операций. Добавьте, например, интернет, аренду или подписки — приложение само внесёт их или напомнит.</div>';
+    list.innerHTML = '<div style="font-size:13px;color:var(--ink-faint);">Регулярных операций нет</div>';
     return;
   }
   list.innerHTML = DATA.recurring.map(function(r){
@@ -5180,17 +5185,17 @@ async function checkForUpdate(){
         showUpdateBanner(swReg.waiting || swReg.installing);
         setUpdStatus("Найдена новая версия " + latest + ". Нажмите «Обновить» внизу экрана.");
       } else if(hasNew){
-        setUpdStatus("Версия " + latest + " уже загружается. Через несколько секунд внизу появится кнопка «Обновить».");
+        setUpdStatus("Версия " + latest + " загружается. Скоро внизу появится «Обновить».");
       } else {
         setUpdStatus("У вас последняя версия (" + APP_VERSION + ").");
       }
     } else {
       if(!APP_URL){
-        setUpdStatus("Приложение открыто из файла. Автообновление работает, когда оно открыто по ссылке из интернета — адрес для этого ещё не задан.");
+        setUpdStatus("Открыто из файла: автообновление работает только по ссылке.");
       } else {
         var v = await fetchLatestVersion(APP_URL);
         if(cmpVersion(v, APP_VERSION) > 0){
-          setUpdStatus("Доступна версия " + v + ". Она открывается по ссылке и обновляется сама. Перенесите данные: «Скачать копию» здесь, затем «Восстановить» в новой версии.");
+          setUpdStatus("Доступна версия " + v + ". Откройте по ссылке. Данные: «Скачать копию» здесь, «Восстановить» там.");
           openBtn.hidden = false;
         } else {
           setUpdStatus("У вас последняя версия (" + APP_VERSION + "). Её же можно открывать по ссылке — там обновления приходят сами.");
@@ -5204,7 +5209,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.40";
+var APP_VERSION = "2026-12-20.41";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5363,7 +5368,7 @@ function renderBackupReminder(){
   if(!lastStr){
     el.hidden = false;
     el.onclick = exportFile; el.style.cursor = "pointer";
-    el.textContent = "Вы ещё ни разу не скачивали резервную копию — на всякий случай сделайте её сейчас.";
+    el.textContent = "Копию ещё не делали. Сделайте сейчас.";
     return;
   }
   var last = new Date(lastStr + "T00:00:00");
@@ -5469,7 +5474,7 @@ function importBackup(ev){
         return;
       }
       var hasCurrentData = DATA.accounts.length > 0 || DATA.goals.length > 0 || DATA.history.length > 0 || DATA.ops.length > 0 || DATA.recurring.length > 0;
-      var ok = confirm((parsed.__syncInfo || "") + "Заменить текущие данные данными из файла? (настройки внешнего вида останутся)" +
+      var ok = confirm((parsed.__syncInfo || "") + "Заменить данные данными из файла? Оформление останется." +
         (hasCurrentData ? "\nПеред заменой будет скачана копия текущих данных." : ""));
       if(!ok) return;
 
@@ -5559,10 +5564,10 @@ async function gh(cfg, path, opt){
 }
 function syncErrText(e){
   if(e && e.code === "empty") return "Репозиторий пустой. Создайте его с галочкой «Add a README file».";
-  if(e && e.code === "corrupt") return "Данные в репозитории повреждены или от другой версии. Синхронизация остановлена.";
-  if(e && e.status === 401) return "GitHub не принял токен: проверьте его или выпустите новый (возможно, истёк срок действия).";
-  if(e && e.status === 403) return "У токена нет прав на запись. При создании токена нужно право Contents: Read and write.";
-  if(e && e.status === 404) return "Репозиторий не найден. Проверьте имя (вид: имя/репозиторий) и что токен выдан именно для этого репозитория.";
+  if(e && e.code === "corrupt") return "Данные в репозитории повреждены. Синхронизация остановлена.";
+  if(e && e.status === 401) return "Токен не принят: проверьте или выпустите новый.";
+  if(e && e.status === 403) return "У токена нет права записи (Contents: Read and write).";
+  if(e && e.status === 404) return "Репозиторий не найден. Проверьте имя и токен.";
   if(e instanceof TypeError) return "Нет связи с GitHub. Проверьте интернет.";
   return "Ошибка: " + ((e && (e.msg || e.message)) || e);
 }
@@ -5969,12 +5974,12 @@ function renderConflicts(){
     if(p.kind === "dup"){
       var left = (p.matches || []).map(function(mk, i){ return box("Уже у вас", p.matchD && p.matchD[i], 0, mk); }).join("");
       return '<div class="cf-card"><div class="cf-h">Возможный дубль</div><div class="cf-cols">' + left + box("Пришла с другого устройства", p.r.d, p.r.m) + '</div>' +
-        '<div class="cf-note">Пока вы не решите, пришедшая запись не добавляется и в итогах не учитывается.</div>' +
+        '<div class="cf-note">Пока не решите, запись не добавляется.</div>' +
         '<div class="btn-row"><button class="btn ghost" onclick="resolvePending(\'' + p.id + '\',\'same\')">Это одна запись — оставить одну</button>' +
         '<button class="btn primary" onclick="resolvePending(\'' + p.id + '\',\'diff\')">Это разные — оставить обе</button></div></div>';
     }
     return '<div class="cf-card"><div class="cf-h">Запись изменена на двух устройствах</div><div class="cf-cols">' + box("На этом устройстве", p.l.d, p.l.m) + box("В репозитории", p.r.d, p.r.m) + '</div>' +
-      '<div class="cf-note">Пока вы не решите, в итогах учитывается версия с этого устройства.</div>' +
+      '<div class="cf-note">Пока не решите, считается версия с этого устройства.</div>' +
       '<div class="btn-row"><button class="btn primary" onclick="resolvePending(\'' + p.id + '\',\'local\')">Оставить эту</button>' +
       '<button class="btn ghost" onclick="resolvePending(\'' + p.id + '\',\'remote\')">Оставить ту</button></div></div>';
   }).join("");
@@ -6049,7 +6054,7 @@ async function syncSave(){
   st.textContent = "Проверка…";
   try{
     var info = await gh({ repo: repo, token: token }, "");
-    if(!info.private){ st.textContent = "Репозиторий публичный — ваши финансы были бы видны всем. Нужен приватный репозиторий. Настройка не сохранена."; return; }
+    if(!info.private){ st.textContent = "Репозиторий публичный — нужен приватный. Не сохранено."; return; }
     var ref = await gh({ repo: repo, token: token }, "/git/ref/heads/main", { allow404: true });
     if(!ref){ st.textContent = "Репозиторий пустой. Создайте его с галочкой «Add a README file»."; return; }
     setSyncCfg({ repo: repo, token: token });
