@@ -1117,8 +1117,10 @@
     <div class="set-row"><span>Об обновлении копии, дней</span><input type="number" id="setBackupDays" inputmode="numeric" min="7" max="365" onchange="setReminder('backupDays', this.value, 7, 365)"></div>
     <div class="set-row"><span>Автообновление курса<br><span style="font-size:12px; color:var(--ink-faint);">Monobank, когда приложение открыто</span></span>
       <select id="setRateAuto" onchange="setSetting('rateAuto', this.value)">
-        <option value="twice">2 раза в сутки (утро и вечер)</option><option value="daily">Раз в сутки (вечером)</option><option value="open">При каждом открытии</option><option value="off">Выключено</option>
+        <option value="twice">2 раза в сутки</option><option value="daily">Раз в сутки</option><option value="open">При открытии</option><option value="off">Выключено</option>
       </select></div>
+    <div class="set-row" id="rateTimes"><span>Время обновления<br><span style="font-size:12px; color:var(--ink-faint);">утро и вечер, приложение должно быть открыто</span></span>
+      <span style="display:flex; gap:6px; align-items:center;"><select id="setRateAm" aria-label="Утро" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><select id="setRatePm" aria-label="Вечер" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></span></div>
     <div class="set-row"><span>Присылать в Telegram-бот<br><span style="font-size:12px; color:var(--ink-faint);">нужна настроенная синхронизация с GitHub</span></span>
       <input type="checkbox" id="setTgOn" style="width:22px;height:22px;" onchange="setSetting('tgOn', this.checked)"></div>
     <div id="tgKinds">
@@ -2972,6 +2974,13 @@ function renderRateNote(){
   note.textContent = t;
 }
 
+function setRateTime(){
+  var am = parseInt(document.getElementById("setRateAm").value, 10), pm = parseInt(document.getElementById("setRatePm").value, 10);
+  if(DATA.settings.rateAuto === "daily"){ if(pm <= (DATA.settings.rateAm || 8)) am = Math.max(0, pm - 1); else am = DATA.settings.rateAm || 8; }
+  if(!(am < pm)){ toast("Утро должно быть раньше вечера"); renderSettingsForm(); return; }
+  DATA.settings.rateAm = am; DATA.settings.ratePm = pm;
+  saveData(); renderSettingsForm();
+}
 function rateStamp(){
   var d = new Date(), z = function(n){ return String(n).padStart(2, "0"); };
   return z(d.getDate()) + "." + z(d.getMonth() + 1) + " в " + z(d.getHours()) + ":" + z(d.getMinutes());
@@ -4561,7 +4570,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", rateAm: 8, ratePm: 17, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4575,6 +4584,8 @@ function normalizeSettings(x){
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
   if(["off","daily","twice","open"].indexOf(x.rateAuto) !== -1) d.rateAuto = x.rateAuto;
+  var am = parseInt(x.rateAm, 10), pm = parseInt(x.ratePm, 10);
+  if(am >= 0 && am <= 23 && pm >= 0 && pm <= 23 && am < pm){ d.rateAm = am; d.ratePm = pm; }
   ["tgOn","tgDep","tgRec","tgBackup","tgStale"].forEach(function(k){ d[k] = x[k] !== false; });
   if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
   if(["normal","l1","high","l3","max"].indexOf(x.winContrast) !== -1) d.winContrast = x.winContrast;
@@ -4643,7 +4654,8 @@ function applyHomeLayout(){
 function renderSettingsForm(){
   var st = DATA.settings;
   var set = function(id, v){ var el = document.getElementById(id); if(el) el.value = v; };
-  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setRateAuto", st.rateAuto || "twice"); set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
+  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setRateAuto", st.rateAuto || "twice"); set("setRateAm", st.rateAm == null ? 8 : st.rateAm); set("setRatePm", st.ratePm == null ? 17 : st.ratePm);
+  var rt = document.getElementById("rateTimes"); if(rt){ rt.style.display = (st.rateAuto === "off" || st.rateAuto === "open") ? "none" : ""; var am = document.getElementById("setRateAm"); if(am) am.style.display = st.rateAuto === "daily" ? "none" : ""; } set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
   [["setTgOn","tgOn"],["setTgDep","tgDep"],["setTgRec","tgRec"],["setTgBackup","tgBackup"],["setTgStale","tgStale"]].forEach(function(c){ var e = document.getElementById(c[0]); if(e) e.checked = st[c[1]] !== false; });
@@ -5075,7 +5087,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.34";
+var APP_VERSION = "2026-12-20.35";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -6139,18 +6151,16 @@ window.addEventListener("popstate", function(ev){
 /* ===== Автообновление курса Monobank (пока приложение открыто) ===== */
 var RATE_AUTO_KEY = "savings-app-rate-auto-ts", RATE_TRY_KEY = "savings-app-rate-auto-try", rateAutoBusy = false;
 /* начало текущего «окна» обновления: после этого момента курс должен быть свежим */
-function rateSlotStart(mode, now){
-  var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var yest = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
-  var h = now.getHours();
+function rateSlotStart(mode, now, am, pm){
+  am = am == null ? 8 : am; pm = pm == null ? 17 : pm;
+  var Y = now.getFullYear(), M = now.getMonth(), D = now.getDate(), h = now.getHours();
   if(mode === "twice"){
-    if(h >= 17) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17);
-    if(h >= 8) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8);
-    return new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 17);
+    if(h >= pm) return new Date(Y, M, D, pm);
+    if(h >= am) return new Date(Y, M, D, am);
+    return new Date(Y, M, D - 1, pm);
   }
   if(mode === "daily"){
-    if(h >= 17) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17);
-    return new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 17);
+    return h >= pm ? new Date(Y, M, D, pm) : new Date(Y, M, D - 1, pm);
   }
   return new Date(now.getTime() - 5 * 60000); // «при каждом открытии»: не чаще раза в 5 минут
 }
@@ -6160,7 +6170,8 @@ function rateAutoDue(now){
   var last = Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0, tr = Date.parse(lsGet(RATE_TRY_KEY) || "") || 0;
   if(now.getTime() - tr < 30 * 60000 && mode !== "open") return false; // после неудачи не чаще раза в 30 минут
   if(now.getTime() - tr < 5 * 60000) return false;
-  return last < rateSlotStart(mode, now).getTime();
+  var st = DATA.settings || {};
+  return last < rateSlotStart(mode, now, st.rateAm, st.ratePm).getTime();
 }
 async function rateAutoRun(){
   if(rateAutoBusy || (typeof navigator.onLine === "boolean" && !navigator.onLine)) return;
