@@ -14,7 +14,7 @@
     --chip-bg:rgba(255,255,255,.55); --hair:rgba(0,0,0,.08); --pos-bar:#5FA77A; --toast-bg:#22303F;
     --bg:#F2F4F7;
     --btn-bg:#DADFE6; --btn-bg:color-mix(in srgb, var(--bg) 85%, #3E4E6B);
-    --tile-bg:#E2E7EF; --tile-hero:#D3DBE8; --stripe:#9DB0D2;
+    --tile-bg:#E2E7EF; --tile-hero:#D3DBE8; --stripe:#B9C4D8; --stripe:var(--wline); --stripe2:#8C9CB5; --stripe2:color-mix(in srgb, var(--wline) 60%, #3E4E6B);
     --surface:#FFFFFF;
     --ink:#22303F;
     --ink-soft:#66748A;
@@ -37,7 +37,7 @@
     --danger-bg:#3C2421; --risk-warn-bg:#352E1C; --risk-warn-bd:#6B5A2A; --risk-dang-bg:#3A2320; --risk-dang-bd:#7A3B33;
     --chip-bg:rgba(255,255,255,.1); --hair:rgba(255,255,255,.12); --toast-bg:#2B3442;
     --btn-bg:#29323F; --btn-bg:color-mix(in srgb, var(--bg) 80%, #8FA6D0);
-    --tile-bg:#232D3C; --tile-hero:#2C3B57;
+    --tile-bg:#232D3C; --tile-hero:#2C3B57; --stripe:#9DB0D2; --stripe2:#6F86AD;
   }
   *{box-sizing:border-box;}
   [hidden]{display:none !important;}
@@ -114,10 +114,11 @@
   .split-two{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .split-two .box{border-radius:var(--radius-sm); padding:12px; text-align:center;}
   .split-two .box.dep, .split-two .box.nondep{background:var(--bg); border:1px solid var(--pline); border-top:5px solid var(--stripe); padding-top:8px;}
-  .split-two .box.nondep{border-top-color:#6F86AD;}
-  .bx-ico{width:22px; height:22px; padding:4px; border-radius:50%; flex:0 0 auto; box-sizing:border-box;}
+  .split-two .box.nondep{border-top-color:var(--stripe2);}
+  .bx-ico{width:30px; height:30px; padding:6px; border-radius:50%; flex:0 0 auto; box-sizing:border-box;}
   .split-two .box.dep .bx-ico{background:rgba(157,176,210,.38); color:var(--accent-ink);}
   .split-two .box.nondep .bx-ico{background:#6F86AD; color:#fff;}
+  :root:not([data-theme="dark"]) .split-two .box.nondep .bx-ico{background:#5F7396;}
   .split-two .lbl{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-bottom:4px; display:flex; align-items:center; justify-content:center; gap:5px;}
   .split-two .val{font-size:calc(14px * var(--fs,1)); font-weight:500;}
   .split-two .box-pct{font-size:calc(12.5px * var(--fs,1)); font-weight:600; color:var(--accent-ink); background:var(--chip-bg); padding:1px 6px; border-radius:8px;}
@@ -5249,7 +5250,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.54";
+var APP_VERSION = "2026-12-20.55";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
