@@ -199,6 +199,9 @@
   .ops-sum .v{font-size:calc(15px * var(--fs,1)); font-weight:500; margin-top:3px;}
   #opsHead .ops-year{margin:0; padding:0;}
   .ops-sum .pos, .op-amt.inc{color:var(--pos-ink);} .ops-sum .neg{color:var(--danger-ink);}
+  .ops-sum .c:nth-child(3){background:var(--primary); border-color:var(--primary);}
+  .ops-sum .c:nth-child(3) .l, .ops-sum .c:nth-child(3) .v{color:#fff !important;}
+  .ops-sum .c:nth-child(3) .v{font-weight:600;}
   .seg{display:flex; gap:6px; margin-bottom:10px;}
   .seg button{flex:1; padding:9px; border-radius:10px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(14px * var(--fs,1)); color:var(--ink);}
   .seg button.on{background:var(--primary); color:#fff; border-color:var(--accent-ink);}
@@ -643,7 +646,7 @@
     </div>
     <div class="ops-sum">
       <div class="c"><div class="l">Доходы</div><div class="v pos" id="mInc">0</div></div>
-      <div class="c"><div class="l">Расходы</div><div class="v" id="mExp">0</div></div>
+      <div class="c"><div class="l">Расходы</div><div class="v neg" id="mExp">0</div></div>
       <div class="c"><div class="l">Разница</div><div class="v" id="mDiff">0</div></div>
     </div>
     <div id="monthBody" hidden>
@@ -782,7 +785,7 @@
   </div>
   <div class="ops-sum">
     <div class="c"><div class="l">Доходы</div><div class="v pos" id="opsInc">0</div></div>
-    <div class="c"><div class="l">Расходы</div><div class="v" id="opsExp">0</div></div>
+    <div class="c"><div class="l">Расходы</div><div class="v neg" id="opsExp">0</div></div>
     <div class="c"><div class="l">Разница</div><div class="v" id="opsDiff">0</div></div>
   </div>
   <div class="ops-year" id="opsYearLine"></div>
@@ -5244,7 +5247,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.46";
+var APP_VERSION = "2026-12-20.47";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
