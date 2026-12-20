@@ -1115,6 +1115,10 @@
     <div class="set-row"><span>Об окончании депозита, дней до конца</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
     <div class="set-row"><span>Если не вносились операции, дней</span><input type="number" id="setOpsDays" inputmode="numeric" min="3" max="90" onchange="setReminder('staleOpsDays', this.value, 3, 90)"></div>
     <div class="set-row"><span>Об обновлении копии, дней</span><input type="number" id="setBackupDays" inputmode="numeric" min="7" max="365" onchange="setReminder('backupDays', this.value, 7, 365)"></div>
+    <div class="set-row"><span>Автообновление курса<br><span style="font-size:12px; color:var(--ink-faint);">Monobank, когда приложение открыто</span></span>
+      <select id="setRateAuto" onchange="setSetting('rateAuto', this.value)">
+        <option value="twice">2 раза в сутки (утро и вечер)</option><option value="daily">Раз в сутки (вечером)</option><option value="open">При каждом открытии</option><option value="off">Выключено</option>
+      </select></div>
     <div class="set-row"><span>Присылать в Telegram-бот<br><span style="font-size:12px; color:var(--ink-faint);">нужна настроенная синхронизация с GitHub</span></span>
       <input type="checkbox" id="setTgOn" style="width:22px;height:22px;" onchange="setSetting('tgOn', this.checked)"></div>
     <div id="tgKinds">
@@ -2931,7 +2935,8 @@ async function fetchRatesFromBank(){
     document.getElementById("rateEURBuy").value = r.EUR.buy;
     document.getElementById("rateEURSell").value = r.EUR.sell;
     renderCross();
-    saveRates();
+    saveRates(true);
+    lsSet(RATE_AUTO_KEY, new Date().toISOString());
     var d = new Date();
     uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     saveUiPrefs();
@@ -2961,15 +2966,25 @@ function renderCross(){
 });
 function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
-  if(note) note.textContent = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
+  if(!note) return;
+  var t = uiPrefs.rateInfo ? "Последнее обновление: " + uiPrefs.rateInfo : "";
+  if(uiPrefs.rateManual) t += (t ? ". " : "") + "Курс введён вручную, автообновление на паузе до нажатия «Обновить из Monobank».";
+  note.textContent = t;
 }
 
-function saveRates(){
+function rateStamp(){
+  var d = new Date(), z = function(n){ return String(n).padStart(2, "0"); };
+  return z(d.getDate()) + "." + z(d.getMonth() + 1) + " в " + z(d.getHours()) + ":" + z(d.getMinutes());
+}
+function saveRates(fromBank){
   var ub = r2(parseFloat(document.getElementById("rateUSDBuy").value) || 0);
   var us = r2(parseFloat(document.getElementById("rateUSDSell").value) || 0);
   var eb = r2(parseFloat(document.getElementById("rateEURBuy").value) || 0);
   var es = r2(parseFloat(document.getElementById("rateEURSell").value) || 0);
   DATA.rates = { USD: { buy: ub, sell: us }, EUR: { buy: eb, sell: es } };
+  if(fromBank === true){ uiPrefs.rateManual = false; }
+  else { uiPrefs.rateManual = true; uiPrefs.rateInfo = "введено вручную · " + rateStamp(); }
+  saveUiPrefs();
   saveData();
   toast("Курсы сохранены");
   renderHome();
@@ -4546,7 +4561,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4559,6 +4574,7 @@ function normalizeSettings(x){
   if(Object.keys(HEAD_SIZES).indexOf(x.headSize) !== -1) d.headSize = x.headSize;
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
+  if(["off","daily","twice","open"].indexOf(x.rateAuto) !== -1) d.rateAuto = x.rateAuto;
   ["tgOn","tgDep","tgRec","tgBackup","tgStale"].forEach(function(k){ d[k] = x[k] !== false; });
   if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
   if(["normal","l1","high","l3","max"].indexOf(x.winContrast) !== -1) d.winContrast = x.winContrast;
@@ -4627,7 +4643,7 @@ function applyHomeLayout(){
 function renderSettingsForm(){
   var st = DATA.settings;
   var set = function(id, v){ var el = document.getElementById(id); if(el) el.value = v; };
-  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
+  set("setTheme", st.theme); set("setFont", st.fontScale); set("setHead", st.headSize); set("setContrast", st.contrast || "normal"); set("setWinC", st.winContrast || "normal"); set("setRateAuto", st.rateAuto || "twice"); set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
   [["setTgOn","tgOn"],["setTgDep","tgDep"],["setTgRec","tgRec"],["setTgBackup","tgBackup"],["setTgStale","tgStale"]].forEach(function(c){ var e = document.getElementById(c[0]); if(e) e.checked = st[c[1]] !== false; });
@@ -5059,7 +5075,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-07.33";
+var APP_VERSION = "2026-12-20.34";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -6120,6 +6136,52 @@ window.addEventListener("popstate", function(ev){
   }catch(e){}
 })();
 
+/* ===== Автообновление курса Monobank (пока приложение открыто) ===== */
+var RATE_AUTO_KEY = "savings-app-rate-auto-ts", RATE_TRY_KEY = "savings-app-rate-auto-try", rateAutoBusy = false;
+/* начало текущего «окна» обновления: после этого момента курс должен быть свежим */
+function rateSlotStart(mode, now){
+  var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var yest = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  var h = now.getHours();
+  if(mode === "twice"){
+    if(h >= 17) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17);
+    if(h >= 8) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8);
+    return new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 17);
+  }
+  if(mode === "daily"){
+    if(h >= 17) return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17);
+    return new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 17);
+  }
+  return new Date(now.getTime() - 5 * 60000); // «при каждом открытии»: не чаще раза в 5 минут
+}
+function rateAutoDue(now){
+  var mode = (DATA.settings && DATA.settings.rateAuto) || "twice";
+  if(mode === "off" || uiPrefs.rateManual) return false;
+  var last = Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0, tr = Date.parse(lsGet(RATE_TRY_KEY) || "") || 0;
+  if(now.getTime() - tr < 30 * 60000 && mode !== "open") return false; // после неудачи не чаще раза в 30 минут
+  if(now.getTime() - tr < 5 * 60000) return false;
+  return last < rateSlotStart(mode, now).getTime();
+}
+async function rateAutoRun(){
+  if(rateAutoBusy || (typeof navigator.onLine === "boolean" && !navigator.onLine)) return;
+  var now = new Date();
+  if(!rateAutoDue(now)) return;
+  rateAutoBusy = true;
+  lsSet(RATE_TRY_KEY, now.toISOString());
+  try{
+    var r = await loadBankRates();
+    DATA.rates = { USD: { buy: r.USD.buy, sell: r.USD.sell }, EUR: { buy: r.EUR.buy, sell: r.EUR.sell } };
+    lsSet(RATE_AUTO_KEY, new Date().toISOString());
+    uiPrefs.rateInfo = "Monobank · " + rateStamp() + " (авто)"; uiPrefs.rateManual = false; saveUiPrefs();
+    saveData();
+    try{ renderHome(); renderCalc(); renderRates(); renderCross(); renderRateNote(); }catch(e){}
+  }catch(e){
+    /* без сети или банк не ответил — остаётся прежний курс, без сообщений */
+  }finally{ rateAutoBusy = false; }
+}
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(rateAutoRun, 800); });
+setInterval(rateAutoRun, 20 * 60000);
+
 async function init(){
   initServiceCards(); moveChevs();
   await loadData();
@@ -6251,6 +6313,7 @@ window.addEventListener("scroll", updateToTop, { passive: true });
 
 init();
 remSchedule(2500);
+setTimeout(rateAutoRun, 3000);
 </script>
 </body>
 </html>
