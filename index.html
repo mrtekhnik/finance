@@ -14,6 +14,7 @@
     --chip-bg:rgba(255,255,255,.55); --hair:rgba(0,0,0,.08); --pos-bar:#5FA77A; --toast-bg:#22303F;
     --bg:#F2F4F7;
     --btn-bg:#DADFE6; --btn-bg:color-mix(in srgb, var(--bg) 85%, #3E4E6B);
+    --tile-bg:#E2E7EF; --tile-hero:#D3DBE8;
     --surface:#FFFFFF;
     --ink:#22303F;
     --ink-soft:#66748A;
@@ -36,6 +37,7 @@
     --danger-bg:#3C2421; --risk-warn-bg:#352E1C; --risk-warn-bd:#6B5A2A; --risk-dang-bg:#3A2320; --risk-dang-bd:#7A3B33;
     --chip-bg:rgba(255,255,255,.1); --hair:rgba(255,255,255,.12); --toast-bg:#2B3442;
     --btn-bg:#29323F; --btn-bg:color-mix(in srgb, var(--bg) 80%, #8FA6D0);
+    --tile-bg:#232D3C; --tile-hero:#2C3B57;
   }
   *{box-sizing:border-box;}
   [hidden]{display:none !important;}
@@ -86,11 +88,11 @@
   body{font-variant-numeric:tabular-nums;}
   .card h2{font-size:calc(var(--h2,13.5px) * var(--fs,1)); font-weight:600; color:var(--accent-ink); margin:0 0 12px; text-transform:uppercase; letter-spacing:.6px;}
   .hero-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:8px;}
-  .hero-grid .hero-cell:first-child{background:var(--primary); }
+  .hero-grid .hero-cell:first-child{background:var(--primary); border-color:var(--primary);}
   .hero-grid .hero-cell:first-child .lbl, .hero-grid .hero-cell:first-child .val{color:#fff; opacity:1;}
   .hero-grid .hero-cell:first-child .val{font-weight:600;}
-  .hero-cell{background:var(--primary-soft); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
-  .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.75; margin-bottom:4px;}
+  .hero-cell{background:var(--tile-hero); border:1px solid var(--pline); border-radius:var(--radius-sm); padding:12px 8px; text-align:center;}
+  .hero-cell .lbl{font-size:calc(12px * var(--fs,1)); color:var(--accent-ink); opacity:.9; margin-bottom:4px;}
   .hero-cell .val{font-size:calc(15.5px * (1 + (var(--fs,1) - 1) * .45)); font-weight:600; color:var(--accent-ink); white-space:nowrap;}
   .row{display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs,1));}
   .row:last-child{border-bottom:none;}
@@ -154,7 +156,7 @@
 
   .cat-pick{display:flex; justify-content:space-between; align-items:center; gap:8px; margin:10px 0; padding:12px 14px; border:1.5px solid var(--accent-ink); border-radius:12px; background:var(--surface); color:var(--accent-ink); font-size:calc(14px * var(--fs,1)); font-weight:500; cursor:pointer; user-select:none;}
   .cat-pick b{color:var(--ink);}
-  .cat-pick .chev{color:var(--accent-ink); font-size:calc(14px * var(--fs,1));}
+  .cat-pick .chev{color:var(--accent-ink); font-size:calc(22px * var(--fs,1));}
   .cat-pick.nocat b{color:var(--ink-faint); font-weight:400;}
   .cat-pick:active{background:var(--bg);}
   .m-toggle{display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 0 2px; border-top:1px solid var(--border); font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); cursor:pointer; user-select:none;}
@@ -217,12 +219,13 @@
   .card-header-row.collapsible{margin-bottom:0;}
   .collapsible{cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; margin-bottom:0;}
   .collapsible h2{margin:0;}
-  .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); margin-left:4px;}
+  .chev,.bar-chevron,.dep-chev{display:inline-block; color:var(--accent-ink); font-size:calc(18px * var(--fs,1)); line-height:1; font-weight:700; margin-left:4px;}
+  .bar-chevron,.dep-chev{font-size:calc(15px * var(--fs,1));}
   .screen > .card.is-open{border-left:5px solid var(--primary) !important;}
   .screen > .card:not(.is-open){border-left:5px solid var(--wline) !important;}
-  .card-header-row.collapsible .chev{font-size:calc(17px * var(--fs,1)); margin-left:6px; line-height:1;}
+  .card-header-row.collapsible .chev{font-size:calc(26px * var(--fs,1)); margin-left:6px; line-height:1;}
   .card-header-row.collapsible:active .chev{opacity:.5;}
-  .m-toggle .chev{font-size:calc(17px * var(--fs,1)); line-height:1;}
+  .m-toggle .chev{font-size:calc(24px * var(--fs,1)); line-height:1;}
   .coll-body{margin-top:12px;}
   .coll-body[hidden]{display:none;}
   .svc-ico{margin-right:10px; display:inline-flex; vertical-align:middle; color:var(--accent-ink); letter-spacing:0;}
@@ -273,14 +276,14 @@
   .topup-row span:first-child{color:var(--ink-soft);}
   .topup-row span:nth-child(2){font-weight:500; margin-right:auto; margin-left:12px;}
   .deposit-term-item{
-    background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--tile-bg); border:1px solid var(--pline); border-radius:var(--radius-sm);
     padding:10px 12px; margin-top:10px;
   }
   .deposit-term-item .top{display:flex; justify-content:space-between; align-items:center; font-size:calc(13.5px * var(--fs,1));}
   .deposit-term-item .bank{font-weight:500; color:var(--ink);}
   .deposit-term-item .amt{color:var(--ink-soft);}
   .deposit-term-item .top-right{display:flex; align-items:center; gap:8px; flex-shrink:0;}
-  .deposit-term-item .icon-btn{width:38px; height:38px; font-size:calc(13px * var(--fs,1));}
+  .deposit-term-item .icon-btn{width:38px; height:38px; font-size:calc(13px * var(--fs,1)); background:var(--surface);}
   .deposit-term-item .dates{display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft);}
   .deposit-term-item .status{
     font-size:calc(12px * var(--fs,1)); padding:2px 8px; border-radius:10px; font-weight:500;
@@ -539,7 +542,7 @@
   }
   .navbar button{border-radius:14px; position:relative;}
   .nav-warn{position:absolute; top:3px; left:calc(50% + 7px); min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--gold); color:#3A2A00; font-size:11px; font-weight:700; line-height:17px; text-align:center; border:2px solid var(--surface); box-sizing:content-box;}
-  .navbar button.active{color:var(--accent-ink); background:var(--primary-soft); font-weight:600;}
+  .navbar button.active{color:#fff; background:var(--primary); font-weight:600;}
   .navbar svg{width:21px; height:21px;}
   .toast{
     position:fixed; left:50%; bottom:92px; transform:translateX(-50%);
@@ -836,7 +839,7 @@
 <div id="screen-rates" class="screen" hidden>
   <div class="card" data-svc="rates">
     <h2>Курсы валют</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
     <div class="rate-fetch">
 
       <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
@@ -3013,13 +3016,15 @@ function updateRateBadge(){
 }
 function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
-  if(!note) return;
   var bad = false; try{ bad = rateProblem(); }catch(e){}
-  var t = (bad ? "⚠ " : "") + "Обновлено: " + (uiPrefs.rateInfo || "нет данных");
-  var f = uiPrefs.rateFail;
-  if(bad && f && f.why) t += ". Авто не вышло: " + f.why;
-  if(uiPrefs.rateManual) t += ". Автообновление на паузе";
-  note.textContent = t;
+  var stamp = "Обновлено: " + (uiPrefs.rateInfo || "нет данных") + (uiPrefs.rateManual ? ". Автообновление на паузе" : "");
+  var line = document.getElementById("rateInfoLine");
+  if(line) line.textContent = stamp;
+  if(note){
+    var f = uiPrefs.rateFail;
+    /* строка под кнопкой — только при ошибке; время обновления — за значком «i» */
+    note.textContent = bad ? "⚠ " + (f && f.why ? "Авто не вышло: " + f.why : "Курс устарел") + ". " + stamp : "";
+  }
   updateRateBadge();
 }
 
@@ -5240,7 +5245,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.42";
+var APP_VERSION = "2026-12-20.43";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
