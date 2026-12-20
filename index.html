@@ -225,6 +225,9 @@
   .coll-body[hidden]{display:none;}
   .svc-ico{margin-right:10px; display:inline-flex; vertical-align:middle; color:var(--accent-ink); letter-spacing:0;}
   .svc-ico svg{display:block;}
+  .info-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--ink-soft);font:italic 700 13px/1 Georgia,serif;text-transform:none;letter-spacing:0;padding:0;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .info-btn[aria-expanded="true"]{color:var(--ink);border-color:var(--ink-soft);}
+  .card-info[hidden]{display:none !important;}
   .op-search-info{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
   .ops-year{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
   .ops-year b{color:var(--ink); font-weight:600;}
@@ -650,7 +653,7 @@
       <h2>Цели</h2>
       <button class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="editingGoalId=null; openGoalSheet();">+ Цель</button>
     </div>
-    <div id="goalsEmpty" class="empty" style="padding:14px 8px 6px;" hidden><div class="big">🎯</div><p>Целей пока нет.<br>Поставьте цель — приложение покажет, сколько осталось накопить.</p></div>
+    <div id="goalsEmpty" class="empty" style="padding:14px 8px 6px;" hidden><div class="big">🎯</div><p>Целей пока нет</p></div>
     <div id="goalsList"></div>
   </div>
 
@@ -726,14 +729,14 @@
 
   <div id="homeEmpty" class="empty" hidden>
     <div class="big">💰</div>
-    <p>Пока нет ни одного счёта.<br>Нажмите + и добавьте первый.</p>
+    <p>Счетов пока нет.<br>Нажмите +</p>
   </div>
 </div>
 
 <div id="screen-accounts" class="screen" hidden>
   <div id="accEmpty" class="empty" hidden>
     <div class="big">＋</div>
-    <p>Счетов ещё нет.<br>Нажмите + внизу справа, чтобы добавить.</p>
+    <p>Счетов пока нет.<br>Нажмите +</p>
   </div>
   <div class="card" id="accTools">
   <div class="acc-actions" id="accActions" hidden>
@@ -748,11 +751,11 @@
     <select id="sortSelect" onchange="setSortMode(this.value)">
       <option value="bank">По банку (А-Я)</option>
       <option value="bank_desc">По банку (Я-А)</option>
-      <option value="bank_total_desc">Общая сумма банка (сначала больше)</option>
-      <option value="bank_total_asc">Общая сумма банка (сначала меньше)</option>
+      <option value="bank_total_desc">Банк: сумма ↓</option>
+      <option value="bank_total_asc">Банк: сумма ↑</option>
       <option value="custom">Свой порядок банков</option>
-      <option value="amount_desc">Сумма счёта (сначала больше)</option>
-      <option value="amount_asc">Сумма счёта (сначала меньше)</option>
+      <option value="amount_desc">Счёт: сумма ↓</option>
+      <option value="amount_asc">Счёт: сумма ↑</option>
       <option value="type">По типу счёта</option>
     </select>
     <button type="button" class="icon-btn" id="accToggleAll" hidden onclick="toggleAllAccGroups()" style="flex:0 0 auto; width:42px; height:42px; background:var(--primary-soft);"></button>
@@ -829,9 +832,7 @@
 <div id="screen-rates" class="screen" hidden>
   <div class="card" data-svc="rates">
     <h2>Курсы валют</h2>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">
-      Курс покупки — по нему банк покупает у вас валюту (используется для оценки капитала на «Главной»). Курс продажи — по нему банк продаёт вам валюту.
-    </p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.</p>
     <div class="rate-fetch">
 
       <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
@@ -868,7 +869,6 @@
       <div class="row"><span>1 € по среднему курсу</span><b id="crossMid">—</b></div>
       <div class="row"><span>Обмен € → $ (1 €)</span><b id="crossEU">—</b></div>
       <div class="row" style="border-bottom:none;"><span>Обмен $ → € (1 $)</span><b id="crossUE">—</b></div>
-      <div class="op-search-info" style="margin:4px 0 0;">Считается из курсов выше через гривну, обмен идёт по курсам покупки и продажи банка.</div>
     </div>
     <div class="section-gap"></div>
     <button class="btn primary" onclick="saveRates()">Сохранить курсы</button>
@@ -897,9 +897,7 @@
       <input type="number" id="calcUahAmount" inputmode="decimal" placeholder="0" oninput="onCalcInput('uah')">
     </div>
     <div class="calc-rate-info" id="calcRateInfo"></div>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;">
-      Впишите сумму в любое из двух полей — второе пересчитается само. Не привязано к вашим счетам.
-    </p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Впишите сумму в любое поле — второе пересчитается. Не связано со счетами.</p>
   </div>
 
   <div class="card" data-svc="depcalc">
@@ -919,33 +917,32 @@
       </div>
     </div>
     <div style="margin-top:12px;">
-      <label>Капитализация процентов</label>
+      <label>Капитализация</label>
       <select id="depCalcCap" onchange="renderDepositCalc()">
         <option value="0">Нет</option>
         <option value="1">Да</option>
       </select>
     </div>
     <div style="margin-top:12px;">
-      <label>Налог на доход по депозитам, % (НДФЛ + военный сбор)</label>
+      <label>Налог, %</label>
       <input type="number" id="depCalcTax" inputmode="decimal" step="0.1" oninput="onDepCalcTaxChanged()">
     </div>
     <div class="calc-summary" id="depCalcSummary"></div>
-    <details class="m-more" id="depCmpBox" style="margin-top:12px;"><summary>Сравнить с покупкой валюты</summary>
+    <details class="m-more" id="depCmpBox" style="margin-top:12px;"><summary>Сравнить с покупкой валюты <button type="button" class="info-btn" data-for="depCmpInfo" aria-label="Справка">i</button></summary>
+<p class="card-info" id="depCmpInfo" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:8px 0;">«Нужен курс» — курс покупки банка (по нему банк выкупает у вас валюту) в конце срока, при котором валюта принесёт столько же, сколько вклад. «Предел курса» — курс продажи банка, выше которого вклад уже невыгоден. «Спред банка» — разница между курсами продажи и покупки.</p>
       <div style="margin:8px 0 10px;">
-        <select id="depCmpMode" aria-label="Что сравниваем" onchange="renderDepCompare()"><option value="buy">Есть гривна: вклад или валюта</option><option value="hold">Есть валюта: вклад или держать</option></select></div>
+        <select id="depCmpMode" aria-label="Что сравниваем" onchange="renderDepCompare()"><option value="buy">У меня гривна</option><option value="hold">У меня валюта</option></select></div>
       <div class="btn-row">
         <div style="flex:1;"><label>Валюта</label>
           <select id="depCmpCur" onchange="renderDepCompare()"><option value="USD">USD</option><option value="EUR">EUR</option></select></div>
         <div style="flex:1;" id="depCmpAmtBox" hidden><label>Сумма в валюте</label>
           <input type="number" id="depCmpAmt" inputmode="decimal" placeholder="0" oninput="renderDepCompare()"></div>
-        <div style="flex:1;"><label id="depCmpAssumeLbl">Курс покупки в конце срока</label>
+        <div style="flex:1;"><label id="depCmpAssumeLbl">Курс покупки в конце</label>
           <input type="number" id="depCmpAssume" inputmode="decimal" step="0.01" placeholder="прогноз" oninput="renderDepCompare()"></div>
       </div>
       <div class="calc-summary" id="depCmpOut"></div>
     </details>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;">
-      По состоянию на 2026 год ставка налога на проценты по депозитам в Украине — 23% (18% НДФЛ + 5% военный сбор). Можно изменить, если ставка поменяется. Не привязано к вашим счетам — просто отдельный калькулятор.
-    </p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Налог на проценты по депозитам в Украине на 2026 год — 23% (18% НДФЛ + 5% военный сбор). Можно изменить. Калькулятор не связан со счетами.</p>
   </div>
 
   <div class="card" data-svc="goalcalc">
@@ -1002,34 +999,34 @@
       </div>
     </div>
     <div class="calc-summary" id="gcSummary"></div>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;">Взносы вносятся в конце каждого месяца, проценты начисляются ежемесячно с капитализацией. Налог берётся из настройки калькулятора депозита. Без доходности расчёт просто делит оставшуюся сумму на месяцы.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Взносы вносятся в конце каждого месяца, проценты начисляются ежемесячно с капитализацией. Налог берётся из настройки калькулятора депозита. Без доходности расчёт просто делит оставшуюся сумму на месяцы.</p>
   </div>
 
   <div class="card" data-svc="riskset">
     <h2>Настройки рисков</h2>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 12px;">Границы, при которых на «Главной» появляется предупреждение. Можно менять под себя.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 12px;" hidden>Границы, при которых на «Главной» появляется предупреждение. Доли считаются от капитала: «макс.» — предупреждение при превышении, «мин. вне депозитов» — при снижении. ФГВФО — сумма, которую фонд гарантирует по вкладам в одном банке.</p>
     <div>
-      <label>Концентрация по валюте, % (одна валюта — не выше)</label>
+      <label>Валюта, % макс.</label>
       <input type="number" id="riskCurrency" inputmode="decimal" step="1">
     </div>
     <div style="margin-top:12px;">
-      <label>Концентрация по банку, % (один банк — не выше)</label>
+      <label>Банк, % макс.</label>
       <input type="number" id="riskBank" inputmode="decimal" step="1">
     </div>
     <div style="margin-top:12px;">
-      <label>Мин. доступность средств, % (не в депозитах — не ниже)</label>
+      <label>Вне депозитов, % мин.</label>
       <input type="number" id="riskLiquidity" inputmode="decimal" step="1">
     </div>
     <div style="margin-top:12px;">
-      <label>Концентрация «банк + валюта», % (не выше)</label>
+      <label>Банк + валюта, % макс.</label>
       <input type="number" id="riskBankCurrency" inputmode="decimal" step="1">
     </div>
     <div style="margin-top:12px;">
-      <label>Гарантированная сумма на банк, грн (ФГВФО)</label>
+      <label>Гарантия на банк, грн</label>
       <input type="number" id="riskGuarantee" inputmode="decimal" step="1000">
     </div>
     <div style="margin-top:12px;">
-      <label>Депозиты в один месяц, % капитала (не выше)</label>
+      <label>Депозиты за месяц, % макс.</label>
       <input type="number" id="riskReinvest" inputmode="decimal" step="1">
     </div>
     <div class="section-gap"></div>
@@ -1038,7 +1035,7 @@
 
   <div class="card" data-svc="banks">
     <h2>Банки</h2>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">Стрелками меняйте порядок — он используется в сортировке «Свой порядок банков» на экране «Счета».</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Порядок используется в сортировке «Свой порядок банков» на экране «Счета».</p>
     <div id="bankOrderList"></div>
     <div class="section-gap"></div>
     <div class="btn-row">
@@ -1049,7 +1046,7 @@
 
   <div class="card" data-svc="cashback">
     <h2>Кешбек по банкам</h2>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">Справочник: где какой кешбек. Проценты банки меняют по месяцам — правьте в одно касание.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Справочник: где какой кешбек. Проценты банки меняют по месяцам — правьте в одно касание.</p>
     <div class="cb-month">Актуально на: <span class="cb-mpick"><b id="cbMonthLabel"></b> ▾<input type="month" id="cbMonthInput" aria-label="Месяц, на который актуален кешбек" onchange="setCbMonth(this.value)"></span></div>
     <div class="cat-pick" role="button" tabindex="0" onclick="toggleSection('cbcats')"><span>🏷 Категории кешбека: <b id="cbCatCount"></b></span><span class="chev" id="cbcatsChev">▾</span></div>
     <div id="cbCatBody" hidden>
@@ -1067,10 +1064,10 @@
 
   <div class="card" data-svc="cats">
     <h2>Категории операций</h2>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;">Нажмите ✕, чтобы убрать категорию. Старые операции сохранят своё название.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Нажмите ✕, чтобы убрать категорию. Старые операции сохранят своё название.</p>
     <div class="seg"><button type="button" id="catTabExp" class="on" onclick="setCatTab('exp')">Расходы</button><button type="button" id="catTabInc" onclick="setCatTab('inc')">Доходы</button></div>
     <div id="catEditList" class="chip-list"></div>
-    <div class="toggle-row" id="budgetRow" style="margin-top:12px;"><span>Бюджеты по категориям расходов</span><label class="switch"><input type="checkbox" id="budgetToggle" onchange="onBudgetToggle(this.checked)"><span class="slider"></span></label></div>
+    <div class="toggle-row" id="budgetRow" style="margin-top:12px;"><span>Бюджеты по категориям</span><label class="switch"><input type="checkbox" id="budgetToggle" onchange="onBudgetToggle(this.checked)"><span class="slider"></span></label></div>
     <div id="budgetList" hidden></div>
     <div class="section-gap"></div>
     <div class="btn-row">
@@ -1101,7 +1098,7 @@
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
         <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
       </select></div>
-    <div class="set-row"><span>Контраст окон<br><span style="font-size:12px; color:var(--ink-faint);">линии и полоса у карточек</span></span>
+    <div class="set-row"><span>Контраст окон</span>
       <select id="setWinC" onchange="setSetting('winContrast', this.value)">
         <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
       </select></div>
@@ -1109,7 +1106,8 @@
       <select id="setShadow" onchange="setSetting('shadow', this.value)">
         <option value="none">Нет</option><option value="s1">Слабая</option><option value="s2">Средняя</option><option value="s3">Сильная</option>
       </select></div>
-    <div class="set-title">Фон приложения</div>
+    <p class="card-info" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Контраст окон — линии и полоса у карточек. Скрыть суммы можно и кнопкой с глазом вверху справа.</p>
+<div class="set-title">Фон приложения</div>
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
       <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
@@ -1121,29 +1119,30 @@
       <select id="setStart" onchange="setSetting('startScreen', this.value)">
         <option value="home">Главная</option><option value="ops">Операции</option><option value="accounts">Счета</option>
       </select></div>
-    <div class="set-row"><span>Скрывать суммы<br><span style="font-size:12px; color:var(--ink-faint);">также кнопка с глазом вверху справа</span></span>
+    <div class="set-row"><span>Скрывать суммы</span>
       <input type="checkbox" id="setHide" style="width:22px;height:22px;" onchange="setSetting('hideAmounts', this.checked)"></div>
     <div class="set-title">Работа приложения</div>
     <div class="set-title">Напоминания</div>
-    <div class="set-row"><span>Об окончании депозита, дней до конца</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
-    <div class="set-row"><span>Если не вносились операции, дней</span><input type="number" id="setOpsDays" inputmode="numeric" min="3" max="90" onchange="setReminder('staleOpsDays', this.value, 3, 90)"></div>
-    <div class="set-row"><span>Об обновлении копии, дней</span><input type="number" id="setBackupDays" inputmode="numeric" min="7" max="365" onchange="setReminder('backupDays', this.value, 7, 365)"></div>
-    <div class="set-row"><span>Автообновление курса<br><span style="font-size:12px; color:var(--ink-faint);">Monobank, когда приложение открыто</span></span>
+    <div class="set-row"><span>Конец депозита, за дней</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
+    <div class="set-row"><span>Нет операций, дней</span><input type="number" id="setOpsDays" inputmode="numeric" min="3" max="90" onchange="setReminder('staleOpsDays', this.value, 3, 90)"></div>
+    <div class="set-row"><span>Копия не делалась, дней</span><input type="number" id="setBackupDays" inputmode="numeric" min="7" max="365" onchange="setReminder('backupDays', this.value, 7, 365)"></div>
+    <div class="set-row"><span>Автообновление курса</span>
       <select id="setRateAuto" onchange="setSetting('rateAuto', this.value)">
         <option value="twice">2 раза в сутки</option><option value="daily">Раз в сутки</option><option value="open">При открытии</option><option value="off">Выключено</option>
       </select></div>
-    <div class="set-row" id="rateTimes"><span>Время обновления<br><span style="font-size:12px; color:var(--ink-faint);">утро и вечер, приложение должно быть открыто</span></span>
+    <div class="set-row" id="rateTimes"><span>Время обновления<br><span style="font-size:12px; color:var(--ink-faint);">утро и вечер</span></span>
       <span style="display:flex; gap:6px; align-items:center;"><select id="setRateAm" aria-label="Утро" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><select id="setRatePm" aria-label="Вечер" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></span></div>
-    <div class="set-row"><span>Присылать в Telegram-бот<br><span style="font-size:12px; color:var(--ink-faint);">нужна настроенная синхронизация с GitHub</span></span>
+    <div class="set-row"><span>Уведомления в Telegram</span>
       <input type="checkbox" id="setTgOn" style="width:22px;height:22px;" onchange="setSetting('tgOn', this.checked)"></div>
     <div id="tgKinds">
     <div class="set-row"><span>— окончание депозитов</span><input type="checkbox" id="setTgDep" style="width:22px;height:22px;" onchange="setSetting('tgDep', this.checked)"></div>
-    <div class="set-row"><span>— регулярные операции к внесению</span><input type="checkbox" id="setTgRec" style="width:22px;height:22px;" onchange="setSetting('tgRec', this.checked)"></div>
-    <div class="set-row"><span>— давно не было копии</span><input type="checkbox" id="setTgBackup" style="width:22px;height:22px;" onchange="setSetting('tgBackup', this.checked)"></div>
-    <div class="set-row"><span>— давно не вносились операции</span><input type="checkbox" id="setTgStale" style="width:22px;height:22px;" onchange="setSetting('tgStale', this.checked)"></div>
+    <div class="set-row"><span>— регулярные операции</span><input type="checkbox" id="setTgRec" style="width:22px;height:22px;" onchange="setSetting('tgRec', this.checked)"></div>
+    <div class="set-row"><span>— нет копии</span><input type="checkbox" id="setTgBackup" style="width:22px;height:22px;" onchange="setSetting('tgBackup', this.checked)"></div>
+    <div class="set-row"><span>— нет операций</span><input type="checkbox" id="setTgStale" style="width:22px;height:22px;" onchange="setSetting('tgStale', this.checked)"></div>
     </div>
     <div class="op-search-info" id="tgStatus" style="margin:0 0 8px;"></div>
-    <div class="set-title">Главная: порядок и видимость карточек</div>
+    <p class="card-info" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Курс обновляется из Monobank, пока приложение открыто. Уведомления в Telegram идут при настроенной синхронизации с GitHub.</p>
+<div class="set-title">Главная: порядок и видимость карточек</div>
     <div id="homeLayoutList"></div>
     <button type="button" class="btn ghost" style="margin-top:10px;" onclick="resetHomeLayout()">Сбросить порядок</button>
   </div>
@@ -1151,7 +1150,7 @@
   <div class="card" data-svc="lock">
     <h2>Защита паролем</h2>
     <div class="toggle-row">
-      <span>Запрашивать пароль при входе</span>
+      <span>Пароль при входе</span>
       <label class="switch">
         <input type="checkbox" id="lockToggle" onchange="onLockToggleChanged(this.checked)">
         <span class="slider"></span>
@@ -1161,14 +1160,14 @@
       <button class="btn ghost" onclick="startChangePassword()">Изменить пароль</button>
     </div>
     <div class="toggle-row" id="bioRow" style="margin-top:12px;" hidden>
-      <span>Входить по биометрии (отпечаток / лицо)</span>
+      <span>Вход по биометрии</span>
       <label class="switch">
         <input type="checkbox" id="bioToggle" onchange="onBioToggleChanged(this.checked)">
         <span class="slider"></span>
       </label>
     </div>
-    <p id="bioHint" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Включается отдельно на каждом устройстве. Пароль остаётся запасным способом входа.</p>
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:12px;">
+    <p id="bioHint" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Для каждого устройства отдельно. Пароль — запасной вход.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:12px;" hidden>
       Это простой экран входа — защита от случайного взгляда, а не настоящее шифрование.
       Забыли пароль — восстановить его нельзя, только очистить данные сайта в Chrome
       (это сотрёт всё; поэтому держите свежую резервную копию).
@@ -1177,7 +1176,7 @@
 
   <div class="card" data-svc="sync">
     <h2>Синхронизация</h2>
-    <p style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Связывает телефон и ПК через ваш приватный репозиторий. Отправка только по кнопке ⟳ вверху экрана.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;" hidden>Связывает телефон и ПК через ваш приватный репозиторий. Отправка только по кнопке ⟳ вверху экрана.</p>
     <label>Репозиторий</label>
     <input type="text" id="syRepo" placeholder="mrtekhnik/sync" autocapitalize="off" autocomplete="off">
     <label style="margin-top:8px;">Токен</label>
@@ -1201,20 +1200,20 @@
 
   <div class="card">
     <h2>Резервная копия</h2>
-    <p style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 12px;">Сохраните данные в файл, чтобы не потерять их при очистке данных браузера или смене телефона. Кнопка сама выбирает способ. Где есть окно «Сохранить как…» (Chrome на ПК и на Android), вы выбираете папку или Диск и имя файла. Где его нет, но есть системное «Поделиться», откроется оно, и файл нужно проверить на месте. Иначе файл скачается в «Загрузки». Если закрыть окно, ничего не сохранится.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 12px;" hidden>Сохраните данные в файл, чтобы не потерять их при очистке данных браузера или смене телефона. Кнопка сама выбирает способ. Где есть окно «Сохранить как…» (Chrome на ПК и на Android), вы выбираете папку или Диск и имя файла. Где его нет, но есть системное «Поделиться», откроется оно, и файл нужно проверить на месте. Иначе файл скачается в «Загрузки». Если закрыть окно, ничего не сохранится.</p>
     <div id="backupReminder" class="backup-reminder" hidden></div>
     <div class="btn-row">
       <button class="btn primary" onclick="exportBackup()">Скачать копию</button>
       <button class="btn ghost" onclick="document.getElementById('importFile').click()">Восстановить</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importBackup(event)">
-    <p style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:10px 0 0;">Перед заменой данных при восстановлении приложение само скачивает копию текущих данных.</p>
+    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:10px 0 0;" hidden>Перед заменой данных при восстановлении приложение само скачивает копию текущих данных.</p>
     <button type="button" id="rollbackImportBtn" class="btn ghost" style="margin-top:10px;" onclick="rollbackImport()" hidden>Откатить последнее восстановление</button>
   </div>
 
   <div class="card" data-svc="export">
-    <h2>Экспорт в Excel / CSV</h2>
-    <p style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 12px;">Список всех счетов в виде таблицы — можно открыть в Excel или Google Таблицах. Это не резервная копия для восстановления, а просто просмотровый файл.</p>
+    <h2>Экспорт в CSV</h2>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 12px;" hidden>Список всех счетов в виде таблицы — можно открыть в Excel или Google Таблицах. Это не резервная копия для восстановления, а просто просмотровый файл.</p>
     <button class="btn ghost" onclick="exportCSV()">Экспорт счетов в CSV</button>
     <button class="btn ghost" style="margin-top:8px;" onclick="exportOpsCSV()">Экспорт операций в CSV</button>
   </div>
@@ -3111,11 +3110,11 @@ function renderDepCompare(){
   var cur = document.getElementById("depCmpCur").value, rt = (DATA.rates && DATA.rates[cur]) || {};
   var B0 = Number(rt.buy) || 0, S0 = Number(rt.sell) || 0;
   document.getElementById("depCmpAmtBox").hidden = (mode !== "hold");
-  document.getElementById("depCmpAssumeLbl").textContent = mode === "hold" ? "Курс продажи в конце срока" : "Курс покупки в конце срока";
+  document.getElementById("depCmpAssumeLbl").textContent = mode === "hold" ? "Курс продажи в конце" : "Курс покупки в конце";
   var msg = function(t){ out.innerHTML = '<div class="row"><span>' + t + '</span><span></span></div>'; };
   var amount = mode === "hold" ? (parseFloat(document.getElementById("depCmpAmt").value) || 0) : (parseFloat(document.getElementById("depCalcAmount").value) || 0);
-  if(!(amount > 0) || !(months > 0)){ msg(mode === "hold" ? "Введите сумму в валюте и срок" : "Введите сумму и срок вклада выше"); return; }
-  if(!(B0 > 0) || !(S0 > 0)){ msg("Укажите курсы " + cur + " в разделе «Курсы валют»"); return; }
+  if(!(amount > 0) || !(months > 0)){ msg(mode === "hold" ? "Введите сумму в валюте и срок" : "Введите сумму и срок"); return; }
+  if(!(B0 > 0) || !(S0 > 0)){ msg("Укажите курсы " + cur); return; }
   var gross1 = cap ? Math.pow(1 + rate / 100 / 12, months) - 1 : rate / 100 * (months / 12);
   var g = gross1 * (1 - taxRate / 100);       // чистый доход вклада за срок (доля)
   var pc = function(x){ return fmt2(x * 100) + "%"; };
@@ -3124,25 +3123,25 @@ function renderDepCompare(){
     var uah = amount * B0, total2 = uah * (1 + g);   // продали валюту по курсу покупки, положили на вклад
     var spread2 = S0 / B0 - 1, limit = B0 * (1 + g);  // курс продажи в конце срока, при котором выкуп вернёт ту же сумму валюты
     h = '<div class="row"><span>Продажа по ' + fmt2(B0) + '</span><span>' + fmt(uah) + ' грн</span></div>' +
-      '<div class="row"><span>Доход вклада после налога</span><span>' + pc(g) + '</span></div>' +
-      '<div class="row"><span>Разница курсов банка</span><span>' + pc(spread2) + '</span></div>' +
-      '<div class="row total"><span>Курс продажи в конце не выше</span><span>' + fmt2(limit) + '</span></div>' +
-      '<div class="row"><span>Текущий курс ' + fmt2(S0) + '</span><span>' + (limit >= S0 ? "+" : "−") + pc(Math.abs(limit / S0 - 1)) + ' (' + (limit >= S0 ? "+" : "−") + fmt2(Math.abs(limit - S0)) + ' грн)</span></div>';
-    if(limit < S0) h += '<div class="row"><span>Вклад не покроет разницу курсов банка</span><span></span></div>';
+      '<div class="row"><span>Доход вклада</span><span>' + pc(g) + '</span></div>' +
+      '<div class="row"><span>Спред банка</span><span>' + pc(spread2) + '</span></div>' +
+      '<div class="row total"><span>Предел курса</span><span>' + fmt2(limit) + '</span></div>' +
+      '<div class="row"><span>Сейчас ' + fmt2(S0) + '</span><span>' + (limit >= S0 ? "+" : "−") + pc(Math.abs(limit / S0 - 1)) + ' (' + (limit >= S0 ? "+" : "−") + fmt2(Math.abs(limit - S0)) + ' грн)</span></div>';
+    if(limit < S0) h += '<div class="row"><span>Вклад не покроет спред</span><span></span></div>';
     if(as > 0){
       var back = total2 / as, d2 = back - amount;
-      h += '<div class="row"><span>Выкуп по ' + fmt2(as) + ' даст</span><span>' + fmt(back) + ' ' + cur + '</span></div>' +
+      h += '<div class="row"><span>Выкуп по ' + fmt2(as) + '</span><span>' + fmt(back) + ' ' + cur + '</span></div>' +
         '<div class="row"><span>Разница</span><span>' + (d2 >= 0 ? "+" : "−") + fmt(Math.abs(d2)) + ' ' + cur + ' (' + (d2 >= 0 ? "вклад выгоднее" : "валюта выгоднее") + ')</span></div>';
     }
   } else {
     var total = amount * (1 + g), spread = S0 / B0 - 1, need = S0 * (1 + g), up = need / B0 - 1;
-    h = '<div class="row"><span>Доход вклада после налога</span><span>' + pc(g) + '</span></div>' +
-      '<div class="row"><span>Разница курсов банка</span><span>' + pc(spread) + '</span></div>' +
-      '<div class="row total"><span>Нужен курс покупки</span><span>' + fmt2(need) + '</span></div>' +
-      '<div class="row"><span>Текущий курс ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
+    h = '<div class="row"><span>Доход вклада</span><span>' + pc(g) + '</span></div>' +
+      '<div class="row"><span>Спред банка</span><span>' + pc(spread) + '</span></div>' +
+      '<div class="row total"><span>Нужен курс</span><span>' + fmt2(need) + '</span></div>' +
+      '<div class="row"><span>Сейчас ' + fmt2(B0) + '</span><span>+' + pc(up) + ' (+' + fmt2(need - B0) + ' грн)</span></div>';
     if(as > 0){
       var end = amount / S0 * as, diff = end - total;
-      h += '<div class="row"><span>По курсу ' + fmt2(as) + ' валюта даст</span><span>' + fmt(end) + '</span></div>' +
+      h += '<div class="row"><span>Валюта по ' + fmt2(as) + '</span><span>' + fmt(end) + '</span></div>' +
         '<div class="row"><span>Против вклада</span><span>' + (diff >= 0 ? "+" : "−") + fmt(Math.abs(diff)) + ' (' + (diff >= 0 ? "валюта выгоднее" : "вклад выгоднее") + ')</span></div>';
     }
   }
@@ -4423,6 +4422,58 @@ function moveChevs(){
     var c = h.querySelector("h2 .chev"); if(c) h.appendChild(c);
   });
 }
+/* Значок «i»: пояснения блоков спрятаны за ним (p.card-info) */
+function initInfoButtons(){
+  var groups = [];
+  Array.prototype.forEach.call(document.querySelectorAll(".card-info"), function(p){
+    if(p.id === "depCmpInfo") return;
+    var head = null, node = p;
+    while(node && !head){
+      var sb = node.previousElementSibling;
+      while(sb){
+        if(sb.matches("h2,.set-title")){ head = sb; break; }
+        var inner = sb.matches(".card-header-row") ? sb.querySelector("h2") : null;
+        if(inner){ head = inner; break; }
+        sb = sb.previousElementSibling;
+      }
+      if(head) break;
+      node = node.parentElement;
+      if(!node || node.classList.contains("screen")) break;
+    }
+    if(!head) return;
+    var g = null;
+    for(var i = 0; i < groups.length; i++) if(groups[i].head === head){ g = groups[i]; break; }
+    if(!g){ g = { head: head, ps: [] }; groups.push(g); }
+    g.ps.push(p);
+  });
+  var bind = function(btn, ps){
+    btn.addEventListener("click", function(e){
+      e.preventDefault(); e.stopPropagation();
+      var open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      ps.forEach(function(p){ p.hidden = !open; });
+      if(open && ps.length){
+        var card = ps[0].closest(".card[data-svc]");
+        if(card && !(uiPrefs.svcOpen && uiPrefs.svcOpen[card.dataset.svc])) toggleSvc(card.dataset.svc);
+        var det = ps[0].closest("details");
+        if(det) det.open = true;
+      }
+    });
+  };
+  groups.forEach(function(g){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "info-btn"; b.textContent = "i";
+    b.setAttribute("aria-label", "Справка"); b.setAttribute("aria-expanded", "false");
+    g.head.appendChild(b);
+    bind(b, g.ps);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".info-btn[data-for]"), function(b){
+    var t = document.getElementById(b.getAttribute("data-for"));
+    b.setAttribute("aria-expanded", "false");
+    if(t) bind(b, [t]);
+  });
+}
+
 function initServiceCards(){
   document.querySelectorAll("#screen-rates .card[data-svc], #screen-settings .card[data-svc]").forEach(function(card){
     var key = card.dataset.svc;
@@ -5153,7 +5204,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.39";
+var APP_VERSION = "2026-12-20.40";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -6388,6 +6439,7 @@ function updateToTop(){
 }
 window.addEventListener("scroll", updateToTop, { passive: true });
 
+initInfoButtons();
 init();
 remSchedule(2500);
 setTimeout(rateAutoRun, 3000);
