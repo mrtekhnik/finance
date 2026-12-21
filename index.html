@@ -366,7 +366,10 @@
   .rate-group-title{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--ink-soft); margin:10px 0 2px; text-transform:uppercase; letter-spacing:.3px;}
   .card-header-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;}
   .card-header-row h2{margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .hist-refresh-btn{flex:0 0 auto; width:auto; padding:7px 12px; font-size:calc(12px * var(--fs,1));}
+  .hist-refresh-btn{flex:0 0 auto; width:auto; height:40px; min-width:40px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:12px; font-size:calc(13.5px * var(--fs,1)); line-height:1;}
+  .btn.hist-refresh-btn{display:inline-flex; width:auto; white-space:nowrap;}
+  .btn.ghost.hist-refresh-btn.on{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .card-header-row .hist-refresh-btn svg{display:block;}
   #cardMonth .ops-sum{margin-bottom:0;}
   #cardMonth #monthBody{margin-top:12px;}
   #cardMonth .card-header-row h2{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2;}
@@ -475,7 +478,7 @@
   .lock-box input{text-align:center; font-size:calc(18px * var(--fs,1)); letter-spacing:3px;}
   .lock-error{color:var(--danger-ink); font-size:calc(13px * var(--fs,1)); margin-top:10px;}
   .icon-btn{
-    width:40px; height:40px; border-radius:50%; border:1px solid var(--pline); background:var(--btn-bg);
+    width:40px; height:40px; border-radius:12px; border:1px solid var(--pline); background:var(--btn-bg);
     color:var(--ink); font-size:calc(15px * var(--fs,1)); display:flex; align-items:center; justify-content:center;
   }
   .icon-btn:active{background:var(--border);}
@@ -643,8 +646,8 @@
     <div class="card-header-row" style="margin-bottom:12px;">
       <h2 id="monthTitle">Месяц</h2>
       <div style="display:flex; gap:8px; flex:0 0 auto;">
-        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="toggleSection('month')" aria-label="Диаграмма и показатели" title="Диаграмма и показатели">📊 <span class="chev" id="monthChev">▾</span></button>
-        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')" aria-label="Операции" title="Операции">📋 ›</button>
+        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" id="monthBtn" onclick="toggleSection('month')" aria-label="Диаграмма и показатели" title="Диаграмма и показатели"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg><span class="chev" id="monthChev" hidden>▾</span></button>
+        <button type="button" class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="showScreen('ops')" aria-label="Операции" title="Операции"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
       </div>
     </div>
     <div class="ops-sum">
@@ -663,7 +666,7 @@
   <div class="card" id="cardGoals">
     <div class="card-header-row">
       <h2>Цели</h2>
-      <button class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="editingGoalId=null; openGoalSheet();">+ Цель</button>
+      <button class="btn ghost hist-refresh-btn" style="flex:0 0 auto; width:auto;" onclick="editingGoalId=null; openGoalSheet();"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Цель</button>
     </div>
     <div id="goalsEmpty" class="empty" style="padding:14px 8px 6px;" hidden><div class="big">🎯</div><p>Целей пока нет</p></div>
     <div id="goalsList"></div>
@@ -1609,6 +1612,8 @@
 </div>
 
 <script>
+var IC_EDIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+var IC_DEL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var DATA = { accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, budgets: { on: false, limits: {} }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
 var STORAGE_KEY = "savings-app-data";
 var editingId = null;
@@ -1898,7 +1903,7 @@ function renderHome(){
       return '<div class="bank-acc-row"><span class="bank-acc-meta">' + esc(meta) + '</span>' +
         '<span class="bank-acc-right"><span class="bank-acc-amt">' + fmt(a.amount) + ' ' + currencySymbol(a.currency) + '</span>' +
         (a.type !== "Депозит" ? '<button type="button" class="icon-btn" aria-label="Пополнить или списать" title="Пополнить / списать" onclick="openAdjust(\'' + a.id + '\')">±</button>' : '<button type="button" class="icon-btn" style="visibility:hidden" tabindex="-1" aria-hidden="true">±</button>') +
-        '<button type="button" class="icon-btn" aria-label="Изменить счёт" onclick="editAccount(\'' + a.id + '\')">✎</button></span></div>';
+        '<button type="button" class="icon-btn" aria-label="Изменить счёт" onclick="editAccount(\'' + a.id + '\')">' + IC_EDIT + '</button></span></div>';
     }).join("");
     var row = document.createElement("div");
     row.className = "bar-row";
@@ -2219,7 +2224,7 @@ function renderOpenDeposits(){
       '<div class="top dep-toggle" onclick="toggleDepCard(\'' + a.id + '\')"><span class="bank"><span class="dep-chev">' + (collapsed ? '▸' : '▾') + '</span><span class="bank-dot" style="background:' + color + '"></span>' +
       esc(a.bank) + (a.name ? (' · ' + esc(a.name)) : '') + '</span>' +
       '<span class="top-right"><span class="amt">' + fmt(a.amount) + ' ' + currencySymbol(a.currency) + '</span>' +
-      '<button type="button" class="icon-btn" aria-label="Изменить депозит" onclick="event.stopPropagation(); editAccount(\'' + a.id + '\')">✎</button></span></div>' +
+      '<button type="button" class="icon-btn" aria-label="Изменить депозит" onclick="event.stopPropagation(); editAccount(\'' + a.id + '\')">' + IC_EDIT + '</button></span></div>' +
       '<div class="dates"><span>' + datesText + '</span>' + statusHtml + '</div>' +
       '<div class="dep-body"' + (collapsed ? ' hidden' : '') + '>' + projHtml + '</div>';
     wrap.appendChild(div);
@@ -2350,8 +2355,8 @@ function buildHistoryRow(item, chrono){
   row.innerHTML =
     '<div class="hist-left"><span class="hist-month">' + monthKeyToLabel(item.month) + '</span>' + deltaHtml + '</div>' +
     '<div class="hist-right"><span class="hist-val">' + fmt(item.totalUAH) + ' грн</span>' +
-    '<button class="icon-btn" aria-label="Изменить запись" onclick="openHistEdit(\'' + item.month + '\')">✎</button>' +
-    '<button class="icon-btn" aria-label="Удалить запись" onclick="deleteHistoryEntry(\'' + item.month + '\')">✕</button></div>';
+    '<button class="icon-btn" aria-label="Изменить запись" onclick="openHistEdit(\'' + item.month + '\')">' + IC_EDIT + '</button>' +
+    '<button class="icon-btn" aria-label="Удалить запись" onclick="deleteHistoryEntry(\'' + item.month + '\')">' + IC_DEL + '</button></div>';
   return row;
 }
 
@@ -2432,8 +2437,8 @@ function renderGoals(){
     div.innerHTML =
       '<div class="goal-top">' +
       '<div class="goal-name">' + esc(g.label || goalScopeLabel(g)) + '</div>' +
-      '<div class="goal-actions"><button class="icon-btn" aria-label="Изменить" onclick="editGoal(\'' + g.id + '\')">✎</button>' +
-      '<button class="icon-btn" aria-label="Удалить" onclick="deleteGoal(\'' + g.id + '\')">✕</button></div>' +
+      '<div class="goal-actions"><button class="icon-btn" aria-label="Изменить" onclick="editGoal(\'' + g.id + '\')">' + IC_EDIT + '</button>' +
+      '<button class="icon-btn" aria-label="Удалить" onclick="deleteGoal(\'' + g.id + '\')">' + IC_DEL + '</button></div>' +
       '</div>' +
       '<div class="goal-bar-track"><div class="goal-bar-fill" style="width:' + pctClamped + '%"></div></div>' +
       '<div class="goal-bottom"><span>' + fmt(current) + ' / ' + fmt(g.target) + ' ' + unit + '</span>' +
@@ -2685,7 +2690,7 @@ function renderAccounts(){
       '</div>' +
       '<div class="right"><div class="amount">'+fmt(a.amount)+' '+currencySymbol(a.currency)+'</div>' +
       (a.type !== "Депозит" ? '<button class="icon-btn" aria-label="Пополнить или списать" title="Пополнить / списать" onclick="openAdjust(\''+a.id+'\')">±</button>' : '<button type="button" class="icon-btn" style="visibility:hidden" tabindex="-1" aria-hidden="true">±</button>') +
-      '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">✎</button></div>';
+      '<button class="icon-btn" aria-label="Изменить" onclick="editAccount(\''+a.id+'\')">' + IC_EDIT + '</button></div>';
     (groupedByBank && grpBody ? grpBody : list).appendChild(div);
   });
   updateAccToggleIcon();
@@ -2801,8 +2806,8 @@ function renderCashback(){
       items.map(function(c){
         return '<div class="cb-row"><div class="cb-main"><span class="cb-name">' + esc(c.name) + '</span>' + (c.note ? '<span class="cb-note">' + esc(c.note) + '</span>' : '') + '</div>' +
           '<span class="cb-pct">' + String(c.pct).replace(".", ",") + '%</span>' +
-          '<button type="button" class="icon-btn" aria-label="Изменить" onclick="openCashback(\'' + c.id + '\')">✎</button>' +
-          '<button type="button" class="icon-btn" aria-label="Удалить" onclick="deleteCashback(\'' + c.id + '\')">✕</button></div>';
+          '<button type="button" class="icon-btn" aria-label="Изменить" onclick="openCashback(\'' + c.id + '\')">' + IC_EDIT + '</button>' +
+          '<button type="button" class="icon-btn" aria-label="Удалить" onclick="deleteCashback(\'' + c.id + '\')">' + IC_DEL + '</button></div>';
       }).join("") + '</div>';
   }).join("");
   wrap.innerHTML = html || '<div style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint);">Пока пусто — нажмите «+ Добавить в банк».</div>';
@@ -3347,7 +3352,7 @@ function renderTopUpsInForm(){
   }
   wrap.innerHTML = formTopUps.map(function(tu, i){
     return '<div class="topup-row"><span>' + formatDateRu(tu.date) + '</span><span>' + (tu.amount < 0 ? '−' : '+') + fmt(Math.abs(tu.amount)) + (tu.transferId ? ' ⇄' : '') + '</span>' +
-      '<button type="button" class="icon-btn" aria-label="Удалить пополнение" onclick="removeTopUpFromForm(' + i + ')">✕</button></div>';
+      '<button type="button" class="icon-btn" aria-label="Удалить пополнение" onclick="removeTopUpFromForm(' + i + ')">' + IC_DEL + '</button></div>';
   }).join("");
 }
 
@@ -3587,6 +3592,7 @@ function applySections(){
     if(!body || !chev) return;
     body.hidden = !uiPrefs[r[0]];
     chev.textContent = uiPrefs[r[0]] ? "▴" : "▾";
+    if(r[0] === "month"){ var mb = document.getElementById("monthBtn"); if(mb) mb.classList.toggle("on", !!uiPrefs.month); }
   });
   refreshOpenCards();
 }
@@ -5016,7 +5022,7 @@ function renderRecurring(){
     return '<div class="op-row"><div class="op-main" onclick="openRecSheet(\'' + r.id + '\')"><div class="op-cat">' + esc(r.cat) + (r.active ? '' : ' (выкл.)') + '</div>' +
       '<div class="op-sub">' + recFreqLabel(r) + (r.auto ? ' · авто' : ' · с напоминанием') + (next ? ' · след. ' + formatDateRu(next) : '') + (r.comment ? ' · ' + esc(r.comment) : '') + '</div></div>' +
       '<div class="op-amt ' + r.type + '">' + (r.type === "inc" ? "+" : "−") + fmt(r.amount) + '</div>' +
-      '<button type="button" class="icon-btn" aria-label="Изменить" onclick="openRecSheet(\'' + r.id + '\')">✎</button></div>';
+      '<button type="button" class="icon-btn" aria-label="Изменить" onclick="openRecSheet(\'' + r.id + '\')">' + IC_EDIT + '</button></div>';
   }).join("");
 }
 
@@ -5250,7 +5256,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-20.55";
+var APP_VERSION = "2026-12-21.56";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
