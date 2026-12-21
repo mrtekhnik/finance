@@ -486,7 +486,7 @@
   form.sheet{display:flex; flex-direction:column; gap:12px;}
   label{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); display:block; margin-bottom:5px;}
   select, input[type=text], input[type=number], input[type=date], input[type=month]{
-    width:100%; padding:11px 12px; border-radius:var(--radius-sm); border:1px solid var(--border);
+    width:100%; padding:11px 12px; border-radius:var(--radius-sm); border:1px solid var(--pline);
     background:var(--bg); font-size:calc(15px * var(--fs,1)); color:var(--ink); font-family:inherit;
   }
   input[type=date]{min-height:44px; -webkit-appearance:none; appearance:none;}
@@ -5258,7 +5258,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-22.58";
+var APP_VERSION = "2026-12-22.59";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
