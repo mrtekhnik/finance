@@ -104,6 +104,8 @@
   .donut-wrap{display:flex; align-items:center; gap:18px;}
   .legend{flex:1; display:flex; flex-direction:column; gap:7px;}
   .legend .item{display:flex; align-items:center; justify-content:space-between; font-size:calc(13px * var(--fs,1));}
+  .legend .item .sum{font-size:calc(14px * var(--fs,1)); font-weight:500; color:var(--ink); white-space:nowrap;}
+  .legend .item .pct{font-size:calc(13px * var(--fs,1)); font-weight:400; color:var(--ink-soft);}
   .legend .item .name{display:flex; align-items:center; gap:7px; color:var(--ink-soft);}
   .bar-row{margin-bottom:18px;}
   .bar-row .top{display:flex; justify-content:space-between; font-size:calc(13px * var(--fs,1)); margin-bottom:8px; align-items:center;}
@@ -647,6 +649,20 @@
   .icon-btn::after, .arrow-btn::after, .hist-refresh-btn::after, .acc-actions .btn::after, .seg button::after, .seg-btn::after, .cat-tile::after, .month-nav button::after{content:""; position:absolute; inset:-6px -3px;}
   .goal-actions .icon-btn::after{inset:-6px;}
   .info-btn::after{content:""; position:absolute; inset:-11px -8px;}
+  /* ===== Сетка шрифтов: итог 15/600 · сумма в строке 14/500 · название 14 · подпись 13 ===== */
+  .ops-sum .c .v, .split-two .box .val, .calc-summary .row.total span:last-child{font-size:calc(15px * var(--fs,1)); font-weight:600;}
+  .bank-acc-amt, .acc-item .amount, .op-amt, .m-ins-row span:last-child, .goal-bottom span:first-child, .cat-bar-top span:last-child, .calc-summary .row:not(.total) span:last-child, #svcSum-rates, .about-row span:last-child, .cb-row .cb-pct, .hist-month, .bud-total{font-size:calc(14px * var(--fs,1)); font-weight:500;}
+  #crossMid, .row > b{font-weight:500;}
+  .top.bar-toggle .bank, .top.dep-toggle .bank, .cb-bname, .group-header .group-name{font-size:calc(14px * var(--fs,1)); font-weight:600;}
+  .cb-name, .cat-bar-top span:first-child, .rate-row .cur, .sheet-panel label:has(input[type=checkbox]), #adjOpText, #syStatus{font-size:calc(14px * var(--fs,1)); font-weight:400; color:var(--ink);}
+  .calc-summary .row span:first-child, .about-row span:first-child{font-size:calc(13px * var(--fs,1));}
+  .calc-summary .row.total span:first-child{font-size:calc(14px * var(--fs,1));}
+  .rate-group-title.cur-title{font-weight:600;}
+  .rate-row .cur:first-child{min-width:4.6em;}
+  .btn, .btn.hist-refresh-btn, .acc-actions .btn, .cat-tile, .sort-bar select, .hist-period-row select, #logFilter{font-size:calc(14px * var(--fs,1));}
+  .hist-delta.pos{color:var(--pos-ink);}
+  .hero-cell .val{font-size:calc(16px * var(--fs,1)); font-weight:600;}
+  #cbMonthLabel, #cbCatCount{font-weight:500;}
 </style>
 </head>
 <body>
@@ -1147,7 +1163,7 @@
       </select></div>
     <div class="set-row"><span>Заголовки карточек</span>
       <select id="setHead" onchange="setSetting('headSize', this.value)">
-        <option value="small">Мелкие</option><option value="medium">Средние</option><option value="h1">Увеличенные</option><option value="h2">Большие</option><option value="large">Крупные</option>
+        <option value="small">Мелкие</option><option value="medium">Обычные</option><option value="h1">Увеличенные</option><option value="h2">Большие</option><option value="large">Крупные</option>
       </select></div>
     <div class="set-row"><span>Контраст текста</span>
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
@@ -1167,7 +1183,7 @@
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
       <span style="display:flex; gap:8px; align-items:center;"><input type="color" id="setBgColor" style="width:48px; height:38px; padding:2px; border-radius:8px; border:1px solid var(--border); background:var(--surface);" onchange="setBgColor(this.value)"><button type="button" class="btn ghost" style="width:auto; padding:8px 12px;" onclick="setBgColor('')">Сбросить</button></span></div>
     <details class="m-more" id="rgbMore"><summary>Цвет RGB</summary>
-    <div class="set-row" style="border-bottom:none; padding-top:4px;"><span style="font-size:12px; color:var(--ink-faint);">0–255, введите свой цвет</span>
+    <div class="set-row" style="border-bottom:none; padding-top:4px;"><span style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);">0–255, введите свой цвет</span>
       <span style="display:flex; gap:6px; align-items:center;"><input type="number" id="bgR" inputmode="numeric" min="0" max="255" placeholder="R" aria-label="Красный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgG" inputmode="numeric" min="0" max="255" placeholder="G" aria-label="Зелёный" style="width:58px;" onchange="setBgRgb()"><input type="number" id="bgB" inputmode="numeric" min="0" max="255" placeholder="B" aria-label="Синий" style="width:58px;" onchange="setBgRgb()"></span></div>
     </details>
     <div class="set-row"><span>Начальный экран</span>
@@ -1185,7 +1201,7 @@
       <select id="setRateAuto" onchange="setSetting('rateAuto', this.value)">
         <option value="twice">2 раза в сутки</option><option value="daily">Раз в сутки</option><option value="open">При открытии</option><option value="off">Выключено</option>
       </select></div>
-    <div class="set-row" id="rateTimes"><span>Время обновления<br><span style="font-size:12px; color:var(--ink-faint);">утро и вечер</span></span>
+    <div class="set-row" id="rateTimes"><span>Время обновления<br><span style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);">утро и вечер</span></span>
       <span style="display:flex; gap:6px; align-items:center;"><select id="setRateAm" aria-label="Утро" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select><select id="setRatePm" aria-label="Вечер" onchange="setRateTime()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></span></div>
     <div class="set-row"><span>Уведомления в Telegram</span>
       <input type="checkbox" id="setTgOn" style="width:22px;height:22px;" onchange="setSetting('tgOn', this.checked)"></div>
@@ -1920,7 +1936,7 @@ function renderHome(){
     var pct = curPercentages[idx];
     var div = document.createElement("div");
     div.className = "item";
-    div.innerHTML = '<span class="name"><span class="dot" style="background:'+CUR_COLORS[key]+'"></span>'+pair[1]+'</span><span>'+fmt(t.byCur[key])+' ('+pct+'%)</span>';
+    div.innerHTML = '<span class="name"><span class="dot" style="background:'+CUR_COLORS[key]+'"></span>'+pair[1]+'</span><span class="sum">'+fmt(t.byCur[key])+' <span class="pct">('+pct+'%)</span></span>';
     legend.appendChild(div);
   });
 
@@ -4880,7 +4896,7 @@ function renderSettingsForm(){
     var def = presets[0][0].toLowerCase();
     sw.innerHTML = presets.map(function(c, i){
       var on = (cur || def) === c[0].toLowerCase();
-      return '<button type="button" title="' + c[1] + '" aria-label="' + c[1] + '" onclick="setBgColor(\'' + (i === 0 ? '' : c[0]) + '\')" style="width:40px;height:40px;border-radius:50%;background:' + c[0] + ';border:' + (on ? '3px solid var(--accent-ink)' : '1px solid var(--border)') + ';"></button>';
+      return '<button type="button" title="' + c[1] + '" aria-label="' + c[1] + '" aria-pressed="' + on + '" onclick="setBgColor(\'' + (i === 0 ? '' : c[0]) + '\')" style="width:40px;height:40px;border-radius:50%;background:' + c[0] + ';border:' + (on ? '3px solid var(--accent-ink)' : '1px solid var(--pline)') + ';padding:0;display:flex;align-items:center;justify-content:center;color:var(--accent-ink);">' + (on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</button>';
     }).join("");
     var pick = document.getElementById("setBgColor"); if(pick) pick.value = cur || def;
     var hx = cur || def;
@@ -5299,7 +5315,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-22.60";
+var APP_VERSION = "2026-12-22.61";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
