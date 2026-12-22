@@ -17,7 +17,7 @@
     --tile-bg:#E2E7EF; --tile-hero:#D3DBE8; --stripe:#B9C4D8; --stripe:var(--wline); --stripe2:#8C9CB5; --stripe2:color-mix(in srgb, var(--wline) 60%, #3E4E6B);
     --surface:#FFFFFF;
     --ink:#22303F;
-    --ink-soft:#66748A;
+    --ink-soft:#566378;
     --ink-faint:#5B6779;
     --primary:#3E4E6B;
     --primary-soft:#E7EBF3;
@@ -61,7 +61,7 @@
   .topbar h1{padding-right:124px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0; font-size:calc(18px * var(--fs,1)); font-weight:500; letter-spacing:.2px;}
   .tb-ico{display:inline-flex; vertical-align:-3px; margin-right:6px; opacity:.92;} .tb-ico svg{width:calc(18px * var(--fs,1)); height:calc(18px * var(--fs,1));}
   @media (max-width:400px){ .topbar{padding-left:16px;} .topbar h1{padding-right:118px; font-size:calc(17px * min(var(--fs,1),1.05)); letter-spacing:0;} .tb-ico svg{width:17px; height:17px;} .tb-ico{margin-right:5px;} }
-  .topbar .sub{font-size:calc(12.5px * var(--fs,1)); opacity:.78; margin-top:2px; padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .topbar .sub{font-size:calc(13px * var(--fs,1)); opacity:.78; margin-top:2px; padding-right:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .screen{padding:16px 16px 100px; max-width:520px; margin:0 auto;}
   .screen[hidden]{display:none;}
   .card{
@@ -81,7 +81,7 @@
   #opsHead .month-nav .m-pick{background:var(--btn-bg); border:1px solid var(--pline); border-radius:10px; height:34px; display:flex; align-items:center; justify-content:center; padding:0 2px; min-width:0; font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-title{font-size:calc(14px * min(var(--fs,1),1.05));}
   #opsHead .month-nav button{width:34px; height:34px;}
-  #opsHead .month-nav button.m-pill{width:auto; height:34px; padding:0 6px; font-size:calc(11px * min(var(--fs,1),1.05));}
+  #opsHead .month-nav button.m-pill{width:auto; height:34px; padding:0 6px; font-size:calc(12px * min(var(--fs,1),1.05));}
   #opsHead .month-nav .m-pick{overflow:hidden; text-overflow:ellipsis;}
   #opsHead .month-nav .m-pick .m-caret{display:none;}
   #opsHead .month-nav button.m-pill.on{background:var(--primary); border-color:var(--primary); color:#fff;}
@@ -121,15 +121,15 @@
   :root:not([data-theme="dark"]) .split-two .box.nondep .bx-ico{background:#5F7396;}
   .split-two .lbl{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-bottom:4px; display:flex; align-items:center; justify-content:center; gap:5px;}
   .split-two .val{font-size:calc(14px * var(--fs,1)); font-weight:500;}
-  .split-two .box-pct{font-size:calc(12.5px * var(--fs,1)); font-weight:600; color:var(--accent-ink); background:var(--chip-bg); padding:1px 6px; border-radius:8px;}
+  .split-two .box-pct{font-size:calc(13px * var(--fs,1)); font-weight:600; color:var(--accent-ink); background:var(--chip-bg); padding:1px 6px; border-radius:8px;}
   .split-two .box-sub{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-top:3px;}
-  .box-extra-inline{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-top:6px; padding-top:6px; border-top:1px solid var(--hair);}
+  .box-extra-inline{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-top:6px; padding-top:6px; border-top:1px solid var(--hair);}
   .bar-row .top .val{display:flex; align-items:center; gap:6px;}
-  .bar-pct{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--ink-soft); background:var(--bg); padding:1px 6px; border-radius:8px;}
-  .bar-breakdown{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:4px;}
+  .bar-pct{font-size:calc(13px * var(--fs,1)); font-weight:600; color:var(--ink-soft); background:var(--bg); padding:1px 6px; border-radius:8px;}
+  .bar-breakdown{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:4px;}
   .bar-toggle{cursor:pointer; -webkit-tap-highlight-color:transparent;}
   .bank-acc-list{margin-top:8px; background:var(--bg); border-radius:10px; padding:4px 10px;}
-  .bank-acc-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #C0CAD8; font-size:calc(12.5px * var(--fs,1));}
+  .bank-acc-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #C0CAD8; font-size:calc(13px * var(--fs,1));}
   .bank-acc-row:last-child{border-bottom:none;}
   .bank-acc-meta{color:var(--ink-soft); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .bank-acc-right{display:flex; align-items:center; gap:8px; flex-shrink:0;}
@@ -154,7 +154,7 @@
   .set-row:last-child{border-bottom:none;}
   .set-row input[type=number]{width:84px; text-align:right; padding:8px 10px;}
   .set-row select{width:auto;}
-  .set-title{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:14px 0 6px;}
+  .set-title{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:14px 0 6px;}
   .home-set-row{display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border);}
   .home-set-row label{flex:1; margin:0; display:flex; align-items:center; gap:10px; font-size:calc(14px * var(--fs,1)); color:var(--ink);}
   .home-set-row input[type=checkbox]{width:20px; height:20px;}
@@ -165,17 +165,17 @@
   .cat-pick.nocat b{color:var(--ink-faint); font-weight:400;}
   .cat-pick:active{background:var(--bg);}
   .m-toggle{display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding:10px 0 2px; border-top:1px solid var(--border); font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); cursor:pointer; user-select:none;}
-  .log-edit{margin-top:7px; margin-right:6px; background:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft);}
+  .log-edit{margin-top:7px; margin-right:6px; background:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);}
   .dep-toggle{cursor:pointer; user-select:none;}
   .dep-body[hidden]{display:none;}
-  .dep-chev{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-right:2px;}
+  .dep-chev{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-right:2px;}
 
   .m-ins{margin-top:12px; border-top:1px solid var(--border); padding-top:10px;}
   .m-ins-row{display:flex; justify-content:space-between; gap:12px; font-size:calc(13px * var(--fs,1)); padding:4px 0; color:var(--ink-soft);}
   .m-ins-row span:last-child{color:var(--ink); font-weight:500; text-align:right;}
-  .m-ins-note{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:4px;}
+  .m-ins-note{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:4px;}
   .m-more{margin-top:10px;} .m-more summary{cursor:pointer; color:var(--accent-ink); font-size:calc(13px * var(--fs,1)); padding:6px 0; list-style:none;} .m-more summary::-webkit-details-marker{display:none;} .m-more summary::after{content:"  ▾"; white-space:pre; font-size:.85em;} .m-more[open] summary::after{content:"  ▴"; white-space:pre;}
-  .m-stale{margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--gold-soft); color:var(--warn-ink); font-size:calc(12.5px * var(--fs,1));}
+  .m-stale{margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--gold-soft); color:var(--warn-ink); font-size:calc(13px * var(--fs,1));}
 
   .m-bars{display:flex; align-items:flex-end; gap:8px; height:84px; margin-top:6px;}
   .m-col{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:4px; min-width:0;}
@@ -183,15 +183,15 @@
   .m-pair i{display:block; width:42%; max-width:16px; border-radius:3px 3px 0 0; min-height:2px;}
   .m-pair i.none{width:10px; height:2px; min-height:2px; background:var(--border); border-radius:1px;}
   .m-pair i.inc{background:var(--pos-bar);} .m-pair i.exp{background:var(--primary);}
-  .m-lbl{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap;}
-  .m-legend{display:flex; gap:14px; font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
+  .m-lbl{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap;}
+  .m-legend{display:flex; gap:14px; font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
   .m-legend b{display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px;}
 
   .month-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
   .month-nav button{width:40px; height:40px; border-radius:10px; border:1px solid var(--pline); background:var(--btn-bg); font-size:calc(18px * var(--fs,1)); color:var(--ink);}
   .month-nav{gap:6px;}
   .month-nav button{width:34px; height:34px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; padding:0;}
-  .month-nav button.m-pill{width:auto; height:34px; border-radius:10px; padding:0 9px; font-size:calc(12px * var(--fs,1)); white-space:nowrap;}
+  .month-nav button.m-pill{width:auto; height:34px; border-radius:10px; padding:0 9px; font-size:calc(13px * var(--fs,1)); white-space:nowrap;}
   .month-nav button.m-pill.on{background:var(--primary); color:#fff; border-color:var(--primary);}
   .month-nav .m-pick{position:relative; flex:1 1 auto; text-align:center; white-space:nowrap; cursor:pointer;}
   .month-nav .m-pick input{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; border:none; padding:0;}
@@ -215,7 +215,7 @@
   .op-row:last-child{border-bottom:none;}
   .op-main{flex:1; min-width:0; cursor:pointer;}
   .op-cat{font-size:calc(14px * var(--fs,1)); font-weight:500;}
-  .op-sub{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .op-sub{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .op-amt{font-size:calc(14.5px * var(--fs,1)); font-weight:500; white-space:nowrap;}
   .cat-bar-row{margin-bottom:9px;}
   .cat-bar-top{display:flex; justify-content:space-between; font-size:calc(13px * var(--fs,1)); margin-bottom:4px; gap:8px;}
@@ -238,19 +238,19 @@
   .info-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--ink-soft);font:italic 700 13px/1 Georgia,serif;text-transform:none;letter-spacing:0;padding:0;vertical-align:middle;cursor:pointer;-webkit-tap-highlight-color:transparent;}
   .info-btn[aria-expanded="true"]{color:var(--ink);border-color:var(--ink-soft);}
   .card-info[hidden]{display:none !important;}
-  .op-search-info{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
-  .ops-year{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
+  .op-search-info{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;}
+  .ops-year{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); text-align:center; margin:-4px 0 12px;}
   .ops-year b{color:var(--ink); font-weight:600;}
   .bud-warn .bar-fill{background:#e0a100}.bud-over .bar-fill{background:#d64545}.bud-total{font-size:calc(13px * var(--fs,1));margin:0 0 10px;font-weight:600}.bud-total.bud-warn{color:#b07d00}.bud-total.bud-over{color:#d64545}
-.cat-delta{font-size:calc(11.5px * var(--fs,1)); margin-left:6px; white-space:nowrap;}
+.cat-delta{font-size:calc(12px * var(--fs,1)); margin-left:6px; white-space:nowrap;}
   .cat-delta.up{color:var(--danger-ink);} .cat-delta.down{color:var(--pos-ink);} .cat-delta.same{color:var(--ink-faint);}
-  .dep-interest{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:12px 0 0; line-height:1.45;}
+  .dep-interest{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:12px 0 0; line-height:1.45;}
   .dep-interest b{color:var(--ink); font-weight:600;}
-  .coll-summary{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); white-space:nowrap; flex:0 0 auto;}
+  .coll-summary{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); white-space:nowrap; flex:0 0 auto;}
   .coll-summary.pos{color:var(--pos-ink);} .coll-summary.neg{color:var(--danger-ink);}
   .hist-toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
   .hist-toolbar .hist-period-row{margin:0;}
-  .risk-count{font-size:calc(12.5px * var(--fs,1)); font-weight:500; white-space:nowrap; flex:0 0 auto;}
+  .risk-count{font-size:calc(13px * var(--fs,1)); font-weight:500; white-space:nowrap; flex:0 0 auto;}
   #cardRisk.risk-has{background:var(--risk-warn-bg); border-color:var(--risk-warn-bd);}
   #cardRisk.risk-has .risk-count{color:var(--warn-ink);}
   #cardRisk.risk-danger{background:var(--risk-dang-bg); border-color:var(--risk-dang-bd);}
@@ -262,18 +262,18 @@
   .search-wrap input{background:var(--surface); border:1px solid var(--border);}
   .sort-bar{margin-bottom:14px;}
   .acc-actions .btn{flex:1; padding:9px 10px; font-size:calc(13px * var(--fs,1));}
-  .hint-line{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:-4px;}
+  .hint-line{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); line-height:1.4; margin-top:-4px;}
   .log-item{padding:11px 0; border-bottom:1px solid var(--border);}
   .log-item:last-child{border-bottom:none;}
   .log-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px;}
   .log-title{font-size:calc(14px * var(--fs,1)); font-weight:500; color:var(--ink);}
-  .log-date{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap;}
-  .log-line{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin-top:3px; line-height:1.4;}
-  .log-badge{display:inline-block; font-size:calc(12px * var(--fs,1)); padding:2px 7px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:var(--ink-soft); margin-right:6px; font-weight:400;}
-  .log-revert{margin-top:7px; background:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft);}
+  .log-date{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); white-space:nowrap;}
+  .log-line{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-top:3px; line-height:1.4;}
+  .log-badge{display:inline-block; font-size:calc(13px * var(--fs,1)); padding:2px 7px; border-radius:10px; background:var(--bg); border:1px solid var(--border); color:var(--ink-soft); margin-right:6px; font-weight:400;}
+  .log-revert{margin-top:7px; background:none; border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);}
   .log-item.reverted .log-title, .log-item.reverted .log-line{text-decoration:line-through; opacity:.6;}
 
-  .hist-period-row select{width:auto; padding:7px 10px; font-size:calc(12.5px * var(--fs,1));}
+  .hist-period-row select{width:auto; padding:7px 10px; font-size:calc(13px * var(--fs,1));}
   .topup-row{
     display:flex; align-items:center; justify-content:space-between; gap:8px;
     background:var(--bg); border-radius:8px; padding:7px 10px; margin-bottom:6px; font-size:calc(13px * var(--fs,1));
@@ -289,9 +289,9 @@
   .deposit-term-item .amt{color:var(--ink-soft);}
   .deposit-term-item .top-right{display:flex; align-items:center; gap:8px; flex-shrink:0;}
   .deposit-term-item .icon-btn{width:34px; height:34px; font-size:calc(13px * var(--fs,1)); background:var(--surface);}
-  .deposit-term-item .dates{display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft);}
+  .deposit-term-item .dates{display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);}
   .deposit-term-item .status{
-    font-size:calc(12px * var(--fs,1)); padding:2px 8px; border-radius:10px; font-weight:500;
+    font-size:calc(13px * var(--fs,1)); padding:2px 8px; border-radius:10px; font-weight:500;
   }
   .status.active{background:var(--green-soft); color:var(--pos-ink2);}
   .status.expired{background:var(--danger-bg); color:var(--danger-ink);}
@@ -303,44 +303,40 @@
   .reminder-icon{font-size:calc(18px * var(--fs,1)); flex-shrink:0;}
   .backup-reminder{
     background:var(--gold-soft); color:var(--warn-ink); border-radius:var(--radius-sm); padding:10px 12px;
-    font-size:calc(12.5px * var(--fs,1)); margin-bottom:12px; line-height:1.4;
+    font-size:calc(13px * var(--fs,1)); margin-bottom:12px; line-height:1.4;
   }
-  .risk-item{padding:9px 11px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); margin-bottom:8px; line-height:1.4;}
+  .risk-item{padding:9px 11px; border-radius:8px; font-size:calc(13px * var(--fs,1)); margin-bottom:8px; line-height:1.4;}
   .risk-item:last-child{margin-bottom:0;}
   .risk-item.warn{background:var(--gold-soft); color:var(--warn-ink);}
   .risk-item.danger{background:var(--danger-bg); color:var(--danger-ink);}
-  .risk-ok{padding:9px 11px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); background:var(--green-soft); color:var(--pos-ink2);}
-  .dep-proj-hint{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
+  .risk-ok{padding:9px 11px; border-radius:8px; font-size:calc(13px * var(--fs,1)); background:var(--green-soft); color:var(--pos-ink2);}
+  .dep-proj-hint{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;}
   .dep-projection{margin-top:10px; padding-top:9px; border-top:1px dashed var(--border);}
-  .dep-proj-summary{display:flex; justify-content:space-between; align-items:center; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); gap:8px;}
+  .dep-proj-summary{display:flex; justify-content:space-between; align-items:center; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); gap:8px;}
   .dep-proj-income{font-weight:600; color:var(--pos-ink2); white-space:nowrap;}
-  .dep-proj-net{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:3px;}
+  .dep-proj-net{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:3px;}
   .dep-proj-toggle{
-    background:none; border:none; color:var(--accent-ink); font-size:calc(12px * var(--fs,1)); font-family:inherit;
+    background:none; border:none; color:var(--accent-ink); font-size:calc(13px * var(--fs,1)); font-family:inherit;
     padding:6px 0 0; text-align:left;
   }
   .dep-monthly-table{margin-top:6px; background:var(--bg); border-radius:8px; padding:6px 10px;}
-  .dep-month-row{display:flex; justify-content:space-between; font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); padding:4px 0; border-bottom:1px solid var(--border);}
+  .dep-month-row{display:flex; justify-content:space-between; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); padding:4px 0; border-bottom:1px solid var(--border);}
   .dep-month-row:last-child{border-bottom:none;}
   .calc-row{margin-top:14px;}
   .calc-row label{display:block; margin-bottom:6px;}
   .calc-swap{text-align:center; font-size:calc(15px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 -2px;}
-  .calc-rate-info{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-top:10px; text-align:center;}
+  .calc-rate-info{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-top:10px; text-align:center;}
   .seg-toggle{display:flex; background:var(--btn-bg); border-radius:var(--radius-sm); padding:3px; gap:3px; margin-top:12px;}
-  .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
+  .seg-btn{flex:1; border:none; background:transparent; padding:9px 4px; border-radius:8px; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); font-family:inherit;}
   .seg-btn.active{background:var(--surface); color:var(--accent-ink); font-weight:500; box-shadow:0 1px 3px rgba(0,0,0,.1);}
   .rate-group{margin-bottom:8px;}
 
   /* контраст окон (линии карточек) */
-  :root{--wline:#B9C4D8; --pline:#B9C4D8; --sh:none;}
-  :root[data-theme="dark"]{--wline:#3A4A66; --pline:#4A5772;}
-  :root[data-wc="l1"]{--border:#D7DDE6; --wline:#AEBACE; --pline:#AEBACE;}
-  :root[data-wc="high"]{--border:#CBD2DC; --wline:#A0AEC4; --pline:#A0AEC4;}
-  :root[data-wc="l3"]{--border:#B2BCC9; --wline:#8C9CB5; --pline:#8C9CB5;}
+  :root{--border:#D7DDE6; --wline:#AEBACE; --pline:#AEBACE; --sh:none;}
+  :root[data-theme="dark"]{--border:#323C4C; --wline:#4A5C7E; --pline:#566684;}
+  :root[data-wc="high"]{--border:#B2BCC9; --wline:#8C9CB5; --pline:#8C9CB5;}
   :root[data-wc="max"]{--border:#9AA5B4; --wline:#6F819E; --pline:#6F819E;}
-  :root[data-theme="dark"][data-wc="l1"]{--border:#323C4C; --wline:#4A5C7E; --pline:#566684;}
-  :root[data-theme="dark"][data-wc="high"]{--border:#3B4658; --wline:#5C7096; --pline:#65769A;}
-  :root[data-theme="dark"][data-wc="l3"]{--border:#46526A; --wline:#7388B0; --pline:#7A8CB0;}
+  :root[data-theme="dark"][data-wc="high"]{--border:#46526A; --wline:#7388B0; --pline:#7A8CB0;}
   :root[data-theme="dark"][data-wc="max"]{--border:#53607A; --wline:#9AAED2; --pline:#9DB0D2;}
   /* тени окон */
   :root[data-shadow="s1"]{--sh:0 1px 3px rgba(20,30,50,.12);}
@@ -350,10 +346,6 @@
   :root[data-theme="dark"][data-shadow="s2"]{--sh:0 3px 10px rgba(0,0,0,.6);}
   :root[data-theme="dark"][data-shadow="s3"]{--sh:0 6px 18px rgba(0,0,0,.8);}
   .screen > .card, .acc-group{box-shadow:var(--sh);}
-  :root[data-contrast="l1"]{--ink:#1A2431; --ink-soft:#56627A; --ink-faint:#525E6F;}
-  :root[data-contrast="l3"]{--ink:#080F18; --ink-soft:#2C3748; --ink-faint:#36404E;}
-  :root[data-theme="dark"][data-contrast="l1"]{--ink:#EEF1F6; --ink-soft:#B7C1CF; --ink-faint:#9AA6B6;}
-  :root[data-theme="dark"][data-contrast="l3"]{--ink:#FAFBFD; --ink-soft:#DCE2EB; --ink-faint:#C6CEDA;}
   :root[data-contrast="high"]{--ink:#121B26; --ink-soft:#3C4859; --ink-faint:#454F5E;}
   :root[data-contrast="max"]{--ink:#000; --ink-soft:#1C2430; --ink-faint:#2A3340;}
   :root[data-theme="dark"][data-contrast="high"]{--ink:#F5F7FA; --ink-soft:#CCD4E0; --ink-faint:#B6C0CE;}
@@ -363,7 +355,7 @@
   .rate-group-title.cur-title{display:flex; align-items:center; gap:8px; font-size:calc(15px * var(--fs,1)); font-weight:700; color:var(--ink); text-transform:none; letter-spacing:.3px; margin:14px 0 4px;}
   .cur-ico{font-size:calc(17px * var(--fs,1)); font-weight:700; line-height:1; width:16px; text-align:center;}
   .cur-ico.usd{color:#B8932E;} .cur-ico.eur{color:#4E9470;}
-  .rate-group-title{font-size:calc(12px * var(--fs,1)); font-weight:600; color:var(--ink-soft); margin:10px 0 2px; text-transform:uppercase; letter-spacing:.3px;}
+  .rate-group-title{font-size:calc(13px * var(--fs,1)); font-weight:600; color:var(--ink-soft); margin:10px 0 2px; text-transform:uppercase; letter-spacing:.3px;}
   .card-header-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;}
   .card-header-row h2{margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .hist-refresh-btn{flex:0 0 auto; width:auto; height:36px; min-width:36px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:10px; font-size:calc(13.5px * var(--fs,1)); line-height:1;}
@@ -383,13 +375,13 @@
   #cardGoals .hist-refresh-btn{width:92px !important; padding:0;}
   .goal-bar-track{background:var(--bg); border-radius:8px; height:10px; overflow:hidden;}
   .goal-bar-fill{background:var(--primary); height:100%; border-radius:8px;}
-  .goal-bottom{display:flex; justify-content:space-between; align-items:center; margin-top:5px; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft);}
+  .goal-bottom{display:flex; justify-content:space-between; align-items:center; margin-top:5px; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);}
   .goal-pct{font-weight:600; color:var(--accent-ink);}
   .hist-row{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:calc(13px * var(--fs,1));}
   .hist-row:last-child{border-bottom:none;}
   .hist-left{display:flex; flex-direction:column; min-width:0;}
   .hist-month{font-weight:500; color:var(--ink);}
-  .hist-delta{font-size:calc(12px * var(--fs,1)); margin-top:2px;}
+  .hist-delta{font-size:calc(13px * var(--fs,1)); margin-top:2px;}
   .hist-delta.pos{color:var(--pos-ink2);}
   .hist-delta.neg{color:var(--danger-ink);}
   .hist-right{display:flex; align-items:center; gap:6px; flex-shrink:0;}
@@ -418,7 +410,7 @@
   }
   .acc-item .info{min-width:0;}
   .acc-item .bank{font-size:calc(14px * var(--fs,1)); font-weight:500; color:var(--ink); display:flex; align-items:center;}
-  .acc-item .meta{font-size:calc(12px * var(--fs,1)); color:var(--ink-soft); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .acc-item .meta{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .acc-item .right{display:flex; align-items:center; gap:12px; flex-shrink:0;}
   .acc-item .icon-btn{width:34px; height:34px;}
   .acc-item .amount{font-size:calc(14.5px * var(--fs,1)); font-weight:500; text-align:right;}
@@ -437,7 +429,7 @@
   .acc-group .acc-item:last-child{border-bottom:none;}
   .acc-group .acc-item .icon-btn{width:34px; height:34px;}
   .group-header{
-    display:flex; align-items:center; gap:8px; margin:16px 3px 7px; font-size:calc(12px * var(--fs,1)); font-weight:600;
+    display:flex; align-items:center; gap:8px; margin:16px 3px 7px; font-size:calc(13px * var(--fs,1)); font-weight:600;
     color:var(--ink-soft); text-transform:uppercase; letter-spacing:.4px;
   }
   .group-header:first-child{margin-top:0;}
@@ -484,7 +476,7 @@
   }
   .icon-btn:active{background:var(--border);}
   form.sheet{display:flex; flex-direction:column; gap:12px;}
-  label{font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); display:block; margin-bottom:5px;}
+  label{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); display:block; margin-bottom:5px;}
   select, input[type=text], input[type=number], input[type=date], input[type=month]{
     width:100%; padding:11px 12px; border-radius:var(--radius-sm); border:1px solid var(--pline);
     background:var(--bg); font-size:calc(15px * var(--fs,1)); color:var(--ink); font-family:inherit;
@@ -563,12 +555,12 @@
   #toastText{white-space:normal;}
   .toast-undo{
     flex:0 0 auto; width:auto; background:rgba(255,255,255,.14); color:#fff; border:none;
-    border-radius:14px; padding:6px 12px; font-size:calc(12.5px * var(--fs,1)); font-family:inherit; font-weight:500; white-space:nowrap;
+    border-radius:14px; padding:6px 12px; font-size:calc(13px * var(--fs,1)); font-family:inherit; font-weight:500; white-space:nowrap;
   }
   .toast-undo:active{background:rgba(255,255,255,.26);}
   .section-gap{height:6px;}
   .sort-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 12px;}
-  .sort-bar label{margin:0; font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); flex-shrink:0;}
+  .sort-bar label{margin:0; font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); flex-shrink:0;}
   .sort-bar select{
     width:auto; padding:8px 10px; font-size:calc(13px * var(--fs,1)); border-radius:var(--radius-sm);
     border:1px solid var(--border); background:var(--surface); color:var(--ink);
@@ -588,7 +580,7 @@
   .cb-row{display:flex; align-items:center; gap:6px; padding:6px 0; border-top:1px solid var(--hair);}
   .cb-main{flex:1 1 auto; min-width:0; display:flex; flex-direction:column;}
   .cb-name{word-break:break-word;}
-  .cb-note{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint);}
+  .cb-note{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint);}
   .cb-month{margin:0 0 8px; font-size:calc(14px * var(--fs,1));}
   .cb-mpick{position:relative; display:inline-block; cursor:pointer; color:var(--accent-ink);}
   .cb-mpick.stale b{color:var(--warn-ink);}
@@ -605,9 +597,56 @@
   .cf-col{flex:1 1 140px; min-width:0; border:1px solid var(--border); border-radius:10px; padding:8px; font-size:calc(13px * var(--fs,1));}
   .cf-t{font-weight:700; margin-bottom:4px; color:var(--ink-soft);}
   .cf-l{word-break:break-word;}
-  .cf-m{color:var(--ink-faint); font-size:calc(12px * var(--fs,1)); margin-top:4px;}
-  .cf-note{font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:8px 0;}
+  .cf-m{color:var(--ink-faint); font-size:calc(13px * var(--fs,1)); margin-top:4px;}
+  .cf-note{font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:8px 0;}
   .need-dec{display:inline-block; font-size:11px; font-weight:700; color:#8a5a00; background:#fff1d6; border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:middle;}
+
+  /* ===== Единый вид: один тон кнопок, тёмный — только выбранное и главное действие ===== */
+  button, input, select{font-family:inherit;}
+  input[type=checkbox]{accent-color:var(--primary);}
+  .btn{min-height:42px; padding:10px 12px; font-weight:500;}
+  .btn.hist-refresh-btn, .acc-actions .btn{min-height:36px;}
+  .hist-refresh-btn, .seg button, .cat-tile, .m-pill{font-weight:500;}
+  .btn.danger{border:1px solid var(--danger-ink);}
+  .icon-btn, .arrow-btn, .deposit-term-item .icon-btn{background:var(--btn-bg); color:var(--ink); border:1px solid var(--pline);}
+  .arrow-btn{width:34px; height:34px; border-radius:10px; font-size:calc(15px * var(--fs,1));}
+  .seg button, .cat-tile, .acc-actions .btn, .sort-bar select, .hist-period-row select{min-height:36px;}
+  .cat-tile{border-radius:10px;}
+  .seg button.on, .cat-tile.on{border-color:var(--primary);}
+  #accToggleAll{flex:0 0 auto; width:36px; height:36px;}
+  .sort-bar select{border-color:var(--pline); background:var(--bg);}
+  .seg-toggle{background:none; padding:0; gap:6px; border-radius:0;}
+  .seg-btn{background:var(--btn-bg); color:var(--ink); border:1px solid var(--pline); border-radius:10px; min-height:36px; font-size:calc(14px * var(--fs,1)); font-weight:500;}
+  .seg-btn.active{background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:none;}
+  .cat-pick{border:1px solid var(--pline); border-radius:10px; background:var(--bg); color:var(--ink);}
+  .deposit-term-item{background:var(--bg);}
+  .chip, .cb-chip{background:var(--bg); border:1px solid var(--pline); border-radius:10px; min-height:36px; padding:2px 4px 2px 12px; gap:2px; font-size:calc(14px * var(--fs,1));}
+  .chip button, .cb-chip button{color:var(--ink); width:32px; height:32px; padding:0; font-size:calc(14px * var(--fs,1));}
+  .bank-order-row{border-color:var(--pline);}
+  .info-btn{border-color:var(--pline);}
+  .switch .slider{background:var(--pline);}
+  .to-top{border-color:var(--pline);}
+  /* Важные цифры — тёмные, как на Главной; серым остаются подписи */
+  .group-header .group-total, .acc-group .group-header .group-total{color:var(--ink); font-weight:600; font-size:calc(15px * var(--fs,1));}
+  .bar-row .top .val{color:var(--ink); font-weight:500; font-size:calc(14px * var(--fs,1));}
+  .hist-val{color:var(--ink); font-size:calc(14px * var(--fs,1));}
+  .deposit-term-item .amt{color:var(--ink); font-weight:500; font-size:calc(14px * var(--fs,1));}
+  .goal-bottom{color:var(--ink);}
+  .calc-summary .row span:last-child{color:var(--ink);}
+  #svcSum-rates{color:var(--ink); font-weight:500;}
+  .hero-cell .val{color:var(--ink);}
+  /* Плитки депозитов одной ширины, на узком экране процент переносится */
+  .split-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .split-two .box.dep, .split-two .box.nondep{padding-left:6px; padding-right:6px;}
+  .split-two .lbl{flex-wrap:wrap;}
+  #transferOverlay .hint-line{margin-top:4px;}
+  .btn-row > *{min-width:0;}
+  input[type=date]{min-width:0; max-width:100%;}
+  /* Невидимая зона нажатия до 44 px у мелких кнопок; вбок — не дальше середины зазора */
+  .icon-btn, .arrow-btn, .info-btn, .hist-refresh-btn, .acc-actions .btn, .seg button, .seg-btn, .cat-tile, .month-nav button{position:relative;}
+  .icon-btn::after, .arrow-btn::after, .hist-refresh-btn::after, .acc-actions .btn::after, .seg button::after, .seg-btn::after, .cat-tile::after, .month-nav button::after{content:""; position:absolute; inset:-6px -3px;}
+  .goal-actions .icon-btn::after{inset:-6px;}
+  .info-btn::after{content:""; position:absolute; inset:-11px -8px;}
 </style>
 </head>
 <body>
@@ -774,7 +813,7 @@
       <option value="amount_asc">Счёт: сумма ↑</option>
       <option value="type">По типу счёта</option>
     </select>
-    <button type="button" class="icon-btn" id="accToggleAll" hidden onclick="toggleAllAccGroups()" style="flex:0 0 auto; width:42px; height:42px; background:var(--primary-soft);"></button>
+    <button type="button" class="icon-btn" id="accToggleAll" hidden onclick="toggleAllAccGroups()"></button>
   </div>
   </div>
   <div id="accNoResults" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); padding:10px 2px;" hidden>Ничего не найдено</div>
@@ -848,7 +887,7 @@
 <div id="screen-rates" class="screen" hidden>
   <div class="card" data-svc="rates">
     <h2>Курсы валют</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
     <div class="rate-fetch">
 
       <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
@@ -913,7 +952,7 @@
       <input type="number" id="calcUahAmount" inputmode="decimal" placeholder="0" oninput="onCalcInput('uah')">
     </div>
     <div class="calc-rate-info" id="calcRateInfo"></div>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Впишите сумму в любое поле — второе пересчитается. Не связано со счетами.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Впишите сумму в любое поле — второе пересчитается. Не связано со счетами.</p>
   </div>
 
   <div class="card" data-svc="depcalc">
@@ -945,7 +984,7 @@
     </div>
     <div class="calc-summary" id="depCalcSummary"></div>
     <details class="m-more" id="depCmpBox" style="margin-top:12px;"><summary>Сравнить с покупкой валюты <button type="button" class="info-btn" data-for="depCmpInfo" aria-label="Справка">i</button></summary>
-<p class="card-info" id="depCmpInfo" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:8px 0;">«Нужен курс» — курс покупки банка (по нему банк выкупает у вас валюту) в конце срока, при котором валюта принесёт столько же, сколько вклад. «Предел курса» — курс продажи банка, выше которого вклад уже невыгоден. «Спред банка» — разница между курсами продажи и покупки.</p>
+<p class="card-info" id="depCmpInfo" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:8px 0;">«Нужен курс» — курс покупки банка (по нему банк выкупает у вас валюту) в конце срока, при котором валюта принесёт столько же, сколько вклад. «Предел курса» — курс продажи банка, выше которого вклад уже невыгоден. «Спред банка» — разница между курсами продажи и покупки.</p>
       <div style="margin:8px 0 10px;">
         <select id="depCmpMode" aria-label="Что сравниваем" onchange="renderDepCompare()"><option value="buy">У меня гривна</option><option value="hold">У меня валюта</option></select></div>
       <div class="btn-row">
@@ -958,7 +997,7 @@
       </div>
       <div class="calc-summary" id="depCmpOut"></div>
     </details>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Налог на проценты по депозитам в Украине на 2026 год — 23% (18% НДФЛ + 5% военный сбор). Можно изменить. Калькулятор не связан со счетами.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Налог на проценты по депозитам в Украине на 2026 год — 23% (18% НДФЛ + 5% военный сбор). Можно изменить. Калькулятор не связан со счетами.</p>
   </div>
 
   <div class="card" data-svc="goalcalc">
@@ -1015,12 +1054,12 @@
       </div>
     </div>
     <div class="calc-summary" id="gcSummary"></div>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Взносы вносятся в конце каждого месяца, проценты начисляются ежемесячно с капитализацией. Налог берётся из настройки калькулятора депозита. Без доходности расчёт просто делит оставшуюся сумму на месяцы.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:10px;" hidden>Взносы вносятся в конце каждого месяца, проценты начисляются ежемесячно с капитализацией. Налог берётся из настройки калькулятора депозита. Без доходности расчёт просто делит оставшуюся сумму на месяцы.</p>
   </div>
 
   <div class="card" data-svc="riskset">
     <h2>Настройки рисков</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 12px;" hidden>Границы, при которых на «Главной» появляется предупреждение. Доли считаются от капитала: «макс.» — предупреждение при превышении, «мин. вне депозитов» — при снижении. ФГВФО — сумма, которую фонд гарантирует по вкладам в одном банке.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 12px;" hidden>Границы, при которых на «Главной» появляется предупреждение. Доли считаются от капитала: «макс.» — предупреждение при превышении, «мин. вне депозитов» — при снижении. ФГВФО — сумма, которую фонд гарантирует по вкладам в одном банке.</p>
     <div>
       <label>Валюта, % макс.</label>
       <input type="number" id="riskCurrency" inputmode="decimal" step="1">
@@ -1051,7 +1090,7 @@
 
   <div class="card" data-svc="banks">
     <h2>Банки</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Порядок используется в сортировке «Свой порядок банков» на экране «Счета».</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Порядок используется в сортировке «Свой порядок банков» на экране «Счета».</p>
     <div id="bankOrderList"></div>
     <div class="section-gap"></div>
     <div class="btn-row">
@@ -1062,7 +1101,7 @@
 
   <div class="card" data-svc="cashback">
     <h2>Кешбек по банкам</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Справочник: где какой кешбек. Проценты банки меняют по месяцам — правьте в одно касание.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Справочник: где какой кешбек. Проценты банки меняют по месяцам — правьте в одно касание.</p>
     <div class="cb-month">Актуально на: <span class="cb-mpick"><b id="cbMonthLabel"></b> ▾<input type="month" id="cbMonthInput" aria-label="Месяц, на который актуален кешбек" onchange="setCbMonth(this.value)"></span></div>
     <div class="cat-pick" role="button" tabindex="0" onclick="toggleSection('cbcats')"><span>🏷 Категории кешбека: <b id="cbCatCount"></b></span><span class="chev" id="cbcatsChev">▾</span></div>
     <div id="cbCatBody" hidden>
@@ -1080,7 +1119,7 @@
 
   <div class="card" data-svc="cats">
     <h2>Категории операций</h2>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Нажмите ✕, чтобы убрать категорию. Старые операции сохранят своё название.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Нажмите ✕, чтобы убрать категорию. Старые операции сохранят своё название.</p>
     <div class="seg"><button type="button" id="catTabExp" class="on" onclick="setCatTab('exp')">Расходы</button><button type="button" id="catTabInc" onclick="setCatTab('inc')">Доходы</button></div>
     <div id="catEditList" class="chip-list"></div>
     <div class="toggle-row" id="budgetRow" style="margin-top:12px;"><span>Бюджеты по категориям</span><label class="switch"><input type="checkbox" id="budgetToggle" onchange="onBudgetToggle(this.checked)"><span class="slider"></span></label></div>
@@ -1112,17 +1151,17 @@
       </select></div>
     <div class="set-row"><span>Контраст текста</span>
       <select id="setContrast" onchange="setSetting('contrast', this.value)">
-        <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
+        <option value="normal">Обычный</option><option value="high">Повышенный</option><option value="max">Максимальный</option>
       </select></div>
     <div class="set-row"><span>Контраст окон</span>
       <select id="setWinC" onchange="setSetting('winContrast', this.value)">
-        <option value="normal">Обычный</option><option value="l1">Чуть выше</option><option value="high">Повышенный</option><option value="l3">Высокий</option><option value="max">Максимальный</option>
+        <option value="normal">Обычный</option><option value="high">Повышенный</option><option value="max">Максимальный</option>
       </select></div>
     <div class="set-row"><span>Тень окон</span>
       <select id="setShadow" onchange="setSetting('shadow', this.value)">
         <option value="none">Нет</option><option value="s1">Слабая</option><option value="s2">Средняя</option><option value="s3">Сильная</option>
       </select></div>
-    <p class="card-info" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Контраст окон — линии и полоса у карточек. Скрыть суммы можно и кнопкой с глазом вверху справа.</p>
+    <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Контраст окон — линии и полоса у карточек. Скрыть суммы можно и кнопкой с глазом вверху справа.</p>
 <div class="set-title">Фон приложения</div>
     <div id="bgSwatches" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;"></div>
     <div class="set-row" style="border-bottom:none;"><span>Свой цвет</span>
@@ -1157,7 +1196,7 @@
     <div class="set-row"><span>— нет операций</span><input type="checkbox" id="setTgStale" style="width:22px;height:22px;" onchange="setSetting('tgStale', this.checked)"></div>
     </div>
     <div class="op-search-info" id="tgStatus" style="margin:0 0 8px;"></div>
-    <p class="card-info" hidden style="font-size:calc(12.5px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Курс обновляется из Monobank, пока приложение открыто. Уведомления в Telegram идут при настроенной синхронизации с GitHub.</p>
+    <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Курс обновляется из Monobank, пока приложение открыто. Уведомления в Telegram идут при настроенной синхронизации с GitHub.</p>
 <div class="set-title">Главная: порядок и видимость карточек</div>
     <div id="homeLayoutList"></div>
     <button type="button" class="btn ghost" style="margin-top:10px;" onclick="resetHomeLayout()">Сбросить порядок</button>
@@ -1182,8 +1221,8 @@
         <span class="slider"></span>
       </label>
     </div>
-    <p id="bioHint" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Для каждого устройства отдельно. Пароль — запасной вход.</p>
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:12px;" hidden>
+    <p id="bioHint" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:8px;" hidden>Для каждого устройства отдельно. Пароль — запасной вход.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:12px;" hidden>
       Это простой экран входа — защита от случайного взгляда, а не настоящее шифрование.
       Забыли пароль — восстановить его нельзя, только очистить данные сайта в Chrome
       (это сотрёт всё; поэтому держите свежую резервную копию).
@@ -1209,7 +1248,7 @@
       <option value="24">Через сутки</option>
     </select>
     <div id="syStatus" style="font-size:calc(13px * var(--fs,1)); margin-top:10px;">Не подключено</div>
-    <div id="syLast" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin-top:4px;"></div>
+    <div id="syLast" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin-top:4px;"></div>
     <button type="button" class="btn primary" style="margin-top:10px;" onclick="syncNow()">Синхронизировать</button>
     <button type="button" class="btn ghost" id="syConfBtn" style="margin-top:8px;" onclick="openConflicts()" hidden>Решить конфликты</button>
   </div>
@@ -1223,7 +1262,7 @@
       <button class="btn ghost" onclick="document.getElementById('importFile').click()">Восстановить</button>
     </div>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importBackup(event)">
-    <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:10px 0 0;" hidden>Перед заменой данных при восстановлении приложение само скачивает копию текущих данных.</p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:10px 0 0;" hidden>Перед заменой данных при восстановлении приложение само скачивает копию текущих данных.</p>
     <button type="button" id="rollbackImportBtn" class="btn ghost" style="margin-top:10px;" onclick="rollbackImport()" hidden>Откатить последнее восстановление</button>
   </div>
 
@@ -1241,7 +1280,7 @@
     <div class="about-row"><span>Последнее восстановление</span><span id="aboutImport">—</span></div>
     <div class="about-row"><span>Синхронизация</span><span id="aboutSync">—</span></div>
     <div class="about-row"><span>Режим</span><span id="aboutMode">—</span></div>
-    <div class="about-copy" id="aboutCopy" style="margin-top:10px;font-size:calc(12px * var(--fs,1));color:var(--ink-soft);">© 2026 Сергей Добычин. Все права защищены.</div>
+    <div class="about-copy" id="aboutCopy" style="margin-top:10px;font-size:calc(13px * var(--fs,1));color:var(--ink-soft);">© 2026 Сергей Добычин. Все права защищены.</div>
     <button type="button" class="btn ghost" style="margin-top:12px;" id="checkUpdBtn" onclick="checkForUpdate()">Проверить обновление</button>
     <button type="button" class="btn primary" style="margin-top:8px;" id="openNewBtn" onclick="openAppUrl()" hidden>Открыть новую версию</button>
     <div class="upd-status" id="updStatus"></div>
@@ -1346,7 +1385,7 @@
               onfocus="this.scrollIntoView({block:'center', behavior:'smooth'})">
             <button type="button" class="btn ghost" style="flex:0 0 auto; width:auto; padding:9px 13px;" onclick="addTopUpToForm()">+</button>
           </div>
-          <p class="card-info" style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 0;" hidden>Пополнение увеличивает сумму счёта и входит в расчёт дохода по месяцам.</p>
+          <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:6px 0 0;" hidden>Пополнение увеличивает сумму счёта и входит в расчёт дохода по месяцам.</p>
         </div>
       </div>
       <button type="button" class="btn danger" id="addDeleteBtn" onclick="deleteAccountFromSheet()" hidden>Удалить счёт</button>
@@ -1489,7 +1528,7 @@
   <div class="sheet-panel">
     <h3>История счетов</h3>
     <div style="margin-bottom:10px;">
-      <select id="logFilter" onchange="setLogFilter(this.value)" style="width:auto; padding:7px 10px; font-size:calc(12.5px * var(--fs,1));">
+      <select id="logFilter" onchange="setLogFilter(this.value)" style="width:auto; padding:7px 10px; font-size:calc(13px * var(--fs,1));">
         <option value="all">Все записи</option>
         <option value="transfer">Только переводы</option>
         <option value="manual">Только ручные правки</option>
@@ -1576,16 +1615,16 @@
       </div>
       <div><label>Комментарий</label><input type="text" id="recComment" placeholder="Напр. интернет"></div>
       <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="recAuto" style="width:22px;height:22px;"> Вносить автоматически</label>
-      <p class="card-info" hidden style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0;">Если выключено — приложение напомнит и спросит.</p>
+      <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0;">Если выключено — приложение напомнит и спросит.</p>
       <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="recActive" checked style="width:22px;height:22px;"> Включено</label>
       <div id="recManualRow" hidden>
         <label>Внести за дату</label>
-      <p class="card-info" hidden style="font-size:calc(12px * var(--fs,1)); color:var(--ink-faint); margin:0 0 6px;">Например, если операцию удалили из истории.</p>
+      <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 6px;">Например, если операцию удалили из истории.</p>
         <div class="btn-row"><input type="date" id="recManualDate" style="flex:1.3; min-width:0;"><button type="button" class="btn ghost" onclick="recManualAdd()">Внести</button></div>
       </div>
       <div class="btn-row sheet-footer">
         <button type="button" class="btn ghost" onclick="closeRecSheet()">Отмена</button>
-        <button type="button" class="btn ghost" id="recDeleteBtn" onclick="deleteRec()">Удалить</button>
+        <button type="button" class="btn danger" id="recDeleteBtn" onclick="deleteRec()">Удалить</button>
         <button type="submit" class="btn primary">Сохранить</button>
       </div>
     </form>
@@ -2164,7 +2203,7 @@ function renderOpenDeposits(){
   var deposits = DATA.accounts.filter(function(a){ return a.type === "Депозит"; });
   if(deposits.length === 0){
     if(DATA.accounts.length > 0){
-      wrap.innerHTML = '<div style="font-size:calc(12.5px * var(--fs,1));color:var(--ink-faint);margin-top:10px;">Открытых депозитов нет</div>';
+      wrap.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);margin-top:10px;">Открытых депозитов нет</div>';
     }
     return;
   }
@@ -2310,7 +2349,7 @@ function getPeriodFilteredHistory(){
 function renderHistoryChart(data){
   var container = document.getElementById("historyChartWrap");
   if(data.length < 2){
-    container.innerHTML = '<div style="font-size:calc(12.5px * var(--fs,1));color:var(--ink-faint);padding:2px 0 4px;">Нужно минимум 2 месяца истории</div>';
+    container.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);padding:2px 0 4px;">Нужно минимум 2 месяца истории</div>';
     return;
   }
   var W = 320, H = 110, padX = 8, padY = 14;
@@ -2379,7 +2418,7 @@ function renderHistoryFullList(){
   var chrono = DATA.history.slice().sort(function(a,b){ return a.month.localeCompare(b.month); });
   var reversed = chrono.slice().reverse();
   if(reversed.length === 0){
-    wrap.innerHTML = '<div style="font-size:calc(12.5px * var(--fs,1));color:var(--ink-faint);">Записей пока нет.</div>';
+    wrap.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);">Записей пока нет.</div>';
     return;
   }
   reversed.forEach(function(item){
@@ -3349,7 +3388,7 @@ function onFTypeChanged(){
 function renderTopUpsInForm(){
   var wrap = document.getElementById("fTopUpsList");
   if(formTopUps.length === 0){
-    wrap.innerHTML = '<div style="font-size:calc(12px * var(--fs,1));color:var(--ink-faint);">Пополнений пока нет</div>';
+    wrap.innerHTML = '<div style="font-size:calc(13px * var(--fs,1));color:var(--ink-faint);">Пополнений пока нет</div>';
     return;
   }
   wrap.innerHTML = formTopUps.map(function(tu, i){
@@ -4209,7 +4248,7 @@ function renderCatEditor(){
   if(!w) return;
   renderBudgetEditor();
   w.innerHTML = DATA.opCats[catTab].map(function(c, i){
-    return '<div class="chip">' + esc(c) + '<button type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Убрать" onclick="removeCategory(' + i + ')">✕</button></div>';
+    return '<div class="chip">' + esc(c) + '<button type="button" aria-label="Убрать" onclick="removeCategory(' + i + ')">✕</button></div>';
   }).join("");
 }
 function addCategory(){
@@ -4758,8 +4797,10 @@ function normalizeSettings(x){
   var am = parseInt(x.rateAm, 10), pm = parseInt(x.ratePm, 10);
   if(am >= 0 && am <= 23 && pm >= 0 && pm <= 23 && am < pm){ d.rateAm = am; d.ratePm = pm; }
   ["tgOn","tgDep","tgRec","tgBackup","tgStale"].forEach(function(k){ d[k] = x[k] !== false; });
-  if(["normal","l1","high","l3","max"].indexOf(x.contrast) !== -1) d.contrast = x.contrast;
-  if(["normal","l1","high","l3","max"].indexOf(x.winContrast) !== -1) d.winContrast = x.winContrast;
+  /* раньше было 5 ступеней: l1 -> normal, l3 -> high */
+  var lv = { normal:"normal", l1:"normal", high:"high", l3:"high", max:"max" };
+  if(Object.prototype.hasOwnProperty.call(lv, x.contrast)) d.contrast = lv[x.contrast];
+  if(Object.prototype.hasOwnProperty.call(lv, x.winContrast)) d.winContrast = lv[x.winContrast];
   if(["none","s1","s2","s3"].indexOf(x.shadow) !== -1) d.shadow = x.shadow;
   if(["home","ops","accounts"].indexOf(x.startScreen) !== -1) d.startScreen = x.startScreen;
   [["depositDays",1,90],["staleOpsDays",3,90],["backupDays",7,365]].forEach(function(r){
@@ -5258,7 +5299,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-22.59";
+var APP_VERSION = "2026-12-22.60";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
