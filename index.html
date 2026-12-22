@@ -909,7 +909,7 @@
 <div id="screen-rates" class="screen" hidden>
   <div class="card" data-svc="rates">
     <h2>Курсы валют</h2>
-    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
+    <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну. «⚠» — курс не обновился или введён больше 7 дней назад.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
     <div class="rate-fetch">
 
       <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
@@ -3066,9 +3066,21 @@ function renderCross(){
   document.addEventListener("DOMContentLoaded", function(){ var e = document.getElementById(id); if(e) e.addEventListener("input", renderCross); });
 });
 /* курс устарел: в текущем «окне» автообновление пробовали, но не вышло (или курс старше 36 ч) */
+/* Возраст курса, когда им управляет пользователь (ввод вручную или автообновление выключено).
+   Любая смена курса, в том числе через синхронизацию, считается обновлением. */
+var RATE_OLD_DAYS = 7;
+function rateByHand(){ return ((DATA.settings && DATA.settings.rateAuto) || "twice") === "off" || !!uiPrefs.rateManual; }
+function rateKey(){ var r = DATA.rates || {}, u = r.USD || {}, e = r.EUR || {}; return [u.buy, u.sell, e.buy, e.sell].join("|"); }
+function rateTouch(){ uiPrefs.rateSeen = { k: rateKey(), ts: new Date().toISOString() }; saveUiPrefs(); }
+function rateOld(){
+  var seen = uiPrefs.rateSeen;
+  if(!seen || seen.k !== rateKey() || !Date.parse(seen.ts)){ rateTouch(); return false; }
+  var ok = uiPrefs.rateManual ? 0 : (Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0);
+  return Date.now() - Math.max(Date.parse(seen.ts), ok) > RATE_OLD_DAYS * 86400000;
+}
 function rateProblem(){
   var mode = (DATA.settings && DATA.settings.rateAuto) || "twice";
-  if(mode === "off" || uiPrefs.rateManual) return false;
+  if(rateByHand()) return rateOld();
   var now = new Date(), st = DATA.settings || {};
   var ok = Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0, tr = Date.parse(lsGet(RATE_TRY_KEY) || "") || 0;
   var slot = rateSlotStart(mode, now, st.rateAm, st.ratePm).getTime();
@@ -3114,7 +3126,7 @@ function renderRateNote(){
   if(note){
     var f = uiPrefs.rateFail;
     /* строка под кнопкой — только при ошибке; время обновления — за значком «i» */
-    note.textContent = bad ? "⚠ " + (f && f.why ? "Авто не вышло: " + f.why : "Курс устарел") + ". " + stamp : "";
+    note.textContent = bad ? "⚠ " + (rateByHand() ? "Курсу больше " + RATE_OLD_DAYS + " дней" : f && f.why ? "Авто не вышло: " + f.why : "Курс устарел") + ". " + stamp : "";
   }
   updateRateBadge();
 }
@@ -3138,9 +3150,10 @@ function saveRates(fromBank){
   DATA.rates = { USD: { buy: ub, sell: us }, EUR: { buy: eb, sell: es } };
   if(fromBank === true){ uiPrefs.rateManual = false; }
   else { uiPrefs.rateManual = true; uiPrefs.rateInfo = "введено вручную · " + rateStamp(); }
-  saveUiPrefs();
+  rateTouch();
   saveData();
   toast("Курсы сохранены");
+  renderRateNote();
   renderHome();
   renderCalc();
   renderDepCompare();
@@ -3640,7 +3653,7 @@ function deleteAccount(id, confirmed){
 /* ===== Секции, журнал счетов, переводы ===== */
 var UI_KEY = "savings-app-ui";
 var uiPrefs = { history: false, risks: false, month: true, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, accCollapsed: {}, adjOp: false };
-try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; if(typeof _u.rateInfo === "string") uiPrefs.rateInfo = _u.rateInfo; if(_u.rateManual === true) uiPrefs.rateManual = true; if(_u.rateFail && typeof _u.rateFail === "object") uiPrefs.rateFail = _u.rateFail; } }catch(e){}
+try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ if(_u.rateSeen && typeof _u.rateSeen === "object") uiPrefs.rateSeen = { k: String(_u.rateSeen.k), ts: String(_u.rateSeen.ts) }; uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; if(typeof _u.rateInfo === "string") uiPrefs.rateInfo = _u.rateInfo; if(_u.rateManual === true) uiPrefs.rateManual = true; if(_u.rateFail && typeof _u.rateFail === "object") uiPrefs.rateFail = _u.rateFail; } }catch(e){}
 
 function pluralRu(n, forms){
   var a = Math.abs(n) % 100, b = a % 10;
@@ -5341,7 +5354,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-22.62";
+var APP_VERSION = "2026-12-22.63";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
