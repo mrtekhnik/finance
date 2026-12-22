@@ -248,6 +248,12 @@
   .cat-delta.up{color:var(--danger-ink);} .cat-delta.down{color:var(--pos-ink);} .cat-delta.same{color:var(--ink-faint);}
   .dep-interest{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:12px 0 0; line-height:1.45;}
   .dep-interest b{color:var(--ink); font-weight:600;}
+  .home-rate{position:relative; background:none; border:none; padding:0; font-size:calc(13px * var(--fs,1)); font-weight:400; color:var(--ink-soft); text-align:right; cursor:pointer; line-height:1.2; margin:-3px 0;}
+  .home-rate span{white-space:nowrap;}
+  #cardTotal .card-header-row{flex-wrap:wrap; gap:4px 10px;}
+  #cardTotal .card-header-row h2{flex:0 0 auto; overflow:visible;}
+  #cardTotal .home-rate{margin-left:auto;}
+  .home-rate::after{content:""; position:absolute; inset:-14px -8px;}
   .coll-summary{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); white-space:nowrap; flex:0 0 auto;}
   .coll-summary.pos{color:var(--pos-ink);} .coll-summary.neg{color:var(--danger-ink);}
   .hist-toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;}
@@ -690,7 +696,7 @@
   </div>
 
   <div class="card" id="cardTotal">
-    <h2>Общий капитал</h2>
+    <div class="card-header-row"><h2>Общий капитал</h2><button type="button" class="home-rate" id="homeRate" onclick="openRatesCard()" aria-label="Курсы валют"></button></div>
     <div class="hero-grid">
       <div class="hero-cell"><div class="lbl">грн</div><div class="val" id="totUAH">0</div></div>
       <div class="hero-cell"><div class="lbl">$</div><div class="val" id="totUSD">0</div></div>
@@ -1192,6 +1198,8 @@
       </select></div>
     <div class="set-row"><span>Скрывать суммы</span>
       <input type="checkbox" id="setHide" style="width:22px;height:22px;" onchange="setSetting('hideAmounts', this.checked)"></div>
+    <div class="set-row"><span>Курс на главной</span>
+      <input type="checkbox" id="setHomeRate" style="width:22px;height:22px;" onchange="setSetting('homeRate', this.checked)"></div>
     <div class="set-title">Работа приложения</div>
     <div class="set-title">Напоминания</div>
     <div class="set-row"><span>Конец депозита, за дней</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
@@ -1915,6 +1923,7 @@ function renderDonut(curEquivUAH, total){
 }
 
 function renderHome(){
+  renderHomeRate();
   var t = computeTotals();
   var hasData = DATA.accounts.length > 0;
   document.getElementById("homeEmpty").hidden = hasData;
@@ -3080,6 +3089,21 @@ function updateRateBadge(){
   var b = document.getElementById("navRateWarn");
   if(b){ b.hidden = !bad; b.parentElement.title = bad ? "Курс устарел" : ""; }
   try{ updateSvcSummaries(); }catch(e){}
+  renderHomeRate();
+}
+/* Курс (покупка банка) в шапке «Общего капитала»: по нему считаются $ и € */
+function renderHomeRate(){
+  var b = document.getElementById("homeRate"); if(!b) return;
+  b.hidden = !!(DATA.settings && DATA.settings.homeRate === false);
+  var bad = false; try{ bad = rateProblem(); }catch(e){}
+  var f = function(c){ var v = Number(DATA.rates[c] && DATA.rates[c].buy) || 0; return v ? v.toFixed(2).replace(".", ",") : "—"; };
+  b.innerHTML = (bad ? "<span>⚠</span> " : "") + "<span>$ " + f("USD") + "</span> · <span>€ " + f("EUR") + "</span>";
+  b.title = bad ? "Курс устарел" : "Курсы валют";
+}
+function openRatesCard(){
+  uiPrefs.svcOpen.rates = true; saveUiPrefs();
+  showScreen("rates"); applySvc();
+  window.scrollTo(0, 0);
 }
 function renderRateNote(){
   var note = document.getElementById("rateFetchNote");
@@ -4516,7 +4540,7 @@ function updateSvcSummaries(){
   function set(k, t){ var e = document.getElementById("svcSum-" + k); if(e) e.textContent = t || ""; }
   try{
     var r = DATA.rates || {};
-    var f = function(v){ return (Math.round(Number(v) * 100) / 100).toString().replace(".", ","); };
+    var f = function(v){ v = Number(v) || 0; return v ? v.toFixed(2).replace(".", ",") : "—"; };
     if(r.USD && r.EUR) set("rates", (rateProblem() ? "⚠ " : "") + "$ " + f(r.USD.buy) + " · € " + f(r.EUR.buy));
     set("banks", DATA.banks.length + " " + pluralRu(DATA.banks.length, ["банк", "банка", "банков"]));
     set("cashback", DATA.cbCats.length + " " + pluralRu(DATA.cbCats.length, ["категория", "категории", "категорий"]));
@@ -4796,7 +4820,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", rateAm: 8, ratePm: 17, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, homeRate: true, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", rateAm: 8, ratePm: 17, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4809,6 +4833,7 @@ function normalizeSettings(x){
   if(Object.keys(HEAD_SIZES).indexOf(x.headSize) !== -1) d.headSize = x.headSize;
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
+  d.homeRate = x.homeRate !== false;
   if(["off","daily","twice","open"].indexOf(x.rateAuto) !== -1) d.rateAuto = x.rateAuto;
   var am = parseInt(x.rateAm, 10), pm = parseInt(x.ratePm, 10);
   if(am >= 0 && am <= 23 && pm >= 0 && pm <= 23 && am < pm){ d.rateAm = am; d.ratePm = pm; }
@@ -4886,6 +4911,7 @@ function renderSettingsForm(){
   var rt = document.getElementById("rateTimes"); if(rt){ rt.style.display = (st.rateAuto === "off" || st.rateAuto === "open") ? "none" : ""; var am = document.getElementById("setRateAm"); if(am) am.style.display = st.rateAuto === "daily" ? "none" : ""; } set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
+  var hr = document.getElementById("setHomeRate"); if(hr) hr.checked = st.homeRate !== false;
   [["setTgOn","tgOn"],["setTgDep","tgDep"],["setTgRec","tgRec"],["setTgBackup","tgBackup"],["setTgStale","tgStale"]].forEach(function(c){ var e = document.getElementById(c[0]); if(e) e.checked = st[c[1]] !== false; });
   var tk = document.getElementById("tgKinds"); if(tk) tk.style.opacity = st.tgOn === false ? ".45" : "1";
   if(typeof remRenderStatus === "function") remRenderStatus();
@@ -5315,7 +5341,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-22.61";
+var APP_VERSION = "2026-12-22.62";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
