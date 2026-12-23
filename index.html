@@ -669,6 +669,9 @@
   .hist-delta.pos{color:var(--pos-ink);}
   .hero-cell .val{font-size:calc(16px * var(--fs,1)); font-weight:600;}
   #cbMonthLabel, #cbCatCount{font-weight:500;}
+  /* Названия и итоги — цветом основного текста; синий — только у нажимаемого и выбранного */
+  .acc-group .group-header .group-name, .calc-summary .row.total span, .goal-bottom .goal-pct, .cb-mpick b{color:var(--ink);}
+  .hero-grid .hero-cell:not(:first-child) .lbl{color:var(--ink-soft); opacity:1;}
 </style>
 </head>
 <body>
@@ -5354,7 +5357,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-23.64";
+var APP_VERSION = "2026-12-23.65";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
