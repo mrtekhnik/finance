@@ -672,11 +672,36 @@
   /* Названия и итоги — цветом основного текста; синий — только у нажимаемого и выбранного */
   .acc-group .group-header .group-name, .calc-summary .row.total span, .goal-bottom .goal-pct, .cb-mpick b{color:var(--ink);}
   .hero-grid .hero-cell:not(:first-child) .lbl{color:var(--ink-soft); opacity:1;}
+  /* окно вопроса, итоги года, выплаты */
+  .ask-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .ask-head h3{margin:0;}
+  .ask-text{white-space:pre-line; margin:0 0 16px; font-size:calc(14px * var(--fs,1)); line-height:1.5; color:var(--ink);}
+  a.btn{display:inline-flex; align-items:center; justify-content:center; text-decoration:none; box-sizing:border-box;}
+  button.ops-year{display:block; width:100%; background:none; border:none; cursor:pointer; position:relative;}
+  button.ops-year[hidden]{display:none;}
+  button.ops-year::after{content:""; position:absolute; inset:-8px 0;}
+  .year-nav{display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:12px;}
+  .year-nav b{font-size:calc(15px * var(--fs,1)); font-weight:600; min-width:3em; text-align:center;}
+  .year-nav button:disabled{opacity:.4;}
+  .year-row, .pay-row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); font-size:calc(13px * var(--fs,1)); color:var(--ink-soft);}
+  .year-row span:last-child, .pay-row span:last-child{font-size:calc(14px * var(--fs,1)); font-weight:500; color:var(--ink); text-align:right; white-space:nowrap;}
+  .year-row span.pos{color:var(--pos-ink) !important;} .year-row span.neg{color:var(--danger-ink) !important;}
+  .pay-row span:first-child{flex:0 0 6em;} .pay-row{flex-wrap:wrap;} .pay-row span:nth-child(2){flex:1 1 0; min-width:min-content;} .pay-row span:last-child{margin-left:auto;}
+  .pay-row.end span:nth-child(-n+2){color:var(--ink);} .pay-row small{display:block; font-size:inherit; color:var(--ink-soft);}
+  #rateFetchBtn{flex:3 1 auto; width:auto;} #rateDynLink{flex:1 1 auto; width:auto;}
+  .year-note{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:10px 0 2px;}
+  /* «↶» в шапке: видна, только пока есть что вернуть */
+  .undo-btn{position:absolute; right:144px; top:14px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,.16); color:#fff; display:flex; align-items:center; justify-content:center;}
+  .undo-btn[hidden]{display:none;} .undo-btn svg{width:21px; height:21px;}
+  .has-undo .topbar h1, .has-undo .topbar .sub{padding-right:168px;}
+  @media (max-width:400px){ .has-undo .topbar h1{padding-right:166px;} }
+  @media (max-width:380px){ .has-undo .topbar h1{font-size:15.5px;} .has-undo .topbar h1 .tb-ico{display:none;} }
 </style>
 </head>
 <body>
 
 <div class="topbar">
+  <button type="button" class="undo-btn" id="undoBtn" hidden onclick="runUndo()" aria-label="Отменить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button type="button" class="priv-btn" id="privBtn" onclick="togglePrivacy()" aria-label="Скрыть или показать суммы"></button>
   <button type="button" class="gear-btn" id="gearBtn" onclick="showScreen('settings')" aria-label="Настройки приложения"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button type="button" class="sync-btn" id="syncBtn" onclick="syncNow()" aria-label="Синхронизировать"><span>⟳</span></button>
@@ -801,6 +826,10 @@
       </div>
     </div>
     <div class="dep-interest" id="depInterest" hidden></div>
+    <div id="payWrap" hidden>
+      <div class="m-toggle" onclick="toggleSection('pays')"><span>Ближайшие выплаты</span><span class="chev" id="paysChev">▾</span></div>
+      <div id="paysBody" hidden><div id="payList"></div></div>
+    </div>
     <div class="m-toggle" onclick="toggleSection('deps')"><span>Открытые депозиты</span><span class="chev" id="depsChev">▾</span></div>
     <div id="depsBody" hidden>
       <div id="openDepositsList"></div>
@@ -859,7 +888,7 @@
     <div class="c"><div class="l">Расходы</div><div class="v neg" id="opsExp">0</div></div>
     <div class="c"><div class="l">Разница</div><div class="v" id="opsDiff">0</div></div>
   </div>
-  <div class="ops-year" id="opsYearLine"></div>
+  <button type="button" class="ops-year" id="opsYearLine" onclick="openYear(opsMonth.slice(0, 4))" aria-label="Итоги года"></button>
   </div>
   <div class="card" id="recDueCard" hidden>
     <h2>К внесению</h2>
@@ -915,7 +944,8 @@
     <p class="card-info" style="font-size:calc(13px * var(--fs,1)); color:var(--ink-faint); margin:0 0 10px;" hidden>Покупка — курс, по которому банк покупает у вас валюту (по нему считается капитал на «Главной»). Продажа — курс, по которому банк продаёт вам валюту. EUR/USD считается из этих курсов через гривну. «⚠» — курс не обновился или введён больше 7 дней назад.<span id="rateInfoLine" style="display:block; margin-top:6px; font-weight:500;"></span></p>
     <div class="rate-fetch">
 
-      <button type="button" class="btn ghost" id="rateFetchBtn" style="width:100%; flex:1 1 100%;" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
+      <button type="button" class="btn ghost" id="rateFetchBtn" onclick="fetchRatesFromBank()">Обновить из Monobank</button>
+      <a class="btn ghost" id="rateDynLink" href="https://mrtekhnik.github.io/exchange-rates/" target="_blank" rel="noopener">Динамика</a>
     </div>
     <div class="op-search-info" id="rateFetchNote" style="margin-bottom:6px;"></div>
     <div class="rate-group">
@@ -1203,6 +1233,10 @@
       <input type="checkbox" id="setHide" style="width:22px;height:22px;" onchange="setSetting('hideAmounts', this.checked)"></div>
     <div class="set-row"><span>Курс на главной</span>
       <input type="checkbox" id="setHomeRate" style="width:22px;height:22px;" onchange="setSetting('homeRate', this.checked)"></div>
+    <div class="set-row"><span>Время отмены</span>
+      <select id="setUndo" onchange="setSetting('undoSec', Number(this.value))">
+        <option value="6">6 секунд</option><option value="10">10 секунд</option><option value="20">20 секунд</option>
+      </select></div>
     <div class="set-title">Работа приложения</div>
     <div class="set-title">Напоминания</div>
     <div class="set-row"><span>Конец депозита, за дней</span><input type="number" id="setDepDays" inputmode="numeric" min="1" max="90" onchange="setReminder('depositDays', this.value, 1, 90)"></div>
@@ -1307,7 +1341,7 @@
     <div class="about-row"><span>Последнее восстановление</span><span id="aboutImport">—</span></div>
     <div class="about-row"><span>Синхронизация</span><span id="aboutSync">—</span></div>
     <div class="about-row"><span>Режим</span><span id="aboutMode">—</span></div>
-    <div class="about-copy" id="aboutCopy" style="margin-top:10px;font-size:calc(13px * var(--fs,1));color:var(--ink-soft);">© 2026 Сергей Добычин. Все права защищены.</div>
+    <div class="about-copy" id="aboutCopy" data-from="2026" style="margin-top:10px;font-size:calc(13px * var(--fs,1));color:var(--ink-soft);">© 2026 Сергей Добычин. Все права защищены.</div>
     <button type="button" class="btn ghost" style="margin-top:12px;" id="checkUpdBtn" onclick="checkForUpdate()">Проверить обновление</button>
     <button type="button" class="btn primary" style="margin-top:8px;" id="openNewBtn" onclick="openAppUrl()" hidden>Открыть новую версию</button>
     <div class="upd-status" id="updStatus"></div>
@@ -1660,6 +1694,8 @@
 
 <div class="overlay" id="syncBusy" hidden style="z-index:300;"><div class="sheet-panel" style="text-align:center;"><h3 id="syncBusyText">Синхронизация…</h3></div></div>
 <div class="overlay" id="msgOverlay" hidden style="z-index:300;"><div class="sheet-panel"><h3 id="msgTitle"></h3><p id="msgText" style="white-space:pre-wrap; font-size:15px;"></p><div class="btn-row sheet-footer"><button type="button" class="btn primary" onclick="closeMsg()">Понятно</button></div></div></div>
+<div class="overlay" id="askOverlay" hidden style="z-index:310;" onclick="if(event.target===this) closeAsk()"><div class="sheet-panel" role="alertdialog" aria-modal="true" aria-labelledby="askTitle"><div class="ask-head"><h3 id="askTitle"></h3><button type="button" class="icon-btn" aria-label="Закрыть" onclick="closeAsk()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="askText" class="ask-text"></p><div class="btn-row sheet-footer" id="askBtns"></div></div></div>
+<div class="overlay" id="yearOverlay" hidden onclick="if(event.target===this) closeYear()"><div class="sheet-panel"><div class="ask-head"><h3>Итоги года</h3><button type="button" class="icon-btn" aria-label="Закрыть" onclick="closeYear()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="yearBody"></div></div></div>
 <div class="overlay" id="conflictOverlay" hidden style="z-index:290;"><div class="sheet-panel"><h3>Требует решения</h3><div id="conflictList"></div><div class="btn-row sheet-footer"><button type="button" class="btn ghost" onclick="closeConflicts()">Решу позже</button></div></div></div>
 
 <div class="toast" id="toast">
@@ -1682,6 +1718,7 @@
 var IC_EDIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 var IC_DEL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var IC_PM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7 9h10M7 20h10"/></svg>';
+var IC_PREV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', IC_NEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var DATA = { accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, budgets: { on: false, limits: {} }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
 var STORAGE_KEY = "savings-app-data";
 var editingId = null;
@@ -1714,32 +1751,84 @@ function toast(msg){
   var t = document.getElementById("toast");
   document.getElementById("toastText").textContent = msg;
   document.getElementById("toastUndoBtn").hidden = true;
-  pendingUndo = null;
   t.classList.add("show");
   if(toastHideTimer) clearTimeout(toastHideTimer);
   toastHideTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
 }
 
-function toastWithUndo(msg, undoFn){
-  var t = document.getElementById("toast");
+/* Свой вопрос вместо системного: возвращает значение кнопки или null, если окно закрыли.
+   Следующий вопрос, заданный сразу за первым, идёт в том же окне — без лишних записей в истории браузера. */
+var askRes = null, askTimer = null;
+function ask(o){
+  clearTimeout(askTimer); askTimer = null;
+  if(askRes){ var prev = askRes; askRes = null; prev(null); }
+  document.getElementById("askTitle").textContent = o.title;
+  var t = document.getElementById("askText"); t.textContent = o.text || ""; t.hidden = !o.text;
+  var box = document.getElementById("askBtns"); box.innerHTML = "";
+  o.btns.forEach(function(b){
+    var e = document.createElement("button"); e.type = "button"; e.className = "btn " + (b.k || "ghost"); e.textContent = b.t;
+    e.onclick = function(){ askDone(b.v); }; box.appendChild(e);
+  });
+  document.getElementById("askOverlay").hidden = false;
+  return new Promise(function(res){ askRes = res; });
+}
+function askDone(v){
+  var r = askRes; if(!r) return; askRes = null;
+  askTimer = setTimeout(function(){ askTimer = null; document.getElementById("askOverlay").hidden = true; }, 0);
+  r(v);
+}
+function closeAsk(){
+  clearTimeout(askTimer); askTimer = null;
+  document.getElementById("askOverlay").hidden = true;
+  var r = askRes; askRes = null; if(r) r(null);
+}
+/* да/нет: danger — для удаления */
+async function askYes(title, text, yes, danger){
+  return (await ask({ title: title, text: text, btns: [{ t: yes === "Отменить перевод" ? "Назад" : "Отмена", v: false }, { t: yes, v: true, k: danger ? "danger" : "primary" }] })) === true;
+}
+/* Esc — на шаг назад: закрывает верхнее окно */
+document.addEventListener("keydown", function(ev){
+  if(ev.key !== "Escape" || ev.defaultPrevented) return;
+  if(!document.getElementById("lockOverlay").hidden) return;
+  var ids = Object.keys(NAV_OV).filter(function(id){ return navOvVisible(id); });
+  if(!ids.length) return;
+  var top = ids[0], z = function(id){ var e = document.getElementById(id); return (parseInt(getComputedStyle(e).zIndex, 10) || 0) * 1000 + Array.prototype.indexOf.call(document.querySelectorAll(".overlay"), e); };
+  ids.forEach(function(id){ if(z(id) > z(top)) top = id; });
+  ev.preventDefault(); window[NAV_OV[top]]();
+});
+
+/* Отмена последнего действия: полоска внизу на заданное время и «↶» в шапке, пока отмена возможна.
+   guard — разделы данных, которые отмена перезапишет целиком: если они с тех пор изменились, отмена снимается. */
+function undoPrint(keys){ return keys ? JSON.stringify(keys.map(function(k){ return DATA[k]; })) : ""; }
+function toastWithUndo(msg, undoFn, label, guard){
+  var t = document.getElementById("toast"), b = document.getElementById("toastUndoBtn");
   document.getElementById("toastText").textContent = msg;
-  document.getElementById("toastUndoBtn").hidden = false;
-  pendingUndo = undoFn;
+  b.textContent = "↶ " + (label || "Отменить");
+  b.hidden = false;
+  pendingUndo = { fn: undoFn, msg: msg, guard: guard || null, print: undoPrint(guard) };
+  renderUndoBtn();
   t.classList.add("show");
   if(toastHideTimer) clearTimeout(toastHideTimer);
-  toastHideTimer = setTimeout(function(){
-    t.classList.remove("show");
-    document.getElementById("toastUndoBtn").hidden = true;
-    pendingUndo = null;
-  }, 6000);
+  toastHideTimer = setTimeout(function(){ t.classList.remove("show"); b.hidden = true; }, ((DATA.settings && DATA.settings.undoSec) || 10) * 1000);
 }
-
-function runUndo(){
+function renderUndoBtn(){
+  var b = document.getElementById("undoBtn"), on = !!pendingUndo;
+  b.hidden = !on; document.body.classList.toggle("has-undo", on);
+  if(on){ b.title = "Отменить: " + pendingUndo.msg; b.setAttribute("aria-label", b.title); }
+}
+function dropUndo(){
   if(!pendingUndo) return;
-  var fn = pendingUndo;
-  pendingUndo = null;
-  var t = document.getElementById("toast");
-  t.classList.remove("show");
+  pendingUndo = null; renderUndoBtn();
+  var b = document.getElementById("toastUndoBtn");
+  if(!b.hidden){ b.hidden = true; document.getElementById("toast").classList.remove("show"); }
+}
+function checkUndo(){ if(pendingUndo && pendingUndo.guard && undoPrint(pendingUndo.guard) !== pendingUndo.print) dropUndo(); }
+function runUndo(){
+  checkUndo();
+  if(!pendingUndo) return;
+  var fn = pendingUndo.fn;
+  pendingUndo = null; renderUndoBtn();
+  document.getElementById("toast").classList.remove("show");
   document.getElementById("toastUndoBtn").hidden = true;
   if(toastHideTimer) clearTimeout(toastHideTimer);
   fn();
@@ -1801,6 +1890,7 @@ async function loadData(){
 }
 
 async function saveData(){
+  checkUndo();
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
   }catch(e){
@@ -2169,8 +2259,8 @@ function computeDepositProjection(account){
   var cur = new Date(start);
 
   while(cur.getTime() < end.getTime()){
-    var dayKey = cur.toISOString().slice(0,10);
-    while(topUpIdx < topUps.length && topUps[topUpIdx].date === dayKey){
+    var dayKey = isoLocal(cur);
+    while(topUpIdx < topUps.length && topUps[topUpIdx].date <= dayKey){
       principal += Number(topUps[topUpIdx].amount) || 0;
       topUpIdx++;
     }
@@ -2224,8 +2314,32 @@ function renderDepInterest(){
   el.innerHTML = 'Проценты: ≈ <b>' + fmt(month) + ' грн</b> в этом месяце · ≈ <b>' + fmt(total) + ' грн</b> за весь срок<br><span style="color:var(--ink-faint);">чистыми, после налога ' + (Number(DATA.depositTaxRate) || 0) + '%</span>';
 }
 
+/* Ближайшие выплаты: проценты по месяцам (без капитализации) и окончание вкладов, чистыми, на год вперёд.
+   Месяц процентов — расчёт по дням; точный день выплаты приложение не знает. */
+function depositPayouts(){
+  var today = todayLocalISO(), mk = today.slice(0, 7), lim = shiftMonthKey(mk, 12), out = [], by = {};
+  DATA.accounts.forEach(function(a){
+    if(a.type !== "Депозит" || !a.dateEnd || a.dateEnd < today) return;
+    var pr = computeDepositProjection(a), ok = !pr.error, k = 1 - (Number(DATA.depositTaxRate) || 0) / 100, endM = a.dateEnd.slice(0, 7);
+    if(ok && !a.capitalization) pr.monthly.forEach(function(m){
+      if(m.monthKey < mk || m.monthKey > lim) return;
+      var key = m.monthKey + a.currency; if(!by[key]){ by[key] = { sort: m.monthKey + "-99", month: m.monthKey, cur: a.currency, sum: 0 }; out.push(by[key]); }
+      by[key].sum += m.interest * k;
+    });
+    if(endM <= lim) out.push({ sort: a.dateEnd, date: a.dateEnd, bank: a.bank + (a.name ? " · " + a.name : ""), cur: a.currency, sum: (Number(a.amount) || 0) + (ok && a.capitalization ? pr.net : 0), cap: ok && a.capitalization });
+  });
+  return out.sort(function(x, y){ return x.sort.localeCompare(y.sort) || x.cur.localeCompare(y.cur); });
+}
+function renderPayouts(){
+  var list = depositPayouts(), w = document.getElementById("payWrap");
+  w.hidden = !list.length;
+  document.getElementById("payList").innerHTML = list.map(function(p){
+    return '<div class="pay-row' + (p.date ? ' end' : '') + '"><span>' + (p.date ? formatDateRu(p.date) : monthKeyToLabel(p.month)) + '</span><span>' + (p.date ? 'Окончание<small>' + esc(p.bank) + (p.cap ? ' + проценты' : '') + '</small>' : 'Проценты') + '</span><span>' + (p.date ? "" : "+") + fmt(p.sum) + ' ' + currencySymbol(p.cur) + '</span></div>';
+  }).join("") + '<div class="year-note">Чистыми, после налога. День процентов — по условиям банка.</div>';
+}
+
 function renderOpenDeposits(){
-  renderDepInterest();
+  renderDepInterest(); renderPayouts();
   var wrap = document.getElementById("openDepositsList");
   wrap.innerHTML = "";
   var deposits = DATA.accounts.filter(function(a){ return a.type === "Депозит"; });
@@ -2356,13 +2470,18 @@ function updateCurrentMonthSnapshot(){
 }
 
 function deleteHistoryEntry(month){
-  var ok = confirm("Удалить запись за " + monthKeyToLabel(month) + " из истории?");
-  if(!ok) return;
-  DATA.history = DATA.history.filter(function(h){ return h.month !== month; });
-  saveData();
-  renderHistory();
-  var overlay = document.getElementById("historyOverlay");
-  if(!overlay.hidden) renderHistoryFullList();
+  var h = DATA.history.find(function(x){ return x.month === month; }); if(!h) return;
+  var show = function(){
+    saveData(); renderHistory();
+    if(!document.getElementById("historyOverlay").hidden) renderHistoryFullList();
+  };
+  DATA.history = DATA.history.filter(function(x){ return x.month !== month; });
+  show();
+  toastWithUndo("Запись удалена", function(){
+    if(!DATA.history.some(function(x){ return x.month === month; })) DATA.history.push(h);
+    DATA.history.sort(function(a,b){ return a.month.localeCompare(b.month); });
+    show(); toast("Запись возвращена");
+  }, "Вернуть");
 }
 
 function getPeriodFilteredHistory(){
@@ -2592,14 +2711,15 @@ function submitGoal(ev){
 }
 
 function deleteGoal(id){
-  var g = DATA.goals.find(function(x){ return x.id === id; });
-  if(!g) return;
-  var ok = confirm("Удалить цель «" + (g.label || goalScopeLabel(g)) + "»?");
-  if(!ok) return;
-  DATA.goals = DATA.goals.filter(function(x){ return x.id !== id; });
-  saveData();
-  renderGoals();
-  toast("Цель удалена");
+  var i = DATA.goals.findIndex(function(x){ return x.id === id; });
+  if(i < 0) return;
+  var g = DATA.goals[i];
+  DATA.goals.splice(i, 1);
+  saveData(); renderGoals();
+  toastWithUndo("Цель удалена", function(){
+    DATA.goals.splice(Math.min(i, DATA.goals.length), 0, g);
+    saveData(); renderGoals(); toast("Цель возвращена");
+  }, "Вернуть");
 }
 
 var accSearchQuery = "";
@@ -2845,13 +2965,21 @@ function renameCbCat(i){
   DATA.cbCats = normalizeCbCats(DATA.cbCats.filter(function(x){ return x !== old; }).concat([n]), []);
   touchCb(); saveData(); renderCashback();
 }
-function removeCbCat(i){
+async function removeCbCat(i){
   var n = DATA.cbCats[i]; if(n === undefined) return;
   var used = DATA.cashback.filter(function(c){ return c.name === n; }).length;
-  if(!confirm(used ? "Категория «" + n + "» назначена в банках (" + used + "). Удалить её вместе с этими позициями?" : "Удалить категорию «" + n + "»?")) return;
+  if(used){
+    if(!(await askYes("Удалить категорию?", "«" + n + "» назначена в банках: " + used + ". Эти позиции тоже удалятся.", "Удалить", true))) return;
+    i = DATA.cbCats.indexOf(n); if(i < 0) return;
+  }
+  var cats = DATA.cbCats.slice(), items = DATA.cashback.slice();
   DATA.cashback = DATA.cashback.filter(function(c){ return c.name !== n; });
   DATA.cbCats.splice(i, 1);
   touchCb(); saveData(); renderCashback();
+  toastWithUndo("Категория удалена", function(){
+    DATA.cbCats = cats; DATA.cashback = items;
+    touchCb(); saveData(); renderCashback(); toast("Категория возвращена");
+  }, "Вернуть", ["cbCats", "cashback"]);
 }
 function renderCashback(){
   var ml = document.getElementById("cbMonthLabel");
@@ -2914,10 +3042,14 @@ function submitCashback(ev){
   return false;
 }
 function deleteCashback(id){
-  var c = DATA.cashback.find(function(x){ return x.id === id; }); if(!c) return;
-  if(!confirm("Удалить позицию «" + c.name + " — " + c.pct + "%» (" + c.bank + ")?")) return;
-  DATA.cashback = DATA.cashback.filter(function(x){ return x.id !== id; });
+  var i = DATA.cashback.findIndex(function(x){ return x.id === id; }); if(i < 0) return;
+  var c = DATA.cashback[i];
+  DATA.cashback.splice(i, 1);
   touchCb(); saveData(); renderCashback();
+  toastWithUndo("Позиция удалена", function(){
+    DATA.cashback.splice(Math.min(i, DATA.cashback.length), 0, c);
+    touchCb(); saveData(); renderCashback(); toast("Позиция возвращена");
+  }, "Вернуть");
 }
 
 function moveBank(idx, dir){
@@ -2937,11 +3069,13 @@ function removeBankAt(idx){
     toast("Нельзя удалить: есть счета в этом банке");
     return;
   }
-  var ok = confirm("Удалить банк «" + name + "» из списка?");
-  if(!ok) return;
   DATA.banks.splice(idx, 1);
   saveData();
   renderBanks();
+  toastWithUndo("Банк удалён", function(){
+    if(DATA.banks.indexOf(name) < 0) DATA.banks.splice(Math.min(idx, DATA.banks.length), 0, name);
+    saveData(); renderBanks(); toast("Банк возвращён");
+  }, "Вернуть");
 }
 
 function addBank(){
@@ -3028,12 +3162,41 @@ async function loadBankRates(){
   return res;
 }
 
+/* Запасной источник: общий файл курсов, который ведёт бот «Мониторинг» (тот же карточный курс Monobank).
+   Берём, только если он не старше суток и свежее того, что уже есть; иначе возвращаем исходную ошибку. */
+var RATES_FILE = "https://raw.githubusercontent.com/mrtekhnik/rates/main/latest.json";
+async function loadSpareRates(){
+  var j = await getJsonWithTimeout(RATES_FILE + "?t=" + Math.floor(Date.now() / 60000)), res = {}, at = Infinity;
+  if(!j || !Array.isArray(j.series)) throw new Error("format");
+  ["USD", "EUR"].forEach(function(c){
+    var get = function(k){
+      var x = j.series.find(function(e){ return e && e.id === c.toLowerCase() + "-card-" + k; }), t = x && Date.parse(x.time), v = x && +x.value;
+      if(!t || !(v > 5 && v < 200)) throw new Error("format");
+      at = Math.min(at, t); return r2(v);
+    };
+    res[c] = { buy: get("buy"), sell: get("sell") };
+  });
+  if(Date.now() - at > 86400000 || at > Date.now() + 3600000) throw new Error("old");
+  res.at = new Date(at).toISOString();
+  return res;
+}
+async function loadRates(){
+  try{ var r = await loadBankRates(); r.at = new Date().toISOString(); r.name = "Monobank"; return r; }
+  catch(e){
+    var have = Math.max(Date.parse(uiPrefs.rateAt || "") || 0, uiPrefs.rateAt ? 0 : (Date.parse(lsGet(RATE_AUTO_KEY) || "") || 0));
+    var sp = null; try{ sp = await loadSpareRates(); }catch(e2){}
+    if(!sp || Date.parse(sp.at) <= have) throw e;
+    sp.name = "Запасной источник"; return sp;
+  }
+}
+function rateAtLabel(r){ var d = new Date(r.at), p = function(x){ return String(x).padStart(2, "0"); }; return r.name + " · " + p(d.getDate()) + "." + p(d.getMonth() + 1) + " в " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+
 async function fetchRatesFromBank(){
   var btn = document.getElementById("rateFetchBtn"), note = document.getElementById("rateFetchNote");
   var name = "Monobank";
   btn.disabled = true; var old = btn.textContent; btn.textContent = "Загрузка…"; note.textContent = "";
   try{
-    var r = await loadBankRates();
+    var r = await loadRates();
     document.getElementById("rateUSDBuy").value = r.USD.buy;
     document.getElementById("rateUSDSell").value = r.USD.sell;
     document.getElementById("rateEURBuy").value = r.EUR.buy;
@@ -3041,11 +3204,10 @@ async function fetchRatesFromBank(){
     renderCross();
     saveRates(true);
     lsSet(RATE_AUTO_KEY, new Date().toISOString());
-    var d = new Date();
-    uiPrefs.rateInfo = name + " · " + String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " в " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    uiPrefs.rateInfo = rateAtLabel(r); uiPrefs.rateAt = r.at;
     uiPrefs.rateFail = null; saveUiPrefs();
     renderRateNote();
-    toast("Курсы обновлены: " + name);
+    toast("Курсы обновлены: " + r.name);
   }catch(e){
     var why = e && e.code === "limit" ? name + " разрешает запрос не чаще раза в 5 минут — подождите и повторите."
       : (e && e.message === "format" ? "Банк вернул неожиданные данные. Введите курс вручную."
@@ -3153,6 +3315,7 @@ function saveRates(fromBank){
   DATA.rates = { USD: { buy: ub, sell: us }, EUR: { buy: eb, sell: es } };
   if(fromBank === true){ uiPrefs.rateManual = false; }
   else { uiPrefs.rateManual = true; uiPrefs.rateInfo = "введено вручную · " + rateStamp(); }
+  uiPrefs.rateAt = new Date().toISOString();
   rateTouch();
   saveData();
   toast("Курсы сохранены");
@@ -3469,13 +3632,12 @@ function addTopUpToForm(){
   renderTopUpsInForm();
 }
 
-function removeTopUpFromForm(index){
+async function removeTopUpFromForm(index){
   var tu = formTopUps[index];
   if(!tu) return;
-  var ok = confirm(tu.amount < 0
-    ? "Удалить снятие " + formatDateRu(tu.date) + " на " + fmt(Math.abs(tu.amount)) + "? Сумма счёта увеличится на эту величину."
-    : "Удалить пополнение " + formatDateRu(tu.date) + " на " + fmt(tu.amount) + "? Сумма счёта уменьшится на эту величину.");
-  if(!ok) return;
+  var neg = tu.amount < 0;
+  if(!(await askYes(neg ? "Удалить снятие?" : "Удалить пополнение?", formatDateRu(tu.date) + " · " + fmt(Math.abs(tu.amount)) + "\nСумма счёта " + (neg ? "увеличится" : "уменьшится") + " на эту величину.", "Удалить", true))) return;
+  index = formTopUps.indexOf(tu); if(index < 0) return;
   formTopUps.splice(index, 1);
   var fAmount = document.getElementById("fAmount");
   var current = parseFloat(fAmount.value) || 0;
@@ -3510,13 +3672,13 @@ function openAddSheet(){
   document.getElementById("addOverlay").hidden = false;
 }
 
-function deleteAccountFromSheet(){
+async function deleteAccountFromSheet(){
   var id = editingId;
   if(!id) return;
   var a = DATA.accounts.find(function(x){ return x.id === id; });
   if(!a) return;
   var label = a.bank + " · " + (a.name || a.type) + " (" + fmt(a.amount) + " " + currencySymbol(a.currency) + ")";
-  if(!confirm("Удалить счёт?\n" + label)) return;
+  if(!(await askYes("Удалить счёт?", label, "Удалить", true))) return;
   closeAddSheet();
   deleteAccount(id, true);
 }
@@ -3582,8 +3744,6 @@ function submitAccount(ev){
     var acc = DATA.accounts.find(function(x){ return x.id === editingId; });
     var changed = !accountsEqual(acc, newData);
     if(changed){
-      var ok = confirm("Сохранить изменения в счёте?");
-      if(!ok) return false;
       undoSnapshot = JSON.parse(JSON.stringify(acc));
       undoId = acc.id;
     }
@@ -3610,7 +3770,7 @@ function submitAccount(ev){
           renderHome();
           toast("Изменения отменены");
         }
-      });
+      }, "Отменить", ["accounts"]);
     } else {
       toast("Без изменений");
     }
@@ -3632,9 +3792,7 @@ function deleteAccount(id, confirmed){
   var idx = DATA.accounts.findIndex(function(x){ return x.id === id; });
   if(idx === -1) return;
   var a = DATA.accounts[idx];
-  var label = a.bank + " · " + (a.name || a.type) + " (" + fmt(a.amount) + " " + currencySymbol(a.currency) + ")";
-  var ok = confirmed || confirm("Удалить счёт?\n" + label);
-  if(!ok) return;
+  if(!confirmed) return;
   var removedCopy = JSON.parse(JSON.stringify(a));
   var removedIdx = idx;
   DATA.accounts.splice(idx, 1);
@@ -3649,14 +3807,14 @@ function deleteAccount(id, confirmed){
     renderAccounts();
     renderHome();
     toast("Удаление отменено");
-  });
+  }, "Вернуть", ["accounts"]);
 }
 
 
 /* ===== Секции, журнал счетов, переводы ===== */
 var UI_KEY = "savings-app-ui";
-var uiPrefs = { history: false, risks: false, month: true, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, accCollapsed: {}, adjOp: false };
-try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ if(_u.rateSeen && typeof _u.rateSeen === "object") uiPrefs.rateSeen = { k: String(_u.rateSeen.k), ts: String(_u.rateSeen.ts) }; uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; if(typeof _u.rateInfo === "string") uiPrefs.rateInfo = _u.rateInfo; if(_u.rateManual === true) uiPrefs.rateManual = true; if(_u.rateFail && typeof _u.rateFail === "object") uiPrefs.rateFail = _u.rateFail; } }catch(e){}
+var uiPrefs = { history: false, risks: false, month: true, pays: false, deps: false, rec: false, cats: false, opcat: false, cbcats: false, depsCollapsed: {}, svcOpen: {}, accCollapsed: {}, adjOp: false };
+try{ var _u = JSON.parse(localStorage.getItem(UI_KEY) || "null"); if(_u && typeof _u === "object"){ if(_u.rateSeen && typeof _u.rateSeen === "object") uiPrefs.rateSeen = { k: String(_u.rateSeen.k), ts: String(_u.rateSeen.ts) }; if(typeof _u.rateAt === "string") uiPrefs.rateAt = _u.rateAt; uiPrefs.history = !!_u.history; uiPrefs.risks = !!_u.risks; uiPrefs.pays = !!_u.pays; uiPrefs.deps = !!_u.deps; uiPrefs.rec = !!_u.rec; uiPrefs.cats = !!_u.cats; uiPrefs.opcat = !!_u.opcat; uiPrefs.cbcats = !!_u.cbcats; uiPrefs.adjOp = !!_u.adjOp; if(typeof _u.month === "boolean") uiPrefs.month = _u.month; if(_u.depsCollapsed && typeof _u.depsCollapsed === "object") uiPrefs.depsCollapsed = _u.depsCollapsed; if(_u.svcOpen && typeof _u.svcOpen === "object") uiPrefs.svcOpen = _u.svcOpen; if(_u.accCollapsed && typeof _u.accCollapsed === "object") uiPrefs.accCollapsed = _u.accCollapsed; if(typeof _u.rateInfo === "string") uiPrefs.rateInfo = _u.rateInfo; if(_u.rateManual === true) uiPrefs.rateManual = true; if(_u.rateFail && typeof _u.rateFail === "object") uiPrefs.rateFail = _u.rateFail; } }catch(e){}
 
 function pluralRu(n, forms){
   var a = Math.abs(n) % 100, b = a % 10;
@@ -3684,7 +3842,7 @@ function refreshOpenCards(){
   });
 }
 function applySections(){
-  [["history","historyBody","historyChev"],["risks","riskList","risksChev"],["month","monthBody","monthChev"],["deps","depsBody","depsChev"],["rec","recBody","recChev"],["opcat","opCats","opcatChev"],["cbcats","cbCatBody","cbcatsChev"],["cats","catsBody","catsChev"]].forEach(function(r){
+  [["history","historyBody","historyChev"],["risks","riskList","risksChev"],["month","monthBody","monthChev"],["pays","paysBody","paysChev"],["deps","depsBody","depsChev"],["rec","recBody","recChev"],["opcat","opCats","opcatChev"],["cbcats","cbCatBody","cbcatsChev"],["cats","catsBody","catsChev"]].forEach(function(r){
     var body = document.getElementById(r[1]), chev = document.getElementById(r[2]);
     if(!body || !chev) return;
     body.hidden = !uiPrefs[r[0]];
@@ -3941,7 +4099,7 @@ function submitAdjust(ev){
     removeLogEntry(logId);
     if(opId) DATA.ops = DATA.ops.filter(function(o){ return o.id !== opId; });
     saveData(); renderAccounts(); renderHome(); renderOps();
-  });
+  }, "Отменить", ["accounts"]);
   return false;
 }
 function closeTransferSheet(){ document.getElementById("transferOverlay").hidden = true; }
@@ -4000,7 +4158,7 @@ function reverseTransferOnAccounts(a, b, out, inn, tid){
   });
 }
 
-function submitTransfer(ev){
+async function submitTransfer(ev){
   ev.preventDefault();
   var g = getTransferAccs();
   if(!g.a || !g.b){ toast("Выберите счета"); return false; }
@@ -4012,7 +4170,8 @@ function submitTransfer(ev){
   if(isNaN(inn) || inn <= 0){ toast("Укажите сумму зачисления"); return false; }
   var date = document.getElementById("tDate").value || todayLocalISO();
   if(out > Number(g.a.amount)){
-    if(!confirm("Сумма больше остатка на счёте-источнике (" + fmt(g.a.amount) + "). Всё равно перевести?")) return false;
+    if(!(await askYes("Сумма больше остатка", "На счёте-источнике " + fmt(g.a.amount) + " " + currencySymbol(g.a.currency) + ", после перевода будет минус.", "Перевести"))) return false;
+    g = getTransferAccs(); if(!g.a || !g.b) return false;
   }
   var tid = uid();
   var before = JSON.parse(JSON.stringify([g.a, g.b]));
@@ -4032,17 +4191,22 @@ function submitTransfer(ev){
     removeLogEntry(logId);
     saveData(); renderAccounts(); renderHome();
     toast("Перевод отменён");
-  });
+  }, "Отменить", ["accounts"]);
   return false;
 }
 
-function revertTransfer(entryId){
+async function revertTransfer(entryId){
   var e = DATA.log.find(function(x){ return x.id === entryId; });
   if(!e || e.reverted) return;
   var a = DATA.accounts.find(function(x){ return x.id === e.fromId; });
   var b = DATA.accounts.find(function(x){ return x.id === e.toId; });
   if(!a || !b){ toast("Один из счетов уже удалён — отменить нельзя"); return; }
-  if(!confirm("Отменить перевод? Суммы на обоих счетах вернутся как были.")) return;
+  if(!(await askYes("Отменить перевод?", "Суммы на обоих счетах вернутся как были.", "Отменить перевод"))) return;
+  e = DATA.log.find(function(x){ return x.id === entryId; });
+  if(!e || e.reverted) return;
+  a = DATA.accounts.find(function(x){ return x.id === e.fromId; });
+  b = DATA.accounts.find(function(x){ return x.id === e.toId; });
+  if(!a || !b) return;
   reverseTransferOnAccounts(a, b, e.out, e.inn, e.transferId);
   e.reverted = true;
   saveData();
@@ -4161,14 +4325,13 @@ function deleteOp(id){
   var idx = DATA.ops.findIndex(function(x){ return x.id === id; });
   if(idx === -1) return;
   var o = DATA.ops[idx];
-  if(!confirm("Удалить операцию?\n" + o.cat + " · " + fmt(o.amount) + " грн")) return;
   var copy = JSON.parse(JSON.stringify(o));
   DATA.ops.splice(idx, 1);
   if(editingOpId === id) resetOpForm();
   saveData(); renderOps(); renderHome();
   toastWithUndo("Операция удалена", function(){
-    DATA.ops.push(copy); saveData(); renderOps(); renderHome(); toast("Удаление отменено");
-  });
+    DATA.ops.push(copy); saveData(); renderOps(); renderHome(); toast("Операция возвращена");
+  }, "Вернуть");
 }
 
 function normalizeBudgets(b){
@@ -4259,7 +4422,8 @@ function renderOps(){
   var yr = opsMonth.slice(0, 4), yInc = 0, yExp = 0;
   DATA.ops.forEach(function(o){ if((o.date || "").slice(0, 4) !== yr) return; var a = Number(o.amount) || 0; if(o.type === "inc") yInc += a; else yExp += a; });
   document.getElementById("opsYearLine").innerHTML = (yInc || yExp)
-    ? yr + ': доходы <b>' + fmt(yInc) + '</b> · расходы <b>' + fmt(yExp) + '</b> · итог <b>' + signedMoney(yInc - yExp) + '</b>' : '';
+    ? yr + ': доходы <b>' + fmt(yInc) + '</b> · расходы <b>' + fmt(yExp) + '</b>' + ' ›' : '';
+  document.getElementById("opsYearLine").hidden = !(yInc || yExp);
   renderOpList();
 }
 
@@ -4267,6 +4431,63 @@ function opRowHtml(o){
   return '<div class="op-row"><div class="op-main" onclick="editOp(\'' + o.id + '\')"><div class="op-cat">' + esc(o.cat) + (isPendingKey('op:' + o.id) ? '<span class="need-dec">требует решения</span>' : '') + '</div><div class="op-sub">' + formatDateRu(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</div></div>' +
     '<div class="op-amt ' + o.type + '">' + (o.type === "inc" ? "+" : "−") + fmt(o.amount) + '</div>' +
     '</div>';
+}
+
+/* ===== Итоги года ===== */
+var yearSel = "";
+function openYear(y){ yearSel = String(y); renderYear(); document.getElementById("yearOverlay").hidden = false; }
+function closeYear(){ document.getElementById("yearOverlay").hidden = true; }
+function shiftYear(n){ yearSel = String(+yearSel + n); renderYear(); }
+/* суммы за год; upto — учитывать только первые N месяцев */
+function yearTotals(y, upto){
+  var r = { inc: 0, exp: 0, byCat: {}, exM: {}, months: {} };
+  DATA.ops.forEach(function(o){
+    var d = o.date || ""; if(d.slice(0, 4) !== y) return;
+    var m = +d.slice(5, 7); if(upto && m > upto) return;
+    var a = Number(o.amount) || 0; r.months[m] = 1;
+    if(o.type === "inc") r.inc += a;
+    else { r.exp += a; r.byCat[o.cat] = (r.byCat[o.cat] || 0) + a; r.exM[m] = (r.exM[m] || 0) + a; }
+  });
+  r.n = Object.keys(r.months).length;
+  return r;
+}
+function renderYear(){
+  var y = yearSel, cur = currentMonthKey(), cy = cur.slice(0, 4), t = yearTotals(y), p2 = String(+y - 1);
+  var years = DATA.ops.map(function(o){ return (o.date || "").slice(0, 4); }).filter(Boolean).sort();
+  var row = function(l, v, c){ return '<div class="year-row"><span>' + l + '</span><span' + (c ? ' class="' + c + '"' : '') + '>' + v + '</span></div>'; };
+  var h = '<div class="month-nav year-nav"><button type="button" onclick="shiftYear(-1)" aria-label="Предыдущий год"' + (years.length && years[0] < y ? '' : ' disabled') + '>' + IC_PREV + '</button><b>' + y + '</b><button type="button" onclick="shiftYear(1)" aria-label="Следующий год"' + (y < cy ? '' : ' disabled') + '>' + IC_NEXT + '</button></div>';
+  if(!t.n) h += '<div class="year-note">За этот год операций нет.</div>';
+  else {
+    var d = t.inc - t.exp;
+    h += '<div class="ops-sum"><div class="c"><div class="l">Доходы</div><div class="v pos">' + fmt(t.inc) + '</div></div><div class="c"><div class="l">Расходы</div><div class="v neg">' + fmt(t.exp) + '</div></div><div class="c"><div class="l">Разница</div><div class="v">' + signedMoney(d) + '</div></div></div>';
+    if(t.exp) h += row("Расходы в месяц", "≈ " + fmt(t.exp / t.n) + " грн");
+    if(t.inc > 0 && d > 0) h += row("Осталось от доходов", Math.round(d / t.inc * 100) + "%");
+    var ms = Object.keys(t.exM).sort(function(a, b){ return t.exM[b] - t.exM[a]; });
+    if(ms.length > 1) h += row("Больше всего трат", MONTH_NAMES_FULL[ms[0] - 1] + " · " + fmt(t.exM[ms[0]]) + " грн");
+  }
+  /* рост капитала: от последнего снимка прошлого года, а если его нет — от первого снимка этого */
+  var hs = DATA.history.slice().sort(function(a, b){ return a.month.localeCompare(b.month); }), inY = hs.filter(function(x){ return x.month.slice(0, 4) === y; });
+  var base = hs.filter(function(x){ return x.month.slice(0, 4) === p2; }).pop() || inY[0], last = inY[inY.length - 1];
+  if(base && last && base !== last && base.totalUAH){
+    var g = last.totalUAH - base.totalUAH, gp = g / base.totalUAH * 100;
+    h += row("Капитал с " + monthKeyToLabel(base.month), signedMoney(g) + " грн · " + (gp > 0 ? "+" : gp < 0 ? "−" : "") + Math.abs(gp).toFixed(1) + "%", g > 0 ? "pos" : g < 0 ? "neg" : "");
+  }
+  /* сравнение — только по полным месяцам и только если они есть в обоих годах */
+  var upto = y === cy ? +cur.slice(5, 7) - 1 : 12, a = upto ? yearTotals(y, upto) : { n: 0 }, b = upto ? yearTotals(p2, upto) : { n: 0 }, cmp = upto > 0 && a.n === upto && b.n === upto;
+  var pct = function(now, was){ if(!was) return "—"; var q = Math.round((now - was) / was * 100); return (q > 0 ? "+" : q < 0 ? "−" : "") + Math.abs(q) + "%"; };
+  if(cmp){
+    h += '<div class="set-title">К ' + p2 + ' году' + (upto < 12 ? ", " + (upto > 1 ? "янв – " : "") + MONTH_NAMES_SHORT[upto - 1].toLowerCase() : "") + '</div>';
+    h += row("Доходы", pct(a.inc, b.inc)) + row("Расходы", pct(a.exp, b.exp));
+  }
+  var cats = Object.keys(t.byCat).sort(function(x, z){ return t.byCat[z] - t.byCat[x]; }), top = cats.slice(0, 5);
+  if(top.length){
+    h += '<div class="set-title">Крупнейшие расходы</div>' + top.map(function(c){
+      var sh = Math.round(t.byCat[c] / t.exp * 100);
+      return '<div class="cat-bar-row"><div class="cat-bar-top"><span>' + esc(c) + '</span><span>' + fmt(t.byCat[c]) + ' грн · ' + sh + '%</span></div><div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, sh) + '%"></div></div></div>';
+    }).join("");
+    if(cats.length > 5) h += row("Остальные: " + (cats.length - 5), fmt(cats.slice(5).reduce(function(q, c){ return q + t.byCat[c]; }, 0)) + " грн");
+  }
+  document.getElementById("yearBody").innerHTML = h;
 }
 
 function renderOpList(){
@@ -4317,10 +4538,15 @@ function addCategory(){
 function removeCategory(i){
   var c = DATA.opCats[catTab][i];
   if(DATA.opCats[catTab].length <= 1){ toast("Должна остаться хотя бы одна категория"); return; }
-  if(!confirm("Убрать категорию «" + c + "»?")) return;
-  DATA.opCats[catTab].splice(i, 1);
-  if(catTab === "exp") delete DATA.budgets.limits[c];
+  var tab = catTab, lim = tab === "exp" ? DATA.budgets.limits[c] : undefined;
+  DATA.opCats[tab].splice(i, 1);
+  if(tab === "exp") delete DATA.budgets.limits[c];
   saveData(); renderCatEditor(); renderOpForm();
+  toastWithUndo("Категория убрана", function(){
+    if(DATA.opCats[tab].indexOf(c) < 0) DATA.opCats[tab].splice(Math.min(i, DATA.opCats[tab].length), 0, c);
+    if(lim !== undefined) DATA.budgets.limits[c] = lim;
+    saveData(); renderCatEditor(); renderOpForm(); toast("Категория возвращена");
+  }, "Вернуть");
 }
 
 function exportOpsCSV(){
@@ -4476,7 +4702,7 @@ function openLogEdit(id){
 }
 function closeLogEdit(){ document.getElementById("logEditOverlay").hidden = true; editingLogId = null; }
 
-function saveLogEdit(ev){
+async function saveLogEdit(ev){
   ev.preventDefault();
   var e = DATA.log.find(function(x){ return x.id === editingLogId; });
   if(!e){ closeLogEdit(); return false; }
@@ -4492,11 +4718,12 @@ function saveLogEdit(ev){
     if(!a || !b){ toast("Один из счетов удалён — суммы изменить нельзя"); return false; }
     var changedAmt = out !== Number(e.out) || inn !== Number(e.inn) || date !== e.date;
     if(changedAmt){
-      reverseTransferOnAccounts(a, b, Number(e.out), Number(e.inn), e.transferId);
-      if(out > Number(a.amount) && !confirm("Сумма больше остатка на счёте-источнике (" + fmt(a.amount) + "). Всё равно сохранить?")){
-        applyTransferToAccounts(a, b, Number(e.out), Number(e.inn), e.date, e.transferId);
-        return false;
+      var avail = round2(Number(a.amount) + Number(e.out));   /* остаток без этого перевода */
+      if(out > avail){
+        if(!(await askYes("Сумма больше остатка", "На счёте-источнике " + fmt(avail) + " " + currencySymbol(a.currency) + ", после перевода будет минус.", "Сохранить"))) return false;
+        if(DATA.log.indexOf(e) < 0 || DATA.accounts.indexOf(a) < 0 || DATA.accounts.indexOf(b) < 0){ toast("Данные обновились, повторите"); return false; }
       }
+      reverseTransferOnAccounts(a, b, Number(e.out), Number(e.inn), e.transferId);
       applyTransferToAccounts(a, b, out, inn, date, e.transferId);
       e.out = out; e.inn = inn;
     }
@@ -4512,14 +4739,13 @@ function saveLogEdit(ev){
 function deleteLogEntry(){
   var e = DATA.log.find(function(x){ return x.id === editingLogId; });
   if(!e) return;
-  if(!confirm("Удалить запись из журнала? Счета при этом не изменятся.")) return;
   var copy = JSON.parse(JSON.stringify(e)), idx = DATA.log.indexOf(e);
   DATA.log.splice(idx, 1);
   saveData(); closeLogEdit(); renderLogList();
-  toastWithUndo("Запись удалена", function(){
+  toastWithUndo("Запись удалена, счета прежние", function(){
     DATA.log.splice(Math.min(idx, DATA.log.length), 0, copy);
-    saveData(); renderLogList(); toast("Удаление отменено");
-  });
+    saveData(); renderLogList(); toast("Запись возвращена");
+  }, "Вернуть");
 }
 
 function openHistEdit(month){
@@ -4836,7 +5062,7 @@ var BG_PRESETS = {
 };
 var HOME_CARDS = [["cardTotal","Общий капитал"],["cardMonth","Месяц"],["cardGoals","Цели"],["cardHistory","История капитала"],["cardCurrency","Остатки по валютам"],["cardBanks","По банкам"],["cardRisk","Риски"],["cardDeposits","Депозиты"]];
 function defaultSettings(){
-  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, homeRate: true, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", rateAm: 8, ratePm: 17, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
+  return { theme: "auto", fontScale: "normal", headSize: "medium", bgLight: "", bgDark: "", hideAmounts: false, homeRate: true, undoSec: 10, contrast: "normal", winContrast: "normal", shadow: "none", startScreen: "home", depositDays: 10, staleOpsDays: 14, backupDays: 30, rateAuto: "twice", rateAm: 8, ratePm: 17, tgOn: true, tgDep: true, tgRec: true, tgBackup: true, tgStale: true,
     homeOrder: HOME_CARDS.map(function(c){ return c[0]; }), homeHidden: {} };
 }
 function normalizeSettings(x){
@@ -4850,6 +5076,7 @@ function normalizeSettings(x){
   ["bgLight","bgDark"].forEach(function(k){ if(typeof x[k] === "string" && /^#[0-9a-fA-F]{6}$/.test(x[k])) d[k] = x[k]; });
   d.hideAmounts = !!x.hideAmounts;
   d.homeRate = x.homeRate !== false;
+  if([6, 10, 20].indexOf(Number(x.undoSec)) !== -1) d.undoSec = Number(x.undoSec);
   if(["off","daily","twice","open"].indexOf(x.rateAuto) !== -1) d.rateAuto = x.rateAuto;
   var am = parseInt(x.rateAm, 10), pm = parseInt(x.ratePm, 10);
   if(am >= 0 && am <= 23 && pm >= 0 && pm <= 23 && am < pm){ d.rateAm = am; d.ratePm = pm; }
@@ -4927,6 +5154,7 @@ function renderSettingsForm(){
   var rt = document.getElementById("rateTimes"); if(rt){ rt.style.display = (st.rateAuto === "off" || st.rateAuto === "open") ? "none" : ""; var am = document.getElementById("setRateAm"); if(am) am.style.display = st.rateAuto === "daily" ? "none" : ""; } set("setShadow", st.shadow || "none"); set("setStart", st.startScreen);
   set("setDepDays", st.depositDays); set("setOpsDays", st.staleOpsDays); set("setBackupDays", st.backupDays);
   var h = document.getElementById("setHide"); if(h) h.checked = st.hideAmounts;
+  var us = document.getElementById("setUndo"); if(us) us.value = String(st.undoSec || 10);
   var hr = document.getElementById("setHomeRate"); if(hr) hr.checked = st.homeRate !== false;
   [["setTgOn","tgOn"],["setTgDep","tgDep"],["setTgRec","tgRec"],["setTgBackup","tgBackup"],["setTgStale","tgStale"]].forEach(function(c){ var e = document.getElementById(c[0]); if(e) e.checked = st[c[1]] !== false; });
   var tk = document.getElementById("tgKinds"); if(tk) tk.style.opacity = st.tgOn === false ? ".45" : "1";
@@ -5139,7 +5367,7 @@ function recSkip(id, date){
   if(!r) return;
   r.handled = r.handled || {}; r.handled[date] = true;
   saveData(); renderOps(); renderHome();
-  toastWithUndo("Пропущено", function(){ delete r.handled[date]; saveData(); renderOps(); renderHome(); });
+  toastWithUndo("Пропущено", function(){ delete r.handled[date]; saveData(); renderOps(); renderHome(); toast("Возвращено"); });
 }
 
 function setRecType(t, keepCat){
@@ -5171,12 +5399,12 @@ function openRecSheet(id){
 }
 function closeRecSheet(){ document.getElementById("recOverlay").hidden = true; editingRecId = null; }
 
-function recManualAdd(){
+async function recManualAdd(){
   var rec = DATA.recurring.find(function(x){ return x.id === editingRecId; });
   var date = document.getElementById("recManualDate").value;
   if(!rec || !date){ toast("Укажите дату"); return; }
   var exists = DATA.ops.some(function(o){ return o.recId === rec.id && o.date === date; });
-  if(exists && !confirm("За эту дату операция уже есть. Внести ещё одну?")) return;
+  if(exists && !(await askYes("Внести ещё одну?", "За " + formatDateRu(date) + " операция уже есть.", "Внести"))) return;
   addOpFromRec(rec, date);
   saveData(); renderOps(); renderHome(); renderRecDueHome();
   toast("Внесено: " + formatDateRu(date));
@@ -5210,7 +5438,7 @@ function recMigrate(rec, data){
   });
   return res;
 }
-function saveRec(ev){
+async function saveRec(ev){
   ev.preventDefault();
   var amt = parseFloat(document.getElementById("recAmount").value);
   var cat = document.getElementById("recCat").value;
@@ -5223,35 +5451,50 @@ function saveRec(ev){
   var mig = schedChanged ? recMigrate(rec, data) : null;
   var probe = Object.assign({ handled: mig ? mig.handled : (rec ? (rec.handled || {}) : {}) }, data);
   var pastN = recDue(probe).length;
-  if(data.auto && data.active && pastN > 1 && !confirm("Будут сразу внесены операции за прошедшие даты: " + pastN + ". Продолжить?")) return false;
-  var applyN = 0, applyOps = [];
-  if(rec){
-    applyOps = DATA.ops.filter(function(o){ return o.recId === rec.id && (o.type !== data.type || o.cat !== data.cat || o.amount !== data.amount || (o.comment || "") !== data.comment); });
-    applyN = applyOps.length;
+  /* сначала все вопросы, потом изменения: закрыли окно — форма остаётся, ничего не записано */
+  if(data.auto && data.active && pastN > 1 && !(await askYes("Внести прошедшие?", "Сразу внесутся операции за прошедшие даты: " + pastN + ".", "Внести"))) return false;
+  /* в прошлых записях меняем только то, что изменили в шаблоне: старые цены не трогаем, если правили комментарий */
+  var keys = rec ? ["type", "cat", "amount", "comment"].filter(function(k){ return (k === "amount" ? Number(rec[k]) : (rec[k] || "")) !== data[k]; }) : [];
+  var applyOps = keys.length ? DATA.ops.filter(function(o){ return o.recId === rec.id && keys.some(function(k){ return (k === "comment" ? (o[k] || "") : o[k]) !== data[k]; }); }) : [];
+  var moves = mig ? mig.moves : [], doApply = false, doMove = false;
+  if(applyOps.length){
+    var what = [];
+    if(Number(rec.amount) !== data.amount) what.push("Сумма: " + fmt(rec.amount) + " → " + fmt(data.amount) + " грн");
+    if(rec.cat !== data.cat) what.push("Категория: " + rec.cat + " → " + data.cat);
+    if((rec.comment || "") !== data.comment) what.push("Комментарий: " + (rec.comment || "нет") + " → " + (data.comment || "нет"));
+    var v = await ask({ title: "Прошлые записи", text: what.concat("Уже внесено записей: " + applyOps.length + ".").join("\n"), btns: [{ t: "Изменить все", v: "all" }, { t: "Только новые", v: "new", k: "primary" }] });
+    if(!v) return false;
+    doApply = v === "all";
   }
+  if(moves.length){
+    var w = await ask({ title: "Даты прошлых записей", text: "Расписание изменилось. Записей на прежних датах: " + moves.length + ".", btns: [{ t: "Перенести", v: "all" }, { t: "Оставить", v: "new", k: "primary" }] });
+    if(!w) return false;
+    doMove = w === "all";
+  }
+  if(rec && DATA.recurring.indexOf(rec) < 0){ toast("Данные обновились, повторите"); return false; }
+  var before = (doApply ? applyOps : []).concat(doMove ? moves.map(function(m){ return m.op; }) : []).map(function(o){ return JSON.parse(JSON.stringify(o)); });
   if(rec){ Object.assign(rec, data); if(mig) rec.handled = mig.handled; }
   else DATA.recurring.push(Object.assign({ id: uid(), handled: {} }, data));
-  if(applyN && confirm("Обновить уже внесённые операции по этой регулярной (" + applyN + " шт.) новой суммой, категорией и комментарием?\nОтмена — изменятся только будущие.")){
-    applyOps.forEach(function(o){ o.type = data.type; o.cat = data.cat; o.amount = data.amount; o.comment = data.comment; });
-  }
-  if(mig && mig.moves.length && confirm("Перенести уже внесённые операции (" + mig.moves.length + " шт.) на новые даты расписания?\nОтмена — останутся на прежних датах, повторно они не внесутся.")){
-    mig.moves.forEach(function(m){ m.op.date = m.to; });
-  }
+  if(doApply) applyOps.forEach(function(o){ keys.forEach(function(k){ o[k] = data[k]; }); });
+  if(doMove) moves.forEach(function(m){ m.op.date = m.to; });
   saveData();
   closeRecSheet();
   processRecurring();
   renderOps(); renderHome();
-  toast("Сохранено");
+  if(!before.length){ toast("Сохранено"); return false; }
+  toastWithUndo("Изменено записей: " + Object.keys(before.reduce(function(r, o){ r[o.id] = 1; return r; }, {})).length, function(){
+    before.forEach(function(c){ var o = DATA.ops.find(function(x){ return x.id === c.id; }); if(o) Object.assign(o, c); });
+    saveData(); renderOps(); renderHome(); toast("Записи прежние, шаблон новый");
+  }, "Вернуть", ["ops"]);
   return false;
 }
 function deleteRec(){
   var r = DATA.recurring.find(function(x){ return x.id === editingRecId; });
   if(!r) return;
-  if(!confirm("Удалить регулярную операцию «" + r.cat + "»? Уже внесённые операции останутся.")) return;
   var copy = JSON.parse(JSON.stringify(r)), idx = DATA.recurring.indexOf(r);
   DATA.recurring.splice(idx, 1);
   saveData(); closeRecSheet(); renderOps(); renderHome();
-  toastWithUndo("Удалено", function(){ DATA.recurring.splice(Math.min(idx, DATA.recurring.length), 0, copy); saveData(); renderOps(); renderHome(); });
+  toastWithUndo("Удалено, записи остались", function(){ DATA.recurring.splice(Math.min(idx, DATA.recurring.length), 0, copy); saveData(); renderOps(); renderHome(); toast("Операция возвращена"); }, "Вернуть");
 }
 
 
@@ -5357,7 +5600,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-23.65";
+var APP_VERSION = "2026-12-28.66";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5572,6 +5815,7 @@ function exportCSV(){
 }
 
 function replaceDataFrom(parsed){
+  dropUndo();
   DATA.accounts = parsed.accounts;
   DATA.banks = parsed.banks;
   DATA.rates = normalizeRates(parsed.rates);
@@ -5608,7 +5852,7 @@ function importBackup(ev){
   var file = ev.target.files && ev.target.files[0];
   if(!file) return;
   var reader = new FileReader();
-  reader.onload = function(e){
+  reader.onload = async function(e){
     try{
       var parsed = JSON.parse(e.target.result);
       if(parsed && parsed.app === "savings-sync"){
@@ -5622,9 +5866,8 @@ function importBackup(ev){
         return;
       }
       var hasCurrentData = DATA.accounts.length > 0 || DATA.goals.length > 0 || DATA.history.length > 0 || DATA.ops.length > 0 || DATA.recurring.length > 0;
-      var ok = confirm((parsed.__syncInfo || "") + "Заменить данные данными из файла? Оформление останется." +
-        (hasCurrentData ? "\nПеред заменой будет скачана копия текущих данных." : ""));
-      if(!ok) return;
+      if(!(await askYes("Заменить данные?", (parsed.__syncInfo || "") + "Данные будут взяты из файла, оформление останется." +
+        (hasCurrentData ? "\nСначала скачается копия текущих данных." : ""), "Заменить"))) return;
 
       if(hasCurrentData){
         var snapshot = { ts: new Date().toISOString(), data: JSON.parse(JSON.stringify(DATA)) };
@@ -5643,7 +5886,7 @@ function importBackup(ev){
       lsSet(IMPORT_TS_KEY, new Date().toISOString());
       renderAbout();
       if(hasCurrentData){
-        toastWithUndo("Данные восстановлены", function(){ rollbackImport(true); });
+        toastWithUndo("Данные восстановлены", function(){ rollbackImport(true); }, "Отменить", ["accounts", "ops", "goals", "history", "log", "recurring", "cashback", "banks", "opCats", "budgets"]);
       } else {
         toast("Данные восстановлены");
       }
@@ -5656,15 +5899,14 @@ function importBackup(ev){
   ev.target.value = "";
 }
 
-function rollbackImport(skipConfirm){
+async function rollbackImport(skipConfirm){
   var raw = lsGet(PRE_IMPORT_KEY);
   if(!raw){ toast("Нет данных для отката"); return; }
   var snap;
   try{ snap = JSON.parse(raw); }catch(e){ toast("Не удалось откатить"); return; }
   if(!snap || !snap.data){ toast("Не удалось откатить"); return; }
   if(skipConfirm !== true){
-    var ok = confirm("Вернуть данные, которые были до последнего восстановления (" + formatDateTimeRu(snap.ts) + ")? Текущие данные будут заменены.");
-    if(!ok) return;
+    if(!(await askYes("Вернуть прежние данные?", "Какими они были до восстановления " + formatDateTimeRu(snap.ts) + ". Текущие данные будут заменены.", "Вернуть"))) return;
   }
   replaceDataFrom(snap.data);
   lsRemove(PRE_IMPORT_KEY);
@@ -5938,6 +6180,7 @@ function syncBuildData(F, cur){
 }
 
 function syncApplyData(data){
+  dropUndo();
   DATA.accounts = data.accounts; DATA.ops = data.ops; DATA.recurring = data.recurring; DATA.goals = data.goals; DATA.cashback = normalizeCashback(data.cashback); DATA.cbCats = normalizeCbCats(data.cbCats, DATA.cashback); DATA.cashbackMonth = normalizeCbMonth(data.cashbackMonth, DATA.cashback);
   DATA.history = data.history; DATA.log = data.log; DATA.banks = data.banks.length ? data.banks : DATA.banks;
   DATA.opCats = normalizeOpCats(data.opCats);
@@ -6235,7 +6478,7 @@ function syncFileToBackup(parsed){
 /* ===== Закрытие окон кликом мимо ===== */
 var OVERLAY_CLOSERS = { addOverlay: "closeAddSheet", goalOverlay: "closeGoalSheet", transferOverlay: "closeTransferSheet", adjOverlay: "closeAdjSheet", cbOverlay: "closeCashback", logOverlay: "closeLogSheet",
   historyOverlay: "closeHistorySheet", logEditOverlay: "closeLogEdit", histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet",
-  msgOverlay: "closeMsg", conflictOverlay: "closeConflicts" };
+  msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear" };
 var overlayDownTarget = null;
 document.addEventListener("pointerdown", function(e){ overlayDownTarget = e.target; }, true);
 document.addEventListener("click", function(e){
@@ -6350,7 +6593,7 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) r
 var NAV = { stack: [], ignore: 0, cur: "", silent: false, timer: null };
 var NAV_OV = { addOverlay: "closeAddSheet", goalOverlay: "closeGoalSheet", cbOverlay: "closeCashback", adjOverlay: "closeAdjSheet",
   transferOverlay: "closeTransferSheet", logOverlay: "closeLogSheet", historyOverlay: "closeHistorySheet", logEditOverlay: "closeLogEdit",
-  histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet", msgOverlay: "closeMsg", conflictOverlay: "closeConflicts" };
+  histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet", msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear" };
 function navActive(){ try{ return !!(navigator.userActivation && navigator.userActivation.isActive); }catch(e){ return false; } }
 function navLive(kind, id){
   for(var i = NAV.stack.length - 1; i >= 0; i--){ var e = NAV.stack[i]; if(!e.dead && e.kind === kind && (kind === "scr" || e.id === id)) return e; }
@@ -6450,10 +6693,10 @@ async function rateAutoRun(){
   rateAutoBusy = true;
   lsSet(RATE_TRY_KEY, now.toISOString());
   try{
-    var r = await loadBankRates();
+    var r = await loadRates();
     DATA.rates = { USD: { buy: r.USD.buy, sell: r.USD.sell }, EUR: { buy: r.EUR.buy, sell: r.EUR.sell } };
     lsSet(RATE_AUTO_KEY, new Date().toISOString());
-    uiPrefs.rateInfo = "Monobank · " + rateStamp() + " (авто)"; uiPrefs.rateManual = false; uiPrefs.rateFail = null; saveUiPrefs();
+    uiPrefs.rateInfo = rateAtLabel(r) + " (авто)"; uiPrefs.rateAt = r.at; uiPrefs.rateManual = false; uiPrefs.rateFail = null; saveUiPrefs();
     saveData();
     try{ renderHome(); renderCalc(); renderRates(); renderCross(); renderRateNote(); renderDepCompare(); }catch(e){}
   }catch(e){
@@ -6466,6 +6709,7 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) s
 setInterval(rateAutoRun, 20 * 60000);
 
 async function init(){
+  (function(){ var c = document.getElementById("aboutCopy"), y = new Date().getFullYear(); if(c && y > 2026) c.textContent = c.textContent.replace("© 2026", "© 2026–" + y); })();
   initServiceCards(); moveChevs();
   await loadData();
   loadSyncState();
