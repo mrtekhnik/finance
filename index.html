@@ -485,11 +485,11 @@
   .icon-btn:active{background:var(--border);}
   form.sheet{display:flex; flex-direction:column; gap:12px;}
   label{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); display:block; margin-bottom:5px;}
-  select, input[type=text], input[type=number], input[type=date], input[type=month]{
+  select, input[type=text], input[type=number], input[type=date], input[type=time], input[type=month]{
     width:100%; padding:11px 12px; border-radius:var(--radius-sm); border:1px solid var(--pline);
     background:var(--bg); font-size:calc(15px * var(--fs,1)); color:var(--ink); font-family:inherit;
   }
-  input[type=date]{min-height:44px; -webkit-appearance:none; appearance:none;}
+  input[type=date], input[type=time]{min-height:44px; -webkit-appearance:none; appearance:none;}
   select:focus, input:focus{outline:2px solid var(--primary); outline-offset:1px;}
   .btn{
     padding:12px; border-radius:var(--radius-sm); border:none; font-size:calc(14.5px * var(--fs,1)); font-weight:500;
@@ -649,7 +649,7 @@
   .split-two .lbl{flex-wrap:wrap;}
   #transferOverlay .hint-line{margin-top:4px;}
   .btn-row > *{min-width:0;}
-  input[type=date]{min-width:0; max-width:100%;}
+  input[type=date], input[type=time]{min-width:0; max-width:100%;}
   /* Невидимая зона нажатия до 44 px у мелких кнопок; вбок — не дальше середины зазора */
   .icon-btn, .arrow-btn, .info-btn, .hist-refresh-btn, .acc-actions .btn, .seg button, .seg-btn, .cat-tile, .month-nav button{position:relative;}
   .icon-btn::after, .arrow-btn::after, .hist-refresh-btn::after, .acc-actions .btn::after, .seg button::after, .seg-btn::after, .cat-tile::after, .month-nav button::after{content:""; position:absolute; inset:-6px -3px;}
@@ -696,6 +696,10 @@
   .has-undo .topbar h1, .has-undo .topbar .sub{padding-right:168px;}
   @media (max-width:400px){ .has-undo .topbar h1{padding-right:166px;} }
   @media (max-width:380px){ .has-undo .topbar h1{font-size:15.5px;} .has-undo .topbar h1 .tb-ico{display:none;} }
+  #memoList .op-sub{white-space:normal;}
+  #memoOverlay .sheet-footer .btn{padding-left:6px; padding-right:6px;}
+  .memo-card .reminder-text{flex:1; min-width:0; cursor:pointer; overflow-wrap:anywhere;}
+  .memo-card small{display:block; font-size:inherit; opacity:.85;}
 </style>
 </head>
 <body>
@@ -718,6 +722,7 @@
     <span class="reminder-icon">🔁</span>
     <span class="reminder-text" id="recDueHomeText"></span>
   </div>
+  <div id="memoHome"></div>
   <div class="reminder-card" id="depositReminderCard" hidden>
     <span class="reminder-icon">⏰</span>
     <span class="reminder-text" id="depositReminderText"></span>
@@ -982,6 +987,13 @@
     </div>
     <div class="section-gap"></div>
     <button class="btn primary" onclick="saveRates()">Сохранить курсы</button>
+  </div>
+
+  <div class="card" data-svc="memos">
+    <h2>Напоминания</h2>
+    <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Свои напоминания: на «Главной» в нужный день и в Telegram, если настроена синхронизация. «✓» — сделано: разовое уйдёт из списка, повторяемое перейдёт на следующую дату. «Готово» в Telegram здесь ничего не отмечает.</p>
+    <div id="memoList"></div>
+    <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="openMemo()">Добавить</button>
   </div>
 
   <div class="card" data-svc="fxcalc">
@@ -1696,6 +1708,31 @@
 <div class="overlay" id="msgOverlay" hidden style="z-index:300;"><div class="sheet-panel"><h3 id="msgTitle"></h3><p id="msgText" style="white-space:pre-wrap; font-size:15px;"></p><div class="btn-row sheet-footer"><button type="button" class="btn primary" onclick="closeMsg()">Понятно</button></div></div></div>
 <div class="overlay" id="askOverlay" hidden style="z-index:310;" onclick="if(event.target===this) closeAsk()"><div class="sheet-panel" role="alertdialog" aria-modal="true" aria-labelledby="askTitle"><div class="ask-head"><h3 id="askTitle"></h3><button type="button" class="icon-btn" aria-label="Закрыть" onclick="closeAsk()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="askText" class="ask-text"></p><div class="btn-row sheet-footer" id="askBtns"></div></div></div>
 <div class="overlay" id="yearOverlay" hidden onclick="if(event.target===this) closeYear()"><div class="sheet-panel"><div class="ask-head"><h3>Итоги года</h3><button type="button" class="icon-btn" aria-label="Закрыть" onclick="closeYear()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="yearBody"></div></div></div>
+<div class="overlay" id="memoOverlay" hidden>
+  <div class="sheet-panel">
+    <h3><span id="memoTitle">Напоминание</span></h3>
+    <form class="sheet" onsubmit="return saveMemo(event)">
+      <div><label>О чём</label><input type="text" id="memoText" maxlength="120" required placeholder="Напр. продлить карту"></div>
+      <div class="btn-row">
+        <div style="flex:1.2;"><label>Дата</label><input type="date" id="memoDate" required></div>
+        <div style="flex:1;"><label>Время</label><input type="time" id="memoTime"></div>
+      </div>
+      <div class="btn-row">
+        <div style="flex:1.2;"><label>Повторять</label>
+          <select id="memoFreq"><option value="once">Один раз</option><option value="week">Еженедельно</option><option value="month">Ежемесячно</option><option value="year">Ежегодно</option></select></div>
+        <div style="flex:1;"><label>Заранее</label>
+          <select id="memoBefore"><option value="0">Нет</option><option value="1">За день</option><option value="3">За 3 дня</option><option value="7">За неделю</option><option value="14">За 2 недели</option></select></div>
+      </div>
+      <label style="display:flex; align-items:center; gap:10px; margin:0; color:var(--ink);"><input type="checkbox" id="memoTg" style="width:22px;height:22px;"> В Telegram</label>
+      <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0;">Текст уходит в Telegram как есть — не пишите суммы и номера карт. Без времени придёт в утренней сводке, со временем — отдельным сообщением.</p>
+      <div class="btn-row sheet-footer">
+        <button type="button" class="btn ghost" onclick="closeMemo()">Отмена</button>
+        <button type="button" class="btn danger" id="memoDelBtn" onclick="deleteMemo()">Удалить</button>
+        <button type="submit" class="btn primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
 <div class="overlay" id="conflictOverlay" hidden style="z-index:290;"><div class="sheet-panel"><h3>Требует решения</h3><div id="conflictList"></div><div class="btn-row sheet-footer"><button type="button" class="btn ghost" onclick="closeConflicts()">Решу позже</button></div></div></div>
 
 <div class="toast" id="toast">
@@ -1716,10 +1753,11 @@
 
 <script>
 var IC_EDIT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+var IC_OK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var IC_DEL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 var IC_PM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M7 9h10M7 20h10"/></svg>';
 var IC_PREV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', IC_NEXT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-var DATA = { accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, budgets: { on: false, limits: {} }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
+var DATA = { memos: [], accounts: [], banks: ["Monobank","ПУМБ","Райффайзен","ПриватБанк","Sense Bank","Наличные"], rates: { USD: { buy: 41.0, sell: 41.8 }, EUR: { buy: 44.0, sell: 45.2 } }, sortMode: "bank", appLock: { enabled: false, hash: null }, depositTaxRate: 23, goals: [], cashback: [], cbCats: [], cashbackMonth: "", history: [], log: [], recurring: [], settings: null, ops: [], opCats: { exp: [], inc: [] }, budgets: { on: false, limits: {} }, riskSettings: { currencyThreshold: 50, bankThreshold: 35, minLiquidity: 60, guaranteeLimit: 600000, bankCurrencyThreshold: 30, reinvestThreshold: 20 } };
 var STORAGE_KEY = "savings-app-data";
 var editingId = null;
 var CUR_COLORS = { UAH: "#3E4E6B", USD: "#E8C468", EUR: "#6FAE8D" };
@@ -1878,6 +1916,7 @@ async function loadData(){
       DATA.ops = Array.isArray(parsed.ops) ? parsed.ops : [];
       DATA.settings = normalizeSettings(parsed.settings);
       DATA.recurring = Array.isArray(parsed.recurring) ? parsed.recurring : [];
+      DATA.memos = normalizeMemos(parsed.memos);
       DATA.opCats = normalizeOpCats(parsed.opCats);
       if(parsed.riskSettings){
         DATA.riskSettings = normalizeRiskSettings(parsed.riskSettings);
@@ -2016,6 +2055,7 @@ function renderDonut(curEquivUAH, total){
 }
 
 function renderHome(){
+  renderMemos();
   renderHomeRate();
   var t = computeTotals();
   var hasData = DATA.accounts.length > 0;
@@ -3148,7 +3188,6 @@ async function getJsonWithTimeout(url, ms){
 }
 
 function fmt2(x){ return (Math.round((Number(x) || 0) * 100) / 100).toFixed(2).replace(".", ","); }
-function r2(x){ return Math.round(x * 100) / 100; }
 function r2(x){ return Math.round(x * 100) / 100; }
 async function loadBankRates(){
   var res = {}, okRate = function(x){ return x > 5 && x < 200; };
@@ -4777,7 +4816,7 @@ function saveHistEdit(ev){
 
 
 /* ===== Сворачиваемые карточки «Сервиса» ===== */
-var SVC_ICONS = {rates:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14l-3-3\"/><path d=\"M20 16H6l3 3\"/></svg>",fxcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01\"/></svg>",depcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",goalcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>",riskset:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l10 17H2L12 3z\"/><path d=\"M12 10v4\"/><path d=\"M12 17h.01\"/></svg>",banks:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",cashback:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M7 15h4\"/></svg>",cats:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8L3 12z\"/><path d=\"M7.5 8h.01\"/></svg>",prefs:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg>",lock:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></svg>",sync:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18H7z\"/></svg>",export:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11\"/><path d=\"M7 11l5 5 5-5\"/><path d=\"M5 20h14\"/></svg>"};
+var SVC_ICONS = {memos:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 21h4\"/></svg>", rates:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 8h14l-3-3\"/><path d=\"M20 16H6l3 3\"/></svg>",fxcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8 7h8\"/><path d=\"M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01\"/></svg>",depcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",goalcalc:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>",riskset:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l10 17H2L12 3z\"/><path d=\"M12 10v4\"/><path d=\"M12 17h.01\"/></svg>",banks:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 10l9-6 9 6\"/><path d=\"M5 10v8M9.5 10v8M14.5 10v8M19 10v8\"/><path d=\"M3 20h18\"/></svg>",cashback:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M7 15h4\"/></svg>",cats:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12V4h8l10 10-8 8L3 12z\"/><path d=\"M7.5 8h.01\"/></svg>",prefs:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/></svg>",lock:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></svg>",sync:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18H7z\"/></svg>",export:"<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4v11\"/><path d=\"M7 11l5 5 5-5\"/><path d=\"M5 20h14\"/></svg>"};
 function updateSvcSummaries(){
   function set(k, t){ var e = document.getElementById("svcSum-" + k); if(e) e.textContent = t || ""; }
   try{
@@ -4785,6 +4824,7 @@ function updateSvcSummaries(){
     var f = function(v){ v = Number(v) || 0; return v ? v.toFixed(2).replace(".", ",") : "—"; };
     if(r.USD && r.EUR) set("rates", (rateProblem() ? "⚠ " : "") + "$ " + f(r.USD.buy) + " · € " + f(r.EUR.buy));
     set("banks", DATA.banks.length + " " + pluralRu(DATA.banks.length, ["банк", "банка", "банков"]));
+    set("memos", DATA.memos.length ? String(DATA.memos.length) : "");
     set("cashback", DATA.cbCats.length + " " + pluralRu(DATA.cbCats.length, ["категория", "категории", "категорий"]));
     set("cats", DATA.opCats.exp.length + " расх. · " + DATA.opCats.inc.length + " дох.");
     set("lock", (DATA.appLock && DATA.appLock.enabled) ? "включена" : "выключена");
@@ -5317,6 +5357,91 @@ function processRecurring(){
   if(typeof renderOps === "function") renderOps();
 }
 
+/* ===== Свои напоминания =====
+   memo: { id, text, startDate, time, freq: once|week|month|year, before (дней), tg, done (последняя выполненная дата) } */
+function normalizeMemos(a){
+  var D = /^\d{4}-\d{2}-\d{2}$/, seen = {};
+  return (Array.isArray(a) ? a : []).filter(function(x){ return x && typeof x.id === "string" && !seen[x.id] && (seen[x.id] = 1) && typeof x.text === "string" && x.text.trim() && D.test(x.startDate || ""); }).map(function(x){
+    return { id: x.id, text: x.text.trim().slice(0, 120), startDate: x.startDate, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time || "") ? x.time : "",
+      freq: ["once", "week", "month", "year"].indexOf(x.freq) >= 0 ? x.freq : "once", before: [0, 1, 3, 7, 14].indexOf(Number(x.before)) >= 0 ? Number(x.before) : 0, tg: x.tg !== false, done: D.test(x.done || "") ? x.done : "" };
+  });
+}
+/* ближайшие n невыполненных дат (просроченная — первой) */
+function memoDates(x, n){
+  if(x.freq === "once") return x.done ? [] : [x.startDate];
+  var a = todayLocalISO(); if(x.startDate > a) a = x.startDate; if(x.done > a) a = x.done;
+  var lim = (+a.slice(0, 4) + 3) + a.slice(4);
+  return recOccurrences(x, lim).filter(function(d){ return d > x.done; }).slice(0, n || 1);
+}
+function memoSorted(){
+  return DATA.memos.map(function(x){ return { x: x, d: memoDates(x)[0] || "" }; }).filter(function(e){ return e.d; })
+    .sort(function(a, b){ return (a.d + a.x.time).localeCompare(b.d + b.x.time); });
+}
+function memoDueNow(){ var t = todayLocalISO(); return memoSorted().filter(function(e){ return addDaysISO(e.d, -e.x.before) <= t; }); }
+function memoWhen(e){
+  var t = todayLocalISO();
+  return (e.d === t ? "сегодня" : e.d === addDaysISO(t, 1) ? "завтра" : formatDateRu(e.d)) + (e.x.time ? " в " + e.x.time : "") + (e.d < t ? " · просрочено" : "");
+}
+function renderMemos(){
+  var list = document.getElementById("memoList"), home = document.getElementById("memoHome"); if(!list || !home) return;
+  var all = memoSorted(), due = memoDueNow(), F = { week: "каждую неделю", month: "каждый месяц", year: "каждый год" };
+  list.innerHTML = all.length ? all.map(function(e){
+    var x = e.x, id = esc(x.id);
+    return '<div class="op-row"><div class="op-main" onclick="openMemo(\'' + id + '\')"><div class="op-cat">' + esc(x.text) + '</div><div class="op-sub">' + memoWhen(e) + (F[x.freq] ? " · " + F[x.freq] : "") + (x.tg ? "" : " · без Telegram") + '</div></div>' +
+      '<button type="button" class="icon-btn" aria-label="Сделано" title="Сделано" onclick="doneMemo(\'' + id + '\')">' + IC_OK + '</button>' +
+      '<button type="button" class="icon-btn" aria-label="Изменить" onclick="openMemo(\'' + id + '\')">' + IC_EDIT + '</button></div>';
+  }).join("") : '<div class="year-note">Напоминаний нет</div>';
+  home.innerHTML = due.slice(0, 3).map(function(e){
+    return '<div class="reminder-card memo-card"><span class="reminder-icon">🔔</span><span class="reminder-text" onclick="openMemo(\'' + esc(e.x.id) + '\')">' + esc(e.x.text) + '<small>' + memoWhen(e) + '</small></span><button type="button" class="btn ghost hist-refresh-btn" onclick="doneMemo(\'' + esc(e.x.id) + '\')">Готово</button></div>';
+  }).join("") + (due.length > 3 ? '<div class="reminder-card" onclick="openMemosCard()" style="cursor:pointer;"><span class="reminder-icon">🔔</span><span class="reminder-text">Ещё напоминаний: ' + (due.length - 3) + '</span></div>' : "");
+}
+function openMemosCard(){ uiPrefs.svcOpen.memos = true; saveUiPrefs(); showScreen("rates"); applySvc(); var c = document.querySelector('[data-svc="memos"]'); if(c) c.scrollIntoView({ block: "start" }); window.scrollBy(0, -90); }
+function memoChanged(){ saveData(); renderMemos(); updateSvcSummaries(); }
+var editingMemoId = null, memoShown = "";
+function openMemo(id){
+  var x = id ? DATA.memos.find(function(m){ return m.id === id; }) : null, el = function(k){ return document.getElementById(k); };
+  editingMemoId = x ? x.id : null;
+  memoShown = x ? (memoDates(x)[0] || x.startDate) : todayLocalISO();
+  el("memoTitle").textContent = x ? "Напоминание" : "Новое напоминание";
+  el("memoText").value = x ? x.text : ""; el("memoDate").value = memoShown; el("memoTime").value = x ? x.time : "";
+  el("memoFreq").value = x ? x.freq : "once"; el("memoBefore").value = String(x ? x.before : 0); el("memoTg").checked = x ? x.tg : true;
+  el("memoDelBtn").hidden = !x;
+  el("memoOverlay").hidden = false;
+}
+function closeMemo(){ document.getElementById("memoOverlay").hidden = true; editingMemoId = null; }
+function saveMemo(ev){
+  ev.preventDefault();
+  var v = function(k){ return document.getElementById(k).value; }, text = v("memoText").trim(), date = v("memoDate");
+  if(!text || !date){ toast("Заполните текст и дату"); return false; }
+  var x = editingMemoId ? DATA.memos.find(function(m){ return m.id === editingMemoId; }) : null;
+  if(editingMemoId && !x){ closeMemo(); return false; }
+  var d = { text: text, time: v("memoTime"), freq: v("memoFreq"), before: Number(v("memoBefore")), tg: document.getElementById("memoTg").checked };
+  /* дату не трогали — начало повторов прежнее (31-е число не превращается в 28-е) */
+  if(!x || date !== memoShown || d.freq !== x.freq){ d.startDate = date; d.done = ""; }
+  if(x) Object.assign(x, d); else DATA.memos.push(Object.assign({ id: uid() }, d));
+  memoChanged(); closeMemo();
+  toast(d.tg && !syncCfg() ? "Сохранено. Для Telegram нужна синхронизация" : "Сохранено");
+  return false;
+}
+function deleteMemo(){
+  var i = DATA.memos.findIndex(function(m){ return m.id === editingMemoId; }); if(i < 0) return;
+  var x = DATA.memos[i];
+  DATA.memos.splice(i, 1); memoChanged(); closeMemo();
+  toastWithUndo("Напоминание удалено", function(){ DATA.memos.push(x); memoChanged(); toast("Напоминание возвращено"); }, "Вернуть");
+}
+function doneMemo(id){
+  var i = DATA.memos.findIndex(function(m){ return m.id === id; }); if(i < 0) return;
+  var x = DATA.memos[i], cur = memoDates(x)[0], was = x.done, t = todayLocalISO();
+  if(x.freq === "once") DATA.memos.splice(i, 1);
+  else x.done = cur > t ? cur : recOccurrences(x, t).pop();   /* пропущенные повторы закрываются разом */
+  memoChanged();
+  var nx = x.freq === "once" ? "" : memoDates(x)[0];
+  toastWithUndo(nx ? "Готово, дальше " + formatDateRu(nx) : "Готово", function(){
+    if(x.freq === "once") DATA.memos.push(x); else x.done = was;
+    memoChanged(); toast("Напоминание возвращено");
+  }, "Вернуть");
+}
+
 function renderRecDueHome(){
   var el = document.getElementById("recDueHome");
   if(!el) return;
@@ -5600,7 +5725,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-28.66";
+var APP_VERSION = "2026-12-29.67";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5831,6 +5956,7 @@ function replaceDataFrom(parsed){
   DATA.ops = Array.isArray(parsed.ops) ? parsed.ops : [];
   DATA.settings = normalizeSettings(parsed.settings);
   DATA.recurring = Array.isArray(parsed.recurring) ? parsed.recurring : [];
+  DATA.memos = normalizeMemos(parsed.memos);
   DATA.opCats = normalizeOpCats(parsed.opCats);
   if(parsed.riskSettings){
     DATA.riskSettings = normalizeRiskSettings(parsed.riskSettings);
@@ -5865,7 +5991,7 @@ function importBackup(ev){
         toast("Файл повреждён или не подходит");
         return;
       }
-      var hasCurrentData = DATA.accounts.length > 0 || DATA.goals.length > 0 || DATA.history.length > 0 || DATA.ops.length > 0 || DATA.recurring.length > 0;
+      var hasCurrentData = DATA.accounts.length > 0 || DATA.goals.length > 0 || DATA.history.length > 0 || DATA.ops.length > 0 || DATA.recurring.length > 0 || DATA.memos.length > 0;
       if(!(await askYes("Заменить данные?", (parsed.__syncInfo || "") + "Данные будут взяты из файла, оформление останется." +
         (hasCurrentData ? "\nСначала скачается копия текущих данных." : ""), "Заменить"))) return;
 
@@ -5886,7 +6012,7 @@ function importBackup(ev){
       lsSet(IMPORT_TS_KEY, new Date().toISOString());
       renderAbout();
       if(hasCurrentData){
-        toastWithUndo("Данные восстановлены", function(){ rollbackImport(true); }, "Отменить", ["accounts", "ops", "goals", "history", "log", "recurring", "cashback", "banks", "opCats", "budgets"]);
+        toastWithUndo("Данные восстановлены", function(){ rollbackImport(true); }, "Отменить", ["accounts", "ops", "goals", "history", "log", "recurring", "memos", "cashback", "banks", "opCats", "budgets"]);
       } else {
         toast("Данные восстановлены");
       }
@@ -5978,7 +6104,7 @@ function fpOf(d){ return hashStr(stableStr(d)); }
 function deepCopy(x){ return JSON.parse(JSON.stringify(x)); }
 function kindOf(key){ return key.split(":")[0]; }
 var SYNC_CHOICE = { acc: 1, op: 1, rec: 1 };      /* при расхождении — окно выбора */
-var SYNC_VISIBLE = { acc: 1, op: 1, rec: 1, goal: 1, hist: 1, bank: 1, cat: 1, cb: 1 };
+var SYNC_VISIBLE = { acc: 1, op: 1, rec: 1, goal: 1, hist: 1, bank: 1, cat: 1, cb: 1, memo: 1 };
 
 function syncCollect(noM){
   var items = {};
@@ -5987,6 +6113,7 @@ function syncCollect(noM){
   DATA.ops.forEach(function(o){ add("op:" + o.id, o); });
   DATA.recurring.forEach(function(r){ add("rec:" + r.id, r); });
   DATA.goals.forEach(function(g){ add("goal:" + g.id, g); });
+  DATA.memos.forEach(function(x){ add("memo:" + x.id, x); });
   DATA.cashback.forEach(function(c){ add("cb:" + c.id, c); });
   DATA.cbCats.forEach(function(n){ add("cbcat:" + n, { name: n }); });
   add("cfg:cbMonth", { month: DATA.cashbackMonth || "" });
@@ -6053,10 +6180,11 @@ function syncParseRemote(R){
   Object.keys(R.items).forEach(function(k){
     var it = R.items[k], kind = kindOf(k), d = it && it.d;
     if(!it || typeof it.m !== "number" || !d || typeof d !== "object") throw syncCorrupt();
-    if((kind === "acc" || kind === "op" || kind === "rec" || kind === "goal" || kind === "log" || kind === "cb") && typeof d.id !== "string") throw syncCorrupt();
+    if((kind === "acc" || kind === "op" || kind === "rec" || kind === "goal" || kind === "log" || kind === "cb" || kind === "memo") && typeof d.id !== "string") throw syncCorrupt();
     if(kind === "cb" && (typeof d.name !== "string" || typeof d.pct !== "number" || typeof d.bank !== "string")) throw syncCorrupt();
     if(kind === "acc" && (typeof d.amount !== "number" || typeof d.bank !== "string")) throw syncCorrupt();
     if(kind === "op" && (typeof d.amount !== "number" || typeof d.date !== "string")) throw syncCorrupt();
+    if(kind === "memo" && (typeof d.text !== "string" || typeof d.startDate !== "string")) throw syncCorrupt();
     if(kind === "hist" && (typeof d.month !== "string" || typeof d.totalUAH !== "number")) throw syncCorrupt();
     if((kind === "bank" || kind === "cat" || kind === "cbcat") && typeof d.name !== "string") throw syncCorrupt();
     out[k] = { d: d, m: it.m, fp: fpOf(d) };
@@ -6143,6 +6271,7 @@ function syncBuildData(F, cur){
   data.accounts = ordered(cur.accounts, "acc:", function(x){ return x.id; });
   data.ops = ordered(cur.ops, "op:", function(x){ return x.id; });
   data.recurring = ordered(cur.recurring, "rec:", function(x){ return x.id; });
+  data.memos = ordered(cur.memos, "memo:", function(x){ return x.id; });
   data.goals = ordered(cur.goals, "goal:", function(x){ return x.id; });
   data.cashback = ordered(cur.cashback, "cb:", function(x){ return x.id; });
   if(F["cfg:cbMonth"]) data.cashbackMonth = F["cfg:cbMonth"].month;
@@ -6181,7 +6310,7 @@ function syncBuildData(F, cur){
 
 function syncApplyData(data){
   dropUndo();
-  DATA.accounts = data.accounts; DATA.ops = data.ops; DATA.recurring = data.recurring; DATA.goals = data.goals; DATA.cashback = normalizeCashback(data.cashback); DATA.cbCats = normalizeCbCats(data.cbCats, DATA.cashback); DATA.cashbackMonth = normalizeCbMonth(data.cashbackMonth, DATA.cashback);
+  DATA.accounts = data.accounts; DATA.ops = data.ops; DATA.recurring = data.recurring; DATA.goals = data.goals; DATA.memos = normalizeMemos(data.memos); DATA.cashback = normalizeCashback(data.cashback); DATA.cbCats = normalizeCbCats(data.cbCats, DATA.cashback); DATA.cashbackMonth = normalizeCbMonth(data.cashbackMonth, DATA.cashback);
   DATA.history = data.history; DATA.log = data.log; DATA.banks = data.banks.length ? data.banks : DATA.banks;
   DATA.opCats = normalizeOpCats(data.opCats);
   if(data.rates) DATA.rates = normalizeRates(data.rates);
@@ -6478,7 +6607,7 @@ function syncFileToBackup(parsed){
 /* ===== Закрытие окон кликом мимо ===== */
 var OVERLAY_CLOSERS = { addOverlay: "closeAddSheet", goalOverlay: "closeGoalSheet", transferOverlay: "closeTransferSheet", adjOverlay: "closeAdjSheet", cbOverlay: "closeCashback", logOverlay: "closeLogSheet",
   historyOverlay: "closeHistorySheet", logEditOverlay: "closeLogEdit", histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet",
-  msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear" };
+  msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear", memoOverlay: "closeMemo" };
 var overlayDownTarget = null;
 document.addEventListener("pointerdown", function(e){ overlayDownTarget = e.target; }, true);
 document.addEventListener("click", function(e){
@@ -6516,6 +6645,14 @@ function remBuild(){
       ds.forEach(function(d){ add("rec:" + r.id + ":" + d, "Внести регулярную операцию" + (r.cat ? ": " + r.cat : ""), d, d, "task"); });
     });
   }
+  /* свои напоминания: ближайшее и следующее повторение; время — отдельным сообщением, без времени — в утренней сводке */
+  DATA.memos.forEach(function(x){
+    if(!x.tg) return;
+    memoDates(x, 2).forEach(function(d){
+      add("memo:" + x.id + ":" + d, x.text, d, addDaysISO(d, -x.before), "task");
+      if(x.time) out[out.length - 1].time = x.time;
+    });
+  });
   if(st.tgBackup !== false){
     var last = lsGet(BACKUP_KEY), days = st.backupDays || 30;
     if(last && ISO.test(last)){ var f = addDaysISO(last, days); add("backup:" + last, "Давно не было резервной копии — сделайте её в приложении", f, f, "info"); }
@@ -6593,7 +6730,7 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) r
 var NAV = { stack: [], ignore: 0, cur: "", silent: false, timer: null };
 var NAV_OV = { addOverlay: "closeAddSheet", goalOverlay: "closeGoalSheet", cbOverlay: "closeCashback", adjOverlay: "closeAdjSheet",
   transferOverlay: "closeTransferSheet", logOverlay: "closeLogSheet", historyOverlay: "closeHistorySheet", logEditOverlay: "closeLogEdit",
-  histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet", msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear" };
+  histEditOverlay: "closeHistEdit", recOverlay: "closeRecSheet", msgOverlay: "closeMsg", conflictOverlay: "closeConflicts", askOverlay: "closeAsk", yearOverlay: "closeYear", memoOverlay: "closeMemo" };
 function navActive(){ try{ return !!(navigator.userActivation && navigator.userActivation.isActive); }catch(e){ return false; } }
 function navLive(kind, id){
   for(var i = NAV.stack.length - 1; i >= 0; i--){ var e = NAV.stack[i]; if(!e.dead && e.kind === kind && (kind === "scr" || e.id === id)) return e; }
