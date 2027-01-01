@@ -560,6 +560,7 @@
     display:flex; align-items:center; gap:10px; max-width:88vw;
   }
   .toast.show{opacity:1; pointer-events:auto;}
+  .toast:has(.toast-undo:not([hidden])){bottom:146px; width:max-content; max-width:min(calc(100vw - 32px), 480px);}
   #toastText{white-space:normal;}
   .toast-undo{
     flex:0 0 auto; width:auto; background:rgba(255,255,255,.14); color:#fff; border:none;
@@ -692,6 +693,7 @@
   .year-note{font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:10px 0 2px;}
   /* «↶» в шапке: видна, только пока есть что вернуть */
   .undo-btn{position:absolute; right:144px; top:14px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,.16); color:#fff; display:flex; align-items:center; justify-content:center;}
+  .undo-btn b{position:absolute; top:-3px; right:-3px; min-width:16px; height:16px; padding:0 3px; border-radius:9px; background:#fff; color:#3E4E6B; font-size:11px; font-weight:700; line-height:16px; text-align:center;} .undo-btn b:empty{display:none;}
   .undo-btn[hidden]{display:none;} .undo-btn svg{width:21px; height:21px;}
   .has-undo .topbar h1, .has-undo .topbar .sub{padding-right:168px;}
   @media (max-width:400px){ .has-undo .topbar h1{padding-right:166px;} }
@@ -705,7 +707,7 @@
 <body>
 
 <div class="topbar">
-  <button type="button" class="undo-btn" id="undoBtn" hidden onclick="runUndo()" aria-label="Отменить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button type="button" class="undo-btn" id="undoBtn" hidden onclick="undoTap()" aria-label="Отменить"><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button type="button" class="priv-btn" id="privBtn" onclick="togglePrivacy()" aria-label="Скрыть или показать суммы"></button>
   <button type="button" class="gear-btn" id="gearBtn" onclick="showScreen('settings')" aria-label="Настройки приложения"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button type="button" class="sync-btn" id="syncBtn" onclick="syncNow()" aria-label="Синхронизировать"><span>⟳</span></button>
@@ -989,13 +991,6 @@
     <button class="btn primary" onclick="saveRates()">Сохранить курсы</button>
   </div>
 
-  <div class="card" data-svc="memos">
-    <h2>Напоминания</h2>
-    <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Свои напоминания: на «Главной» в нужный день и в Telegram, если настроена синхронизация. «✓» — сделано: разовое уйдёт из списка, повторяемое перейдёт на следующую дату. «Готово» в Telegram здесь ничего не отмечает.</p>
-    <div id="memoList"></div>
-    <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="openMemo()">Добавить</button>
-  </div>
-
   <div class="card" data-svc="fxcalc">
     <h2>Калькулятор валют</h2>
     <div>
@@ -1198,6 +1193,13 @@
     </div>
   </div>
 
+  <div class="card" data-svc="memos">
+    <h2>Напоминания</h2>
+    <p class="card-info" hidden style="font-size:calc(13px * var(--fs,1)); color:var(--ink-soft); margin:0 0 10px;">Свои напоминания: на «Главной» в нужный день и в Telegram, если настроена синхронизация. «✓» — сделано: разовое уйдёт из списка, повторяемое перейдёт на следующую дату. «Готово» в Telegram здесь ничего не отмечает.</p>
+    <div id="memoList"></div>
+    <button type="button" class="btn ghost" style="width:100%; margin-top:10px;" onclick="openMemo()">Добавить</button>
+  </div>
+
 </div>
 
 <div id="screen-settings" class="screen" hidden>
@@ -1245,7 +1247,7 @@
       <input type="checkbox" id="setHide" style="width:22px;height:22px;" onchange="setSetting('hideAmounts', this.checked)"></div>
     <div class="set-row"><span>Курс на главной</span>
       <input type="checkbox" id="setHomeRate" style="width:22px;height:22px;" onchange="setSetting('homeRate', this.checked)"></div>
-    <div class="set-row"><span>Время отмены</span>
+    <div class="set-row"><span>Плашка «Отменить»</span>
       <select id="setUndo" onchange="setSetting('undoSec', Number(this.value))">
         <option value="6">6 секунд</option><option value="10">10 секунд</option><option value="20">20 секунд</option>
       </select></div>
@@ -1783,7 +1785,6 @@ function fmt(n){
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
 var toastHideTimer = null;
-var pendingUndo = null;
 
 function toast(msg){
   var t = document.getElementById("toast");
@@ -1835,41 +1836,154 @@ document.addEventListener("keydown", function(ev){
   ev.preventDefault(); window[NAV_OV[top]]();
 });
 
-/* Отмена последнего действия: полоска внизу на заданное время и «↶» в шапке, пока отмена возможна.
-   guard — разделы данных, которые отмена перезапишет целиком: если они с тех пор изменились, отмена снимается. */
-function undoPrint(keys){ return keys ? JSON.stringify(keys.map(function(k){ return DATA[k]; })) : ""; }
-function toastWithUndo(msg, undoFn, label, guard){
+/* ===== Отмена по шагам =====
+   Каждое сохранение сравнивается с предыдущим состоянием: что добавлено, изменено, удалено — это шаг.
+   До 30 шагов, пока приложение открыто. Сохранения без участия человека (автокурс, снимок месяца) шагом не становятся.
+   Новые данные шагом становятся сами, если входят в syncCollect; список — ещё и в UNDO_LISTS. */
+var UNDO_MAX = 30, undoStack = [], undoBase = null, undoMode = 0, undoTick = false, undoHush = false;
+var UNDO_LISTS = { acc: "accounts", op: "ops", rec: "recurring", memo: "memos", goal: "goals", cb: "cashback", log: "log" };
+function undoRateUi(){ return JSON.stringify({ rateManual: uiPrefs.rateManual, rateInfo: uiPrefs.rateInfo, rateAt: uiPrefs.rateAt }); }
+function undoShot(old){
+  var c = syncCollect(true), m = {}, ord = {};
+  Object.keys(c).forEach(function(k){ var o = old && old.m[k]; m[k] = o && o.fp === c[k].fp ? o : { fp: c[k].fp, s: JSON.stringify(c[k].d) }; });
+  Object.keys(UNDO_LISTS).forEach(function(k){ ord[k] = DATA[UNDO_LISTS[k]].map(function(x){ return x.id; }); });
+  return { m: m, ord: ord, rate: undoRateUi() };
+}
+function undoInit(){ undoBase = undoShot(); }
+/* вызывается из saveData; undoMode: 0 — действие человека, 1 — само, 2 — данные заменены извне */
+function undoTrack(){
+  if(!undoBase) return;
+  var was = undoBase, now = undoShot(was), d = {}, n = 0;
+  Object.keys(Object.assign({}, was.m, now.m)).forEach(function(k){
+    var x = was.m[k], y = now.m[k];
+    if(!x || !y || x.fp !== y.fp){ d[k] = { b: x || null, a: y || null }; n++; }
+  });
+  undoBase = now;
+  if(!n) return;
+  if(undoMode === 2){ undoStack = []; undoQuiet(); renderUndoBtn(); return; }
+  if(undoHush || (undoMode === 1 && !undoTick)) return;
+  var top = undoStack[undoStack.length - 1], keys = Object.keys(d);
+  /* несколько сохранений одного действия и набор числа в поле налога — один шаг */
+  var typing = top && keys.length === 1 && keys[0] === "cfg:risk" && Object.keys(top.d || {}).join() === "cfg:risk" && Date.now() - top.ts < 5000;
+  if(top && top.d && (undoTick || typing)){
+    keys.forEach(function(k){
+      if(top.d[k]) top.d[k].a = d[k].a; else top.d[k] = d[k];
+      var t = top.d[k]; if((t.b && t.b.fp) === (t.a && t.a.fp)) delete top.d[k];
+    });
+    top.ts = Date.now();
+    if(!Object.keys(top.d).length) undoStack.pop();
+  } else {
+    undoStack.push({ d: d, ord: was.ord, rate: was.rate, ts: Date.now(), label: "" });
+    if(undoStack.length > UNDO_MAX) undoStack.shift();
+  }
+  undoTick = true; setTimeout(function(){ undoTick = false; }, 0);
+  var b = document.getElementById("toastUndoBtn");
+  if(!b.hidden){ b.hidden = true; document.getElementById("toast").classList.remove("show"); }   /* плашка прошлого шага уже не о том */
+  renderUndoBtn();
+}
+function undoQuiet(){ undoHush = true; setTimeout(function(){ undoHush = false; }, 0); }
+function saveAs(mode){ undoMode = mode; try{ saveData(); }finally{ undoMode = 0; } }
+function undoLabel(st){
+  if(st.label) return st.label;
+  var d = st.d, K = Object.keys(d), val = function(k){ return JSON.parse((d[k].a || d[k].b).s); };
+  var of = function(t){ return K.filter(function(k){ return kindOf(k) === t; }); };
+  var tr = of("log").filter(function(k){ return !d[k].b && val(k).type === "transfer"; })[0];
+  if(tr) return "Перевод: " + val(tr).fromLabel + " → " + val(tr).toLabel;
+  var W = [["acc", "счёт", "ён", accLabel], ["rec", "регулярная операция", "ена", function(x){ return x.cat; }], ["op", "операция", "ена", function(x){ return x.cat; }],
+    ["memo", "напоминание", "ено", function(x){ return x.text; }], ["goal", "цель", "ена", function(x){ return x.name; }], ["cb", "кешбек", "ён", function(x){ return x.name; }],
+    ["hist", "месяц", "ён", function(x){ return monthKeyToLabel(x.month); }], ["bank", "банк", "ён", function(x){ return x.name; }],
+    ["cat", "категория", "ена", function(x){ return x.name; }], ["cbcat", "категория", "ена", function(x){ return x.name; }], ["log", "запись журнала", "ена", null]];
+  for(var i = 0; i < W.length; i++){
+    var w = W[i], ks = of(w[0]); if(!ks.length) continue;
+    var add = ks.some(function(k){ return !d[k].b; }), del = ks.some(function(k){ return !d[k].a; });
+    /* «Добавлен/Изменён/Удалён» с нужным окончанием */
+    var verb = add && !del ? { "ён": "Добавлен", "ена": "Добавлена", "ено": "Добавлено" }[w[2]] : (del && !add ? "Удал" : "Измен") + w[2];
+    var nm = ks.length === 1 && w[3] ? String(w[3](val(ks[0])) || "") : ks.length > 1 ? String(ks.length) : "";
+    return verb + " " + w[1] + (nm ? ": " + nm : "");
+  }
+  if(d["cfg:rates"]) return "Изменены курсы";
+  if(d["cfg:budgets"]) return "Изменены бюджеты";
+  if(d["cfg:risk"]) return "Изменены пороги или налог";
+  if(d["cfg:bankOrder"]) return "Порядок банков";
+  if(d["cfg:cbMonth"]) return "Месяц кешбека";
+  return "Изменение данных";
+}
+/* вернуть записи одного шага; всё остальное не трогаем */
+function undoStep(st){
+  var now = undoShot(undoBase), d = st.d, left = 0, lists = {};
+  Object.keys(d).forEach(function(k){
+    var c = now.m[k], a = d[k].a, kind = kindOf(k), id = k.slice(kind.length + 1);
+    if((c ? c.fp : "") !== (a ? a.fp : "")) return;        /* с тех пор изменилось само (например, автокурс) */
+    left++;
+    var b = d[k].b ? JSON.parse(d[k].b.s) : null, name = UNDO_LISTS[kind];
+    if(name){
+      var L = DATA[name], i = L.findIndex(function(x){ return x.id === id; });
+      if(!b) L.splice(i, 1); else if(i >= 0) L[i] = b; else { L.push(b); (lists[kind] = lists[kind] || {})[id] = 1; }
+    } else if(kind === "hist"){
+      DATA.history = DATA.history.filter(function(x){ return x.month !== id; }); if(b) DATA.history.push(b);
+      DATA.history.sort(function(x, y){ return x.month.localeCompare(y.month); });
+    } else if(kind === "cbcat"){
+      DATA.cbCats = normalizeCbCats(DATA.cbCats.filter(function(n){ return n !== id; }).concat(b ? [id] : []), []);
+    } else if(b && k === "cfg:rates"){
+      DATA.rates = normalizeRates(b); Object.assign(uiPrefs, { rateManual: undefined, rateInfo: undefined, rateAt: undefined }, JSON.parse(st.rate)); saveUiPrefs();
+    } else if(b && k === "cfg:budgets") DATA.budgets = normalizeBudgets(b);
+    else if(b && k === "cfg:risk"){ DATA.riskSettings = normalizeRiskSettings(b.riskSettings); DATA.depositTaxRate = b.depositTaxRate; }
+    else if(k === "cfg:cbMonth") DATA.cashbackMonth = b ? b.month : "";
+    else if(b && k === "cfg:bankOrder") DATA.banks = b.order;
+    else if(b && k === "cfg:catOrder") DATA.opCats = { exp: b.exp, inc: b.inc };
+  });
+  /* удалённые записи — на прежние места: сразу за соседом, который стоял перед ними */
+  Object.keys(lists).forEach(function(kind){
+    var L = DATA[UNDO_LISTS[kind]], ord = st.ord[kind];
+    ord.forEach(function(id, p){
+      if(!lists[kind][id]) return;
+      var x = L.splice(L.findIndex(function(y){ return y.id === id; }), 1)[0], at = 0;
+      for(var q = p - 1; q >= 0; q--){ var j = L.findIndex(function(y){ return y.id === ord[q]; }); if(j >= 0){ at = j + 1; break; } }
+      L.splice(at, 0, x);
+    });
+  });
+  return left;
+}
+function undoToast(text, label){
   var t = document.getElementById("toast"), b = document.getElementById("toastUndoBtn");
-  document.getElementById("toastText").textContent = msg;
+  document.getElementById("toastText").textContent = text;
   b.textContent = "↶ " + (label || "Отменить");
   b.hidden = false;
-  pendingUndo = { fn: undoFn, msg: msg, guard: guard || null, print: undoPrint(guard) };
-  renderUndoBtn();
   t.classList.add("show");
   if(toastHideTimer) clearTimeout(toastHideTimer);
   toastHideTimer = setTimeout(function(){ t.classList.remove("show"); b.hidden = true; }, ((DATA.settings && DATA.settings.undoSec) || 10) * 1000);
 }
+/* плашка с кнопкой сразу после действия; fn — особый возврат (восстановление из копии) */
+function toastWithUndo(msg, label, fn){
+  if(fn){ undoStack = [{ fn: fn, label: msg }]; renderUndoBtn(); }
+  else if(!undoTick || !undoStack.length){ toast(msg); return; }
+  undoToast(msg, label);
+}
 function renderUndoBtn(){
-  var b = document.getElementById("undoBtn"), on = !!pendingUndo;
-  b.hidden = !on; document.body.classList.toggle("has-undo", on);
-  if(on){ b.title = "Отменить: " + pendingUndo.msg; b.setAttribute("aria-label", b.title); }
+  var b = document.getElementById("undoBtn"), n = undoStack.length;
+  b.hidden = !n; document.body.classList.toggle("has-undo", !!n);
+  b.querySelector("b").textContent = n > 1 ? n : "";
+  if(n){ b.title = "Отменить: " + undoLabel(undoStack[n - 1]); b.setAttribute("aria-label", b.title + (n > 1 ? ". Шагов: " + n : "")); }
 }
-function dropUndo(){
-  if(!pendingUndo) return;
-  pendingUndo = null; renderUndoBtn();
-  var b = document.getElementById("toastUndoBtn");
-  if(!b.hidden){ b.hidden = true; document.getElementById("toast").classList.remove("show"); }
+/* «↶» в шапке: первое нажатие показывает, что отменится, второе — отменяет */
+function undoTap(){
+  if(!undoStack.length) return;
+  if(!document.getElementById("toastUndoBtn").hidden) runUndo(); else undoToast(undoLabel(undoStack[undoStack.length - 1]));
 }
-function checkUndo(){ if(pendingUndo && pendingUndo.guard && undoPrint(pendingUndo.guard) !== pendingUndo.print) dropUndo(); }
 function runUndo(){
-  checkUndo();
-  if(!pendingUndo) return;
-  var fn = pendingUndo.fn;
-  pendingUndo = null; renderUndoBtn();
-  document.getElementById("toast").classList.remove("show");
-  document.getElementById("toastUndoBtn").hidden = true;
-  if(toastHideTimer) clearTimeout(toastHideTimer);
-  fn();
+  var st = undoStack.pop(); if(!st) return;
+  if(st.fn){ renderUndoBtn(); st.fn(); return; }
+  var ok = undoStep(st);
+  undoQuiet(); saveAs(1);
+  if(editingOpId && !DATA.ops.some(function(o){ return o.id === editingOpId; })) resetOpForm();
+  rerenderAll();
+  ["renderRates", "renderCross", "renderRateNote", "renderGoals", "renderCashback", "renderHistory", "updateSvcSummaries"].concat(
+    document.getElementById("historyOverlay").hidden ? [] : ["renderHistoryFullList"], document.getElementById("logOverlay").hidden ? [] : ["renderLogList"]).forEach(function(f){
+    try{ window[f](); }catch(e){ console.error(f, e); }
+  });
+  renderUndoBtn();
+  if(!ok){ toast("Уже изменено, отменять нечего"); return; }
+  if(undoStack.length) undoToast("Отменено. Дальше: " + undoLabel(undoStack[undoStack.length - 1])); else toast("Отменено");
 }
 
 function normalizeRates(rates){
@@ -1929,7 +2043,7 @@ async function loadData(){
 }
 
 async function saveData(){
-  checkUndo();
+  try{ undoTrack(); }catch(e){ console.error("Отмена", e); undoStack = []; undoBase = null; renderUndoBtn(); }
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
   }catch(e){
@@ -2489,7 +2603,7 @@ function maybeSnapshotHistory(){
     var t = computeTotals();
     DATA.history.push({ month: key, totalUAH: t.totalUAH });
     DATA.history.sort(function(a,b){ return a.month.localeCompare(b.month); });
-    saveData();
+    saveAs(1);
   }
 }
 
@@ -2517,11 +2631,7 @@ function deleteHistoryEntry(month){
   };
   DATA.history = DATA.history.filter(function(x){ return x.month !== month; });
   show();
-  toastWithUndo("Запись удалена", function(){
-    if(!DATA.history.some(function(x){ return x.month === month; })) DATA.history.push(h);
-    DATA.history.sort(function(a,b){ return a.month.localeCompare(b.month); });
-    show(); toast("Запись возвращена");
-  }, "Вернуть");
+  toastWithUndo("Запись удалена", "Вернуть");
 }
 
 function getPeriodFilteredHistory(){
@@ -2756,10 +2866,7 @@ function deleteGoal(id){
   var g = DATA.goals[i];
   DATA.goals.splice(i, 1);
   saveData(); renderGoals();
-  toastWithUndo("Цель удалена", function(){
-    DATA.goals.splice(Math.min(i, DATA.goals.length), 0, g);
-    saveData(); renderGoals(); toast("Цель возвращена");
-  }, "Вернуть");
+  toastWithUndo("Цель удалена", "Вернуть");
 }
 
 var accSearchQuery = "";
@@ -3016,10 +3123,7 @@ async function removeCbCat(i){
   DATA.cashback = DATA.cashback.filter(function(c){ return c.name !== n; });
   DATA.cbCats.splice(i, 1);
   touchCb(); saveData(); renderCashback();
-  toastWithUndo("Категория удалена", function(){
-    DATA.cbCats = cats; DATA.cashback = items;
-    touchCb(); saveData(); renderCashback(); toast("Категория возвращена");
-  }, "Вернуть", ["cbCats", "cashback"]);
+  toastWithUndo("Категория удалена", "Вернуть");
 }
 function renderCashback(){
   var ml = document.getElementById("cbMonthLabel");
@@ -3086,10 +3190,7 @@ function deleteCashback(id){
   var c = DATA.cashback[i];
   DATA.cashback.splice(i, 1);
   touchCb(); saveData(); renderCashback();
-  toastWithUndo("Позиция удалена", function(){
-    DATA.cashback.splice(Math.min(i, DATA.cashback.length), 0, c);
-    touchCb(); saveData(); renderCashback(); toast("Позиция возвращена");
-  }, "Вернуть");
+  toastWithUndo("Позиция удалена", "Вернуть");
 }
 
 function moveBank(idx, dir){
@@ -3112,10 +3213,7 @@ function removeBankAt(idx){
   DATA.banks.splice(idx, 1);
   saveData();
   renderBanks();
-  toastWithUndo("Банк удалён", function(){
-    if(DATA.banks.indexOf(name) < 0) DATA.banks.splice(Math.min(idx, DATA.banks.length), 0, name);
-    saveData(); renderBanks(); toast("Банк возвращён");
-  }, "Вернуть");
+  toastWithUndo("Банк удалён", "Вернуть");
 }
 
 function addBank(){
@@ -3799,17 +3897,7 @@ function submitAccount(ev){
     renderAccounts();
     renderHome();
     if(changed){
-      toastWithUndo("Изменения сохранены", function(){
-        var target = DATA.accounts.find(function(x){ return x.id === undoId; });
-        if(target){
-          Object.keys(undoSnapshot).forEach(function(k){ target[k] = undoSnapshot[k]; });
-          removeLogEntry(logId);
-          saveData();
-          renderAccounts();
-          renderHome();
-          toast("Изменения отменены");
-        }
-      }, "Отменить", ["accounts"]);
+      toastWithUndo("Изменения сохранены");
     } else {
       toast("Без изменений");
     }
@@ -3839,14 +3927,7 @@ function deleteAccount(id, confirmed){
   saveData();
   renderAccounts();
   renderHome();
-  toastWithUndo("Счёт удалён", function(){
-    DATA.accounts.splice(removedIdx, 0, removedCopy);
-    removeLogEntry(delLogId);
-    saveData();
-    renderAccounts();
-    renderHome();
-    toast("Удаление отменено");
-  }, "Вернуть", ["accounts"]);
+  toastWithUndo("Счёт удалён", "Вернуть");
 }
 
 
@@ -4132,13 +4213,7 @@ function submitAdjust(ev){
   }
   saveData(); closeAdjSheet(); renderAccounts(); renderHome(); renderOps();
   var id = a.id;
-  toastWithUndo((adjSign > 0 ? "Пополнено: +" : "Списано: −") + fmt(v) + " " + currencySymbol(a.currency), function(){
-    var t = DATA.accounts.find(function(x){ return x.id === id; });
-    if(t) t.amount = old.amount;
-    removeLogEntry(logId);
-    if(opId) DATA.ops = DATA.ops.filter(function(o){ return o.id !== opId; });
-    saveData(); renderAccounts(); renderHome(); renderOps();
-  }, "Отменить", ["accounts"]);
+  toastWithUndo((adjSign > 0 ? "Пополнено: +" : "Списано: −") + fmt(v) + " " + currencySymbol(a.currency));
   return false;
 }
 function closeTransferSheet(){ document.getElementById("transferOverlay").hidden = true; }
@@ -4222,15 +4297,7 @@ async function submitTransfer(ev){
   closeTransferSheet();
   renderAccounts(); renderHome();
   var ids = [g.a.id, g.b.id];
-  toastWithUndo("Перевод выполнен", function(){
-    ids.forEach(function(id, i){
-      var t = DATA.accounts.find(function(x){ return x.id === id; });
-      if(t) Object.keys(before[i]).forEach(function(k){ t[k] = before[i][k]; });
-    });
-    removeLogEntry(logId);
-    saveData(); renderAccounts(); renderHome();
-    toast("Перевод отменён");
-  }, "Отменить", ["accounts"]);
+  toastWithUndo("Перевод выполнен");
   return false;
 }
 
@@ -4368,9 +4435,7 @@ function deleteOp(id){
   DATA.ops.splice(idx, 1);
   if(editingOpId === id) resetOpForm();
   saveData(); renderOps(); renderHome();
-  toastWithUndo("Операция удалена", function(){
-    DATA.ops.push(copy); saveData(); renderOps(); renderHome(); toast("Операция возвращена");
-  }, "Вернуть");
+  toastWithUndo("Операция удалена", "Вернуть");
 }
 
 function normalizeBudgets(b){
@@ -4581,11 +4646,7 @@ function removeCategory(i){
   DATA.opCats[tab].splice(i, 1);
   if(tab === "exp") delete DATA.budgets.limits[c];
   saveData(); renderCatEditor(); renderOpForm();
-  toastWithUndo("Категория убрана", function(){
-    if(DATA.opCats[tab].indexOf(c) < 0) DATA.opCats[tab].splice(Math.min(i, DATA.opCats[tab].length), 0, c);
-    if(lim !== undefined) DATA.budgets.limits[c] = lim;
-    saveData(); renderCatEditor(); renderOpForm(); toast("Категория возвращена");
-  }, "Вернуть");
+  toastWithUndo("Категория убрана", "Вернуть");
 }
 
 function exportOpsCSV(){
@@ -4781,10 +4842,7 @@ function deleteLogEntry(){
   var copy = JSON.parse(JSON.stringify(e)), idx = DATA.log.indexOf(e);
   DATA.log.splice(idx, 1);
   saveData(); closeLogEdit(); renderLogList();
-  toastWithUndo("Запись удалена, счета прежние", function(){
-    DATA.log.splice(Math.min(idx, DATA.log.length), 0, copy);
-    saveData(); renderLogList(); toast("Запись возвращена");
-  }, "Вернуть");
+  toastWithUndo("Запись удалена, счета прежние", "Вернуть");
 }
 
 function openHistEdit(month){
@@ -5427,7 +5485,7 @@ function deleteMemo(){
   var i = DATA.memos.findIndex(function(m){ return m.id === editingMemoId; }); if(i < 0) return;
   var x = DATA.memos[i];
   DATA.memos.splice(i, 1); memoChanged(); closeMemo();
-  toastWithUndo("Напоминание удалено", function(){ DATA.memos.push(x); memoChanged(); toast("Напоминание возвращено"); }, "Вернуть");
+  toastWithUndo("Напоминание удалено", "Вернуть");
 }
 function doneMemo(id){
   var i = DATA.memos.findIndex(function(m){ return m.id === id; }); if(i < 0) return;
@@ -5435,11 +5493,9 @@ function doneMemo(id){
   if(x.freq === "once") DATA.memos.splice(i, 1);
   else x.done = cur > t ? cur : recOccurrences(x, t).pop();   /* пропущенные повторы закрываются разом */
   memoChanged();
+  if(undoStack.length) undoStack[undoStack.length - 1].label = "Сделано: " + x.text;
   var nx = x.freq === "once" ? "" : memoDates(x)[0];
-  toastWithUndo(nx ? "Готово, дальше " + formatDateRu(nx) : "Готово", function(){
-    if(x.freq === "once") DATA.memos.push(x); else x.done = was;
-    memoChanged(); toast("Напоминание возвращено");
-  }, "Вернуть");
+  toastWithUndo(nx ? "Готово, дальше " + formatDateRu(nx) : "Готово", "Вернуть");
 }
 
 function renderRecDueHome(){
@@ -5492,7 +5548,7 @@ function recSkip(id, date){
   if(!r) return;
   r.handled = r.handled || {}; r.handled[date] = true;
   saveData(); renderOps(); renderHome();
-  toastWithUndo("Пропущено", function(){ delete r.handled[date]; saveData(); renderOps(); renderHome(); toast("Возвращено"); });
+  toastWithUndo("Пропущено");
 }
 
 function setRecType(t, keepCat){
@@ -5607,10 +5663,7 @@ async function saveRec(ev){
   processRecurring();
   renderOps(); renderHome();
   if(!before.length){ toast("Сохранено"); return false; }
-  toastWithUndo("Изменено записей: " + Object.keys(before.reduce(function(r, o){ r[o.id] = 1; return r; }, {})).length, function(){
-    before.forEach(function(c){ var o = DATA.ops.find(function(x){ return x.id === c.id; }); if(o) Object.assign(o, c); });
-    saveData(); renderOps(); renderHome(); toast("Записи прежние, шаблон новый");
-  }, "Вернуть", ["ops"]);
+  toastWithUndo("Изменено записей: " + Object.keys(before.reduce(function(r, o){ r[o.id] = 1; return r; }, {})).length, "Вернуть");
   return false;
 }
 function deleteRec(){
@@ -5619,7 +5672,7 @@ function deleteRec(){
   var copy = JSON.parse(JSON.stringify(r)), idx = DATA.recurring.indexOf(r);
   DATA.recurring.splice(idx, 1);
   saveData(); closeRecSheet(); renderOps(); renderHome();
-  toastWithUndo("Удалено, записи остались", function(){ DATA.recurring.splice(Math.min(idx, DATA.recurring.length), 0, copy); saveData(); renderOps(); renderHome(); toast("Операция возвращена"); }, "Вернуть");
+  toastWithUndo("Удалено, записи остались", "Вернуть");
 }
 
 
@@ -5725,7 +5778,7 @@ async function checkForUpdate(){
   btn.disabled = false;
 }
 
-var APP_VERSION = "2026-12-29.67";
+var APP_VERSION = "2027-01-01.68";
 var BACKUP_KEY = "savings-app-last-backup";
 var EXPORT_TS_KEY = "savings-app-last-export-ts";
 var IMPORT_TS_KEY = "savings-app-last-import-ts";
@@ -5940,7 +5993,7 @@ function exportCSV(){
 }
 
 function replaceDataFrom(parsed){
-  dropUndo();
+  undoStack = []; undoQuiet(); renderUndoBtn();
   DATA.accounts = parsed.accounts;
   DATA.banks = parsed.banks;
   DATA.rates = normalizeRates(parsed.rates);
@@ -6012,7 +6065,7 @@ function importBackup(ev){
       lsSet(IMPORT_TS_KEY, new Date().toISOString());
       renderAbout();
       if(hasCurrentData){
-        toastWithUndo("Данные восстановлены", function(){ rollbackImport(true); }, "Отменить", ["accounts", "ops", "goals", "history", "log", "recurring", "memos", "cashback", "banks", "opCats", "budgets"]);
+        toastWithUndo("Данные восстановлены", "Отменить", function(){ rollbackImport(true); });
       } else {
         toast("Данные восстановлены");
       }
@@ -6309,7 +6362,6 @@ function syncBuildData(F, cur){
 }
 
 function syncApplyData(data){
-  dropUndo();
   DATA.accounts = data.accounts; DATA.ops = data.ops; DATA.recurring = data.recurring; DATA.goals = data.goals; DATA.memos = normalizeMemos(data.memos); DATA.cashback = normalizeCashback(data.cashback); DATA.cbCats = normalizeCbCats(data.cbCats, DATA.cashback); DATA.cashbackMonth = normalizeCbMonth(data.cashbackMonth, DATA.cashback);
   DATA.history = data.history; DATA.log = data.log; DATA.banks = data.banks.length ? data.banks : DATA.banks;
   DATA.opCats = normalizeOpCats(data.opCats);
@@ -6317,7 +6369,7 @@ function syncApplyData(data){
   if(data.budgets) DATA.budgets = normalizeBudgets(data.budgets);
   if(data.riskSettings) DATA.riskSettings = normalizeRiskSettings(data.riskSettings);
   if(typeof data.depositTaxRate === "number") DATA.depositTaxRate = data.depositTaxRate;
-  saveData();
+  saveAs(2);   /* пришло новое с другого устройства — прежние шаги отмены стираются */
 }
 function syncCurrentF(){
   var F = {}, c = syncCollect();
@@ -6834,7 +6886,7 @@ async function rateAutoRun(){
     DATA.rates = { USD: { buy: r.USD.buy, sell: r.USD.sell }, EUR: { buy: r.EUR.buy, sell: r.EUR.sell } };
     lsSet(RATE_AUTO_KEY, new Date().toISOString());
     uiPrefs.rateInfo = rateAtLabel(r) + " (авто)"; uiPrefs.rateAt = r.at; uiPrefs.rateManual = false; uiPrefs.rateFail = null; saveUiPrefs();
-    saveData();
+    saveAs(1);
     try{ renderHome(); renderCalc(); renderRates(); renderCross(); renderRateNote(); renderDepCompare(); }catch(e){}
   }catch(e){
     /* остаётся прежний курс; причина — под кнопкой «Обновить из Monobank», значок на «Сервисе» */
@@ -6854,6 +6906,7 @@ async function init(){
   applySettings();
   updateRateBadge();
   processRecurring();
+  undoInit();
   initUpdates();
   syncMarkDirty();
   renderSyncUI();
